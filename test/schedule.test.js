@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DateTime} from 'luxon';
+import {parseRule,upcoming,due} from '../src/services/schedule.js';
+const now=DateTime.fromISO('2026-10-12T23:55:00Z');
+const event={id:1,name:'TESTE',...parseRule('1,4,6','21:00'),region:'SA',enabled:true,source:'captura SA',evidence:'conferido SA',verified_by:'123',verified_at:'2026-10-12T00:00:00Z',valid_until:'2026-10-20T00:00:00Z'};
+test('21h SA corresponde à meia-noite UTC do dia seguinte',()=>assert.equal(upcoming([event],now)[0].at.toISO(),'2026-10-13T00:00:00.000Z'));
+test('alerta cinco minutos antes',()=>assert.equal(due([event],{lead_minutes:5},now).length,1));
+test('não repõe alertas antigos',()=>assert.equal(due([event],{lead_minutes:5},now.plus({minutes:2})).length,0));
+test('pendente, expirado e outra região ficam fora',()=>{for(const patch of [{enabled:false},{valid_until:now.toISO()},{region:'NA'},{evidence:null},{verified_at:null},{verified_at:'2027-01-01'}])assert.equal(upcoming([{...event,...patch}],now).length,0);});
+test('não anuncia após validade',()=>assert.equal(upcoming([{...event,valid_until:now.plus({minutes:1}).toISO()}],now).length,0));
+test('valida dias e hora',()=>{for(const [d,t]of[['0','12:00'],['8','12:00'],['','12:00'],['1','24:00'],['1','2:00']])assert.throws(()=>parseRule(d,t));});
+test('sem aviso antes da janela',()=>assert.equal(due([event],{lead_minutes:5},now.minus({seconds:1})).length,0));
+test('antecedência zero tolera atraso do polling',()=>assert.equal(due([event],{lead_minutes:0},DateTime.fromISO('2026-10-13T00:00:10Z')).length,1));

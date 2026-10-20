@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: spaceponies
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}
+      POSTGRES_DB: spaceponies
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spaceponies -d spaceponies"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  bot:
+    build: .
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?Configure DISCORD_TOKEN}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:?Configure DISCORD_CLIENT_ID}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:?Configure DISCORD_GUILD_ID}
+      DATABASE_URL: postgresql://spaceponies:${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}@db:5432/spaceponies
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+volumes:
+  postgres_data:
