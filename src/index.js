@@ -10,6 +10,7 @@ import { connect } from './db/index.js';
 import { handle } from './commands/handler.js';
 import { handleShugo } from './commands/shugo-handler.js';
 import { tick } from './services/alerts.js';
+import { startShugoJobs } from './services/shugo-jobs.js';
 
 const cfg = config();
 const db = await connect(cfg.databaseUrl);
@@ -20,30 +21,44 @@ const client = new Client({
 });
 
 let timer;
-let running = false;
+let currentPoll;
+let stopShugoJobs;
+let stopping = false;
 
-async function poll() {
-  if (running) return;
-
-  running = true;
-
+async function runPoll() {
   try {
     await tick(db, client, cfg.guildId);
   } catch (error) {
     console.error('Agendador:', error.name);
-  } finally {
-    running = false;
   }
 }
 
+function poll() {
+  if (stopping || currentPoll) return;
+
+  currentPoll = runPoll().finally(() => {
+    currentPoll = undefined;
+  });
+}
+
 client.once(Events.ClientReady, () => {
+  if (stopping) return;
+
   console.log('SpacePonies online • SA');
 
-  void poll();
+  poll();
   timer = setInterval(poll, 15_000);
+
+  stopShugoJobs = startShugoJobs({
+    db,
+    client,
+    guildId: cfg.guildId,
+  });
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
+  if (stopping || !interaction.isChatInputCommand()) return;
+
   try {
     const handled = await handleShugo(
       interaction,
@@ -87,14 +102,48 @@ client.on(Events.Error, (error) => {
   console.error('Discord:', error.name);
 });
 
-async function stop() {
+async function stop(exitCode = 0) {
+  if (stopping) return;
+
+  stopping = true;
   clearInterval(timer);
-  client.destroy();
-  await db.end();
-  process.exit(0);
+
+  const shutdownTimeout = setTimeout(() => {
+    console.error('Encerramento excedeu o tempo limite.');
+    process.exit(1);
+  }, 8_000);
+
+  shutdownTimeout.unref();
+
+  try {
+    await Promise.all([
+      currentPoll,
+      stopShugoJobs?.(),
+    ]);
+
+    client.destroy();
+    await db.end();
+  } catch (error) {
+    console.error('Encerramento:', error.name);
+    client.destroy();
+    exitCode = 1;
+  } finally {
+    clearTimeout(shutdownTimeout);
+    process.exit(exitCode);
+  }
 }
 
-process.once('SIGINT', stop);
-process.once('SIGTERM', stop);
+process.once('SIGINT', () => {
+  void stop();
+});
 
-await client.login(cfg.token);
+process.once('SIGTERM', () => {
+  void stop();
+});
+
+try {
+  await client.login(cfg.token);
+} catch (error) {
+  console.error('Login do Discord:', error.name);
+  await stop(1);
+}

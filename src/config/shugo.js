@@ -6,10 +6,10 @@ export const shugoConfig = Object.freeze({
   region: 'global-sa',
   timezone: 'America/Sao_Paulo',
 
-  // Mantido desativado enquanto esclarecemos
-  // a permissão de reutilização dos cronogramas.
-  syncEnabled: false,
+  // Consulta o arquivo JSON público publicado pelo site.
+  syncEnabled: true,
 
+  // Horários comunitários: não confirmam eventos dentro do jogo.
   sourceType: 'community',
 });
 
@@ -25,8 +25,6 @@ export const shugoEventNames = Object.freeze({
   'weekly-reset': '📅 Reset semanal',
 });
 
-// Valores iniciais para a configuração de cada evento.
-// Depois, os comandos salvarão suas escolhas no banco.
 export const shugoAlertDefaults = Object.freeze({
   enabled: false,
   leadMinutes: 10,
