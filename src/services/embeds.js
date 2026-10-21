@@ -15,7 +15,7 @@ export const categories = {
 // Aparência padrão dos embeds da SpacePonies.
 export function card(title, description) {
   const embed = new EmbedBuilder()
-    .setColor(0x9b5de5)
+    .setColor(0x006400)
     .setAuthor({
       name: 'SpacePonies • AION 2 SA',
     })
@@ -94,6 +94,7 @@ export function eventsEmbed(events, now = DateTime.utc()) {
     }
 
     const category = categories[event.category] ?? '📅 Evento';
+
     const weekdays = event.weekdays
       .map((day) => days[day])
       .join(', ');

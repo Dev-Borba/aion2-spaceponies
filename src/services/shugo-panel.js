@@ -12,7 +12,7 @@ export function createShugoPanel({
   now = DateTime.utc(),
 }) {
   const embed = new EmbedBuilder()
-    .setColor(0x9b5de5)
+    .setColor(0x006400)
     .setAuthor({
       name: 'SpacePonies • AION 2 SA',
     })

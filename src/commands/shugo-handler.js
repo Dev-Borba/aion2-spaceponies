@@ -5,10 +5,12 @@ import {
 } from 'discord.js';
 
 import { card } from '../services/embeds.js';
+
 import {
   getShugoAlertSettings,
   saveShugoAlertSettings,
 } from '../services/shugo-settings.js';
+
 import {
   publishShugoPanel,
 } from '../services/shugo-panel-publish.js';
@@ -62,26 +64,62 @@ export async function handleShugo(interaction, db, guildId) {
     const selectedChannel =
       interaction.options.getChannel('canal');
 
+    const targetChannelId =
+      selectedChannel?.id ?? interaction.channelId;
+
     const result = await publishShugoPanel({
       db,
       client: interaction.client,
       guildId,
-      channelId: selectedChannel?.id ?? interaction.channelId,
+      channelId: targetChannelId,
       actorId: interaction.user.id,
     });
 
+    let title;
+    let description;
+
+    if (result.moved) {
+      title = '✅ Painel movido';
+
+      description = [
+        `O painel agora está em <#${targetChannelId}>.`,
+        'As próximas atualizações serão feitas nesse canal.',
+      ];
+    } else if (result.updated) {
+      title = '✅ Painel atualizado';
+
+      description = [
+        `O painel de <#${targetChannelId}> foi atualizado.`,
+      ];
+    } else {
+      title = '✅ Painel publicado';
+
+      description = [
+        `O painel foi publicado em <#${targetChannelId}>.`,
+      ];
+    }
+
+    description.push(
+      '',
+      `[Abrir painel](${result.url})`,
+    );
+
+    if (result.cleanupFailed) {
+      description.push(
+        '',
+        '⚠️ Não consegui remover a mensagem do painel anterior.',
+        'Você pode apagar essa mensagem manualmente. ' +
+          'Ela não receberá mais atualizações periódicas.',
+      );
+    }
+
+    description.push(
+      '',
+      'Os horários dependem de uma sincronização válida da fonte.',
+    );
+
     await reply(
-      card(
-        result.updated
-          ? '✅ Painel atualizado'
-          : '✅ Painel publicado',
-        [
-          `[Abrir painel](${result.url})`,
-          '',
-          'Se já havia um painel ativo, ele foi atualizado no canal original.',
-          'Os horários dependem de uma sincronização válida da fonte.',
-        ].join('\n'),
-      ),
+      card(title, description.join('\n')),
     );
 
     return true;
@@ -101,7 +139,9 @@ export async function handleShugo(interaction, db, guildId) {
       embed.addFields({
         name: setting.name,
         value: [
-          `${setting.enabled ? '▶️ Ativo' : '⏸️ Pausado'} • ${setting.leadMinutes} min antes`,
+          `${
+            setting.enabled ? '▶️ Ativo' : '⏸️ Pausado'
+          } • ${setting.leadMinutes} min antes`,
           setting.channelId
             ? `Canal: <#${setting.channelId}>`
             : 'Canal: —',
@@ -151,6 +191,7 @@ export async function handleShugo(interaction, db, guildId) {
 
   const selectedChannel = options.getChannel('canal');
   const selectedRole = options.getRole('cargo');
+
   const removeRole =
     options.getBoolean('remover_cargo') === true;
 
@@ -165,6 +206,7 @@ export async function handleShugo(interaction, db, guildId) {
   }
 
   const enabled = options.getBoolean('ativo', true);
+
   const channelId =
     selectedChannel?.id ?? current.channelId;
 

@@ -1,20 +1,9 @@
 import { EmbedBuilder } from 'discord.js';
+
 import {
   shugoConfig,
   shugoEventNames,
 } from '../config/shugo.js';
-
-const eventColors = Object.freeze({
-  rift: 0x9b59b6,
-  'shugo-festival': 0xf1c40f,
-  'dimensional-invasion': 0x3498db,
-  'artifact-siege': 0xe67e22,
-  'siege-bosses': 0xe74c3c,
-  'guardian-nahma': 0xc0392b,
-  'watcher-kaira': 0x1abc9c,
-  'daily-reset': 0x95a5a6,
-  'weekly-reset': 0x5865f2,
-});
 
 export function createShugoAlertEmbed({
   eventId,
@@ -45,8 +34,10 @@ export function createShugoAlertEmbed({
   const timestamp = Math.floor(startsAt.toSeconds());
 
   const embed = new EmbedBuilder()
-    .setColor(eventColors[eventId] ?? 0x9b5de5)
-    .setAuthor({ name: 'SpacePonies • AION 2 SA' })
+    .setColor(0x006400)
+    .setAuthor({
+      name: 'SpacePonies • AION 2 SA',
+    })
     .setTitle(name)
     .setURL(`${shugoConfig.siteUrl}timers`)
     .setDescription(

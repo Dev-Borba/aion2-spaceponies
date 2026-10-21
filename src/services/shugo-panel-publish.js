@@ -13,13 +13,17 @@ export async function publishShugoPanel({
   actorId,
 }) {
   const connection = await db.connect();
+
+  let existing;
+  let message;
   let createdMessage = null;
   let commitAttempted = false;
+  let updated = false;
 
   try {
     await connection.query('BEGIN');
 
-    // Evita publicar dois painéis simultaneamente no mesmo servidor.
+    // Serializa as publicações de painéis do mesmo servidor.
     await connection.query(
       'SELECT pg_advisory_xact_lock(78219202, hashtext($1))',
       [guildId],
@@ -35,10 +39,13 @@ export async function publishShugoPanel({
       [guildId],
     );
 
-    const existing = rows[0];
+    existing = rows[0];
 
-    // Um painel existente continua no canal onde foi publicado.
-    const targetChannelId = existing?.channel_id ?? channelId;
+    const targetChannelId = channelId ?? existing?.channel_id;
+
+    if (!targetChannelId) {
+      throw new Error('Escolha um canal para o painel.');
+    }
 
     const channel = await client.channels.fetch(targetChannelId);
 
@@ -62,7 +69,8 @@ export async function publishShugoPanel({
       )
     ) {
       throw new Error(
-        'Você precisa de Gerenciar Servidor e acesso ao canal.',
+        'Escolha um canal ao qual você tenha acesso e ' +
+        'verifique sua permissão de Gerenciar Servidor.',
       );
     }
 
@@ -83,20 +91,38 @@ export async function publishShugoPanel({
     }
 
     const embed = await buildCurrentShugoPanel(connection);
-    let message;
 
-    if (existing) {
-      message = await channel.messages.fetch(existing.message_id);
-
-      if (message.author.id !== client.user.id) {
-        throw new Error('A mensagem registrada não pertence ao bot.');
+    // No mesmo canal, tenta atualizar a mensagem existente.
+    if (existing?.channel_id === channel.id) {
+      try {
+        message = await channel.messages.fetch(
+          existing.message_id,
+        );
+      } catch (error) {
+        // Se a mensagem foi apagada, publica outra.
+        if (error.code !== 10008) {
+          throw error;
+        }
       }
 
-      await message.edit({
-        embeds: [embed],
-        allowedMentions: { parse: [] },
-      });
-    } else {
+      if (message) {
+        if (message.author.id !== client.user.id) {
+          throw new Error(
+            'A mensagem registrada não pertence ao bot.',
+          );
+        }
+
+        await message.edit({
+          embeds: [embed],
+          allowedMentions: { parse: [] },
+        });
+
+        updated = true;
+      }
+    }
+
+    // Outro canal, primeiro painel ou mensagem apagada.
+    if (!message) {
       message = await channel.send({
         embeds: [embed],
         allowedMentions: { parse: [] },
@@ -141,22 +167,19 @@ export async function publishShugoPanel({
         JSON.stringify({
           channelId: channel.id,
           messageId: message.id,
+          previousChannelId: existing?.channel_id ?? null,
+          previousMessageId: existing?.message_id ?? null,
         }),
       ],
     );
 
     commitAttempted = true;
     await connection.query('COMMIT');
-
-    return {
-      url: message.url,
-      updated: Boolean(existing),
-    };
   } catch (error) {
     await connection.query('ROLLBACK').catch(() => {});
 
-    // Se falhou antes do COMMIT, tenta remover a mensagem
-    // recém-criada que não chegou a ser registrada.
+    // Não apaga a nova mensagem se o resultado do COMMIT
+    // ficou incerto por uma falha de conexão.
     if (createdMessage && !commitAttempted) {
       await createdMessage.delete().catch(() => {});
     }
@@ -165,4 +188,60 @@ export async function publishShugoPanel({
   } finally {
     connection.release();
   }
+
+  const moved = Boolean(
+    existing && existing.channel_id !== message.channelId,
+  );
+
+  let cleanupFailed = false;
+
+  // Só remove o painel anterior após confirmar a gravação.
+  if (moved) {
+    try {
+      const oldChannel = await client.channels.fetch(
+        existing.channel_id,
+      );
+
+      if (
+        !oldChannel ||
+        oldChannel.guildId !== guildId ||
+        ![
+          ChannelType.GuildText,
+          ChannelType.GuildAnnouncement,
+        ].includes(oldChannel.type)
+      ) {
+        throw new Error('Canal anterior indisponível.');
+      }
+
+      const oldMessage = await oldChannel.messages.fetch(
+        existing.message_id,
+      );
+
+      if (oldMessage.author.id !== client.user.id) {
+        throw new Error(
+          'A mensagem anterior não pertence ao bot.',
+        );
+      }
+
+      await oldMessage.delete();
+    } catch (error) {
+      // Canal ou mensagem já apagados não exigem limpeza.
+      if (![10003, 10008].includes(error.code)) {
+        cleanupFailed = true;
+
+        console.error(
+          'Shugo: painel movido, mas não consegui remover ' +
+          'a mensagem anterior:',
+          error.name,
+        );
+      }
+    }
+  }
+
+  return {
+    url: message.url,
+    updated,
+    moved,
+    cleanupFailed,
+  };
 }
