@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/index.js",
+    "start:web": "node --env-file-if-exists=.env src/web/server.js",
     "deploy": "node --env-file-if-exists=.env src/deploy.js",
     "test": "node --test"
   },

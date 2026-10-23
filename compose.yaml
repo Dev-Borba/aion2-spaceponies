@@ -5,13 +5,15 @@ services:
       POSTGRES_USER: spaceponies
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}
       POSTGRES_DB: spaceponies
-    volumes: [postgres_data:/var/lib/postgresql/data]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U spaceponies -d spaceponies"]
       interval: 5s
       timeout: 5s
       retries: 10
     restart: unless-stopped
+
   bot:
     build: .
     environment:
@@ -25,7 +27,25 @@ services:
     restart: unless-stopped
     init: true
     read_only: true
-    tmpfs: [/tmp]
-    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    build: .
+    command: ["node", "src/web/server.js"]
+    environment:
+      WEB_PORT: "3000"
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
 volumes:
   postgres_data:
