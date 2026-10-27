@@ -6,158 +6,204 @@
     name="viewport"
     content="width=device-width, initial-scale=1"
   >
-  <meta
-    name="description"
-    content="Dashboard da Mabel para configurar os recursos do bot."
-  >
   <meta name="theme-color" content="#091629">
   <meta name="robots" content="noindex, nofollow">
+  <meta
+    name="description"
+    content="Escolha um servidor Discord para configurar a Mabel."
+  >
 
-  <title>Dashboard • Mabel</title>
+  <title>Seus servidores • Mabel</title>
 
   <link rel="stylesheet" href="/styles.css">
-  <script type="module" src="/dashboard.js"></script>
+  <link rel="stylesheet" href="/dashboard.css">
+
+  <script type="module" src="/servers.js"></script>
 </head>
 
-<body>
+<body class="mabel-dashboard">
   <a class="skip-link" href="#conteudo">
     Ir para o conteúdo
   </a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/" aria-label="Mabel — início">
+  <div class="dashboard-layout">
+    <aside
+      class="dashboard-sidebar"
+      aria-label="Menu do dashboard"
+    >
+      <a class="brand dashboard-brand" href="/">
         <span class="brand-icon" aria-hidden="true">✦</span>
         <span>Mabel</span>
       </a>
 
-      <nav aria-label="Navegação principal">
-        <a href="/">Voltar ao site</a>
+      <p class="sidebar-caption">SUA CENTRAL</p>
+
+      <nav class="dashboard-nav" aria-label="Navegação">
+        <a
+          class="dashboard-nav-link"
+          href="/dashboard"
+          aria-current="page"
+        >
+          <span aria-hidden="true">◎</span>
+          Seus servidores
+        </a>
+
+        <a class="dashboard-nav-link" href="/">
+          <span aria-hidden="true">✦</span>
+          Site da Mabel
+        </a>
       </nav>
-    </div>
-  </header>
 
-  <main id="conteudo">
-    <section class="section" aria-labelledby="dashboard-title">
-      <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">SEU ESPAÇO NA MABEL</p>
+      <div class="sidebar-bottom">
+        <section
+          class="sidebar-account"
+          aria-labelledby="account-title"
+        >
+          <h2 id="account-title">Sua conta Discord</h2>
 
-          <h1 id="dashboard-title">Dashboard</h1>
+          <p id="account-loading">Carregando conta…</p>
 
-          <p id="login-status" role="status" aria-live="polite">
+          <div id="account-details" hidden>
+            <p
+              class="account-display-name"
+              id="account-name"
+            ></p>
+
+            <p id="account-username"></p>
+
+            <details class="account-extra">
+              <summary>Ver ID da conta</summary>
+              <p id="account-id"></p>
+            </details>
+          </div>
+        </section>
+
+        <a class="sidebar-home" href="/">
+          ← Voltar ao site
+        </a>
+      </div>
+    </aside>
+
+    <main id="conteudo" class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div>
+          <p class="eyebrow">CENTRAL DA MABEL</p>
+
+          <p
+            id="login-status"
+            role="status"
+            aria-live="polite"
+          >
             Conferindo sua sessão…
           </p>
         </div>
 
-        <div class="feature-grid">
-          <article class="feature-card">
-            <span class="feature-icon" aria-hidden="true">✦</span>
+        <button
+          id="servers-refresh"
+          class="button button-outline"
+          type="button"
+          disabled
+        >
+          Atualizar servidores
+        </button>
+      </header>
 
-            <h2>Sua conta Discord</h2>
+      <div class="dashboard-content">
+        <section
+          class="dashboard-section"
+          aria-labelledby="servers-title"
+        >
+          <div class="dashboard-page-heading">
+            <div>
+              <p class="eyebrow">ESCOLHA SUA COMUNUNIDADE</p>
 
-            <p id="account-loading">
-              Aguarde enquanto carregamos seus dados.
-            </p>
+              <h1 id="servers-title">Seus servidores</h1>
 
-            <div id="account-details" hidden>
-              <p>
-                <strong>Nome:</strong>
-                <span id="account-name"></span>
-              </p>
-
-              <p>
-                <strong>Usuário:</strong>
-                <span id="account-username"></span>
-              </p>
-
-              <p>
-                <strong>ID:</strong>
-                <span id="account-id"></span>
+              <p class="dashboard-description">
+                Escolha um servidor para abrir o painel
+                da Mabel e configurar os recursos dele.
               </p>
             </div>
-          </article>
-
-          <article class="feature-card">
-            <span class="feature-icon" aria-hidden="true">◎</span>
-
-            <h2>Servidor conectado</h2>
-
-            <p id="guild-name">
-              Aguardando verificação…
-            </p>
-
-            <p id="guild-access">
-              Vamos conferir sua permissão para gerenciar
-              as configurações da Mabel.
-            </p>
-          </article>
-
-          <article class="feature-card">
-            <span class="feature-icon" aria-hidden="true">◷</span>
-
-            <h2>Alertas da Mabel</h2>
-
-            <p>
-              Consulte os eventos, a antecedência dos avisos
-              e os canais e cargos configurados.
-            </p>
-
-            <p>
-              Nesta etapa, a consulta está disponível.
-              A edição será adicionada em seguida.
-            </p>
-          </article>
-        </div>
-
-        <p id="dashboard-error" role="alert" hidden></p>
-
-        <a
-          id="login-retry"
-          class="button button-primary"
-          href="/auth/discord"
-          hidden
-        >
-          Entrar novamente pelo Discord
-        </a>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="alerts-title">
-      <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">EVENTOS E RESETS</p>
-
-          <h2 id="alerts-title">Seus alertas</h2>
+          </div>
 
           <p
-            id="settings-status"
-            role="status"
-            aria-live="polite"
+            id="dashboard-error"
+            class="dashboard-notice dashboard-notice-error"
+            role="alert"
+            hidden
+          ></p>
+
+          <a
+            id="login-retry"
+            class="button button-primary"
+            href="/auth/discord"
+            hidden
           >
-            Aguardando o carregamento da conta…
+            Entrar novamente pelo Discord
+          </a>
+
+          <div class="servers-toolbar">
+            <div class="servers-search">
+              <label for="servers-search">
+                Buscar servidor
+              </label>
+
+              <input
+                id="servers-search"
+                type="search"
+                placeholder="Digite o nome do servidor…"
+                maxlength="100"
+                autocomplete="off"
+                aria-controls="servers-grid"
+                disabled
+              >
+            </div>
+
+            <p
+              id="servers-status"
+              role="status"
+              aria-live="polite"
+            >
+              Carregando seus servidores…
+            </p>
+          </div>
+
+          <p
+            id="servers-error"
+            class="dashboard-notice dashboard-notice-error"
+            role="alert"
+            hidden
+          ></p>
+
+          <div
+            id="servers-grid"
+            class="servers-grid"
+            aria-label="Servidores da sua conta Discord"
+          ></div>
+
+          <div
+            id="servers-empty"
+            class="dashboard-notice"
+            role="status"
+            hidden
+          >
+            Nenhum servidor encontrado.
+          </div>
+
+          <p class="dashboard-source-note">
+            A lista corresponde aos servidores da conta
+            Discord conectada. Para configurar a Mabel,
+            você precisa ser dono do servidor ou ter a
+            permissão Administrador ou Gerenciar Servidor.
           </p>
-        </div>
+        </section>
 
-        <p id="settings-error" role="alert" hidden></p>
-
-        <div id="alerts-content" hidden>
-          <div id="alerts-list" class="feature-grid"></div>
-
-          <p class="source-note">
-            Estas são as configurações salvas do bot.
-            Os horários dos eventos seguem o cronograma
-            comunitário e não confirmam eventos ao vivo no jogo.
-          </p>
-        </div>
+        <footer class="dashboard-footer">
+          <span>Mabel • Dashboard</span>
+          <span>Cada comunidade, suas configurações.</span>
+        </footer>
       </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <p>Mabel • Sua companheira de aventuras em AION 2.</p>
-    </div>
-  </footer>
+    </main>
+  </div>
 </body>
 </html>

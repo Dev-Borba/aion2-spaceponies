@@ -5,6 +5,7 @@ import { connect } from '../db/index.js';
 import { loadWebConfig } from './config.js';
 import { createAuth } from './auth.js';
 import { createDashboardApi } from './dashboard-api.js';
+import { createDiscordInstall } from './discord-install.js';
 
 const config = loadWebConfig();
 const auth = createAuth(config);
@@ -16,6 +17,11 @@ const dashboardApi = createDashboardApi({
   db,
 });
 
+const discordInstall = createDiscordInstall({
+  config,
+  auth,
+});
+
 const publicDirectory = new URL('./public/', import.meta.url);
 
 const routes = new Map([
@@ -23,35 +29,50 @@ const routes = new Map([
     '/',
     {
       file: 'index.html',
-      type: 'text/html; charset=utf-8',
+      contentType: 'text/html; charset=utf-8',
     },
   ],
   [
     '/styles.css',
     {
       file: 'styles.css',
-      type: 'text/css; charset=utf-8',
+      contentType: 'text/css; charset=utf-8',
+    },
+  ],
+  [
+    '/dashboard.css',
+    {
+      file: 'dashboard.css',
+      contentType: 'text/css; charset=utf-8',
     },
   ],
   [
     '/app.js',
     {
       file: 'app.js',
-      type: 'text/javascript; charset=utf-8',
+      contentType: 'text/javascript; charset=utf-8',
     },
   ],
   [
     '/mabel.png',
     {
       file: 'mabel.png',
-      type: 'image/png',
+      contentType: 'image/png',
     },
   ],
   [
     '/dashboard',
     {
       file: 'dashboard.html',
-      type: 'text/html; charset=utf-8',
+      contentType: 'text/html; charset=utf-8',
+      protected: true,
+    },
+  ],
+  [
+    '/dashboard/',
+    {
+      file: 'dashboard.html',
+      contentType: 'text/html; charset=utf-8',
       protected: true,
     },
   ],
@@ -59,7 +80,21 @@ const routes = new Map([
     '/dashboard.js',
     {
       file: 'dashboard.js',
-      type: 'text/javascript; charset=utf-8',
+      contentType: 'text/javascript; charset=utf-8',
+    },
+  ],
+  [
+    '/servers.js',
+    {
+      file: 'servers.js',
+      contentType: 'text/javascript; charset=utf-8',
+    },
+  ],
+  [
+    '/server.js',
+    {
+      file: 'server.js',
+      contentType: 'text/javascript; charset=utf-8',
     },
   ],
 ]);
@@ -67,18 +102,16 @@ const routes = new Map([
 function respond(
   request,
   response,
-  status,
+  statusCode,
   body,
-  type = 'text/plain; charset=utf-8',
+  contentType = 'text/plain; charset=utf-8',
 ) {
-  response.writeHead(status, {
-    'Content-Type': type,
+  response.writeHead(statusCode, {
+    'Content-Type': contentType,
     'Content-Length': Buffer.byteLength(body),
   });
 
-  response.end(
-    request.method === 'HEAD' ? undefined : body,
-  );
+  response.end(request.method === 'HEAD' ? undefined : body);
 }
 
 function redirect(response, location) {
@@ -117,7 +150,7 @@ function applySecurityHeaders(response) {
   );
 }
 
-async function handle(request, response) {
+async function handleRequest(request, response) {
   applySecurityHeaders(response);
 
   let url;
@@ -130,6 +163,10 @@ async function handle(request, response) {
   }
 
   if (await auth.handle(request, response, url)) {
+    return;
+  }
+
+  if (await discordInstall.handle(request, response, url)) {
     return;
   }
 
@@ -159,7 +196,7 @@ async function handle(request, response) {
         response,
         401,
         JSON.stringify({
-          error: 'Entre com sua conta Discord.',
+          error: 'Entre com sua conta Discord para continuar.',
         }),
         'application/json; charset=utf-8',
       );
@@ -180,7 +217,16 @@ async function handle(request, response) {
     return;
   }
 
-  const route = routes.get(url.pathname);
+  let route = routes.get(url.pathname);
+
+  // Página individual de configuração do servidor.
+  if (/^\/dashboard\/servers\/\d{17,20}\/?$/.test(url.pathname)) {
+    route = {
+      file: 'server.html',
+      contentType: 'text/html; charset=utf-8',
+      protected: true,
+    };
+  }
 
   if (!route) {
     respond(
@@ -198,25 +244,21 @@ async function handle(request, response) {
     return;
   }
 
-  try {
-    const file = await readFile(
-      new URL(route.file, publicDirectory),
-    );
+  // Os arquivos são definidos pelas rotas acima.
+  // Nenhum caminho recebido do usuário é usado na leitura.
+  const fileUrl = new URL(route.file, publicDirectory);
 
-    respond(
-      request,
-      response,
-      200,
-      file,
-      route.type,
-    );
+  let content;
+
+  try {
+    content = await readFile(fileUrl);
   } catch (error) {
     if (error.code === 'ENOENT') {
       respond(
         request,
         response,
         404,
-        'Arquivo da página ainda não disponível.',
+        'Arquivo não encontrado.',
       );
 
       return;
@@ -224,11 +266,19 @@ async function handle(request, response) {
 
     throw error;
   }
+
+  respond(
+    request,
+    response,
+    200,
+    content,
+    route.contentType,
+  );
 }
 
 const server = createServer((request, response) => {
-  void handle(request, response).catch((error) => {
-    console.error('Site:', error.name);
+  void handleRequest(request, response).catch((error) => {
+    console.error('Servidor web:', error.name);
 
     if (response.headersSent) {
       response.destroy();
@@ -239,7 +289,7 @@ const server = createServer((request, response) => {
       request,
       response,
       500,
-      'Não foi possível concluir. Volte ao site e tente novamente.',
+      'Não foi possível concluir a solicitação.',
     );
   });
 });
@@ -248,43 +298,42 @@ server.requestTimeout = 15_000;
 server.headersTimeout = 10_000;
 
 server.on('error', (error) => {
-  console.error('Servidor web:', error.code ?? error.name);
+  console.error('Falha no servidor web:', error.code ?? error.name);
+
   process.exitCode = 1;
 
   void db.end().catch(() => {
-    console.error('Não foi possível encerrar a conexão do site.');
+    console.error('Não foi possível encerrar o banco.');
   });
 });
 
 server.listen(config.port, '0.0.0.0', () => {
-  console.log(`Site da Mabel disponível em ${config.origin}`);
+  console.log(`Mabel • Site e dashboard: ${config.origin}`);
 });
 
 let stopping = false;
 
 function stop() {
-  if (stopping) {
-    return;
-  }
+  if (stopping) return;
 
   stopping = true;
 
+  console.log('Encerrando o servidor web...');
+
   server.close(() => {
-    void db.end()
-      .then(() => {
-        console.log('Site da Mabel encerrado.');
-      })
-      .catch(() => {
-        console.error('Erro ao encerrar a conexão do site.');
-        process.exitCode = 1;
-      });
+    void db.end().catch(() => {
+      console.error('Não foi possível encerrar o banco.');
+      process.exitCode = 1;
+    });
   });
 
   server.closeIdleConnections();
 
-  setTimeout(() => {
+  const shutdownTimer = setTimeout(() => {
     server.closeAllConnections();
-  }, 5_000).unref();
+  }, 5_000);
+
+  shutdownTimer.unref();
 }
 
 process.once('SIGINT', stop);

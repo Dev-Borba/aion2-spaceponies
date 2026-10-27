@@ -1,6 +1,7 @@
 export function loadWebConfig(env = process.env) {
   const required = [
     'WEB_BASE_URL',
+    'DISCORD_TOKEN',
     'DISCORD_CLIENT_ID',
     'DISCORD_CLIENT_SECRET',
     'DISCORD_GUILD_ID',
@@ -41,7 +42,9 @@ export function loadWebConfig(env = process.env) {
 
   const localHttp =
     baseUrl.protocol === 'http:' &&
-    ['localhost', '127.0.0.1', '[::1]'].includes(baseUrl.hostname);
+    ['localhost', '127.0.0.1', '[::1]'].includes(
+      baseUrl.hostname,
+    );
 
   if (baseUrl.protocol !== 'https:' && !localHttp) {
     throw new Error(
@@ -49,7 +52,10 @@ export function loadWebConfig(env = process.env) {
     );
   }
 
-  for (const key of ['DISCORD_CLIENT_ID', 'DISCORD_GUILD_ID']) {
+  for (const key of [
+    'DISCORD_CLIENT_ID',
+    'DISCORD_GUILD_ID',
+  ]) {
     if (!/^\d{17,20}$/.test(env[key])) {
       throw new Error(`${key} deve ser um ID válido do Discord.`);
     }
@@ -60,9 +66,14 @@ export function loadWebConfig(env = process.env) {
     origin: baseUrl.origin,
     redirectUri: `${baseUrl.origin}/auth/discord/callback`,
     secureCookies: baseUrl.protocol === 'https:',
+
+    botToken: env.DISCORD_TOKEN,
     clientId: env.DISCORD_CLIENT_ID,
     clientSecret: env.DISCORD_CLIENT_SECRET,
+
+    // Mantido durante a adaptação para vários servidores.
     guildId: env.DISCORD_GUILD_ID,
+
     databaseUrl: env.DATABASE_URL,
   });
 }
