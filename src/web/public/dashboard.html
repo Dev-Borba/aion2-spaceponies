@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+  <meta
+    name="description"
+    content="Dashboard da Mabel para configurar os recursos do bot."
+  >
+  <meta name="theme-color" content="#091629">
+  <meta name="robots" content="noindex, nofollow">
+
+  <title>Dashboard • Mabel</title>
+
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/dashboard.js"></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#conteudo">
+    Ir para o conteúdo
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Mabel — início">
+        <span class="brand-icon" aria-hidden="true">✦</span>
+        <span>Mabel</span>
+      </a>
+
+      <nav aria-label="Navegação principal">
+        <a href="/">Voltar ao site</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="section" aria-labelledby="dashboard-title">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">SEU ESPAÇO NA MABEL</p>
+
+          <h1 id="dashboard-title">Dashboard</h1>
+
+          <p id="login-status" role="status" aria-live="polite">
+            Conferindo sua sessão…
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">✦</span>
+
+            <h2>Sua conta Discord</h2>
+
+            <p id="account-loading">
+              Aguarde enquanto carregamos seus dados.
+            </p>
+
+            <div id="account-details" hidden>
+              <p>
+                <strong>Nome:</strong>
+                <span id="account-name"></span>
+              </p>
+
+              <p>
+                <strong>Usuário:</strong>
+                <span id="account-username"></span>
+              </p>
+
+              <p>
+                <strong>ID:</strong>
+                <span id="account-id"></span>
+              </p>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">◎</span>
+
+            <h2>Servidor conectado</h2>
+
+            <p id="guild-name">
+              Aguardando verificação…
+            </p>
+
+            <p id="guild-access">
+              Vamos conferir sua permissão para gerenciar
+              as configurações da Mabel.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">◷</span>
+
+            <h2>Alertas da Mabel</h2>
+
+            <p>
+              Consulte os eventos, a antecedência dos avisos
+              e os canais e cargos configurados.
+            </p>
+
+            <p>
+              Nesta etapa, a consulta está disponível.
+              A edição será adicionada em seguida.
+            </p>
+          </article>
+        </div>
+
+        <p id="dashboard-error" role="alert" hidden></p>
+
+        <a
+          id="login-retry"
+          class="button button-primary"
+          href="/auth/discord"
+          hidden
+        >
+          Entrar novamente pelo Discord
+        </a>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="alerts-title">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">EVENTOS E RESETS</p>
+
+          <h2 id="alerts-title">Seus alertas</h2>
+
+          <p
+            id="settings-status"
+            role="status"
+            aria-live="polite"
+          >
+            Aguardando o carregamento da conta…
+          </p>
+        </div>
+
+        <p id="settings-error" role="alert" hidden></p>
+
+        <div id="alerts-content" hidden>
+          <div id="alerts-list" class="feature-grid"></div>
+
+          <p class="source-note">
+            Estas são as configurações salvas do bot.
+            Os horários dos eventos seguem o cronograma
+            comunitário e não confirmam eventos ao vivo no jogo.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Mabel • Sua companheira de aventuras em AION 2.</p>
+    </div>
+  </footer>
+</body>
+</html>

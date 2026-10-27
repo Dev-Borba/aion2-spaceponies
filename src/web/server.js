@@ -1,43 +1,78 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
-const port = Number(process.env.WEB_PORT ?? 3000);
+import { connect } from '../db/index.js';
+import { loadWebConfig } from './config.js';
+import { createAuth } from './auth.js';
+import { createDashboardApi } from './dashboard-api.js';
 
-if (
-  !Number.isInteger(port) ||
-  port < 1 ||
-  port > 65535
-) {
-  throw new Error(
-    'WEB_PORT deve ser um número entre 1 e 65535.',
-  );
-}
+const config = loadWebConfig();
+const auth = createAuth(config);
+const db = await connect(config.databaseUrl);
+
+const dashboardApi = createDashboardApi({
+  config,
+  auth,
+  db,
+});
 
 const publicDirectory = new URL('./public/', import.meta.url);
 
-// Somente os arquivos desta lista podem ser acessados.
 const routes = new Map([
-  ['/', {
-    file: 'index.html',
-    contentType: 'text/html; charset=utf-8',
-  }],
-  ['/styles.css', {
-    file: 'styles.css',
-    contentType: 'text/css; charset=utf-8',
-  }],
-  ['/app.js', {
-    file: 'app.js',
-    contentType: 'text/javascript; charset=utf-8',
-  }],
-  ['/mabel.png', {
-    file: 'mabel.png',
-    contentType: 'image/png',
-  }],
+  [
+    '/',
+    {
+      file: 'index.html',
+      type: 'text/html; charset=utf-8',
+    },
+  ],
+  [
+    '/styles.css',
+    {
+      file: 'styles.css',
+      type: 'text/css; charset=utf-8',
+    },
+  ],
+  [
+    '/app.js',
+    {
+      file: 'app.js',
+      type: 'text/javascript; charset=utf-8',
+    },
+  ],
+  [
+    '/mabel.png',
+    {
+      file: 'mabel.png',
+      type: 'image/png',
+    },
+  ],
+  [
+    '/dashboard',
+    {
+      file: 'dashboard.html',
+      type: 'text/html; charset=utf-8',
+      protected: true,
+    },
+  ],
+  [
+    '/dashboard.js',
+    {
+      file: 'dashboard.js',
+      type: 'text/javascript; charset=utf-8',
+    },
+  ],
 ]);
 
-function respond(request, response, status, body, contentType) {
+function respond(
+  request,
+  response,
+  status,
+  body,
+  type = 'text/plain; charset=utf-8',
+) {
   response.writeHead(status, {
-    'Content-Type': contentType,
+    'Content-Type': type,
     'Content-Length': Buffer.byteLength(body),
   });
 
@@ -46,8 +81,18 @@ function respond(request, response, status, body, contentType) {
   );
 }
 
-async function handleRequest(request, response) {
+function redirect(response, location) {
+  response.writeHead(303, {
+    Location: location,
+    'Cache-Control': 'no-store',
+  });
+
+  response.end();
+}
+
+function applySecurityHeaders(response) {
   response.setHeader('X-Content-Type-Options', 'nosniff');
+  response.setHeader('X-Frame-Options', 'DENY');
 
   response.setHeader(
     'Referrer-Policy',
@@ -62,7 +107,7 @@ async function handleRequest(request, response) {
       "default-src 'self'",
       "script-src 'self'",
       "style-src 'self'",
-      "img-src 'self' data:",
+      "img-src 'self' data: https://cdn.discordapp.com",
       "connect-src 'self'",
       "object-src 'none'",
       "base-uri 'none'",
@@ -70,6 +115,27 @@ async function handleRequest(request, response) {
       "form-action 'self'",
     ].join('; '),
   );
+}
+
+async function handle(request, response) {
+  applySecurityHeaders(response);
+
+  let url;
+
+  try {
+    url = new URL(request.url, config.origin);
+  } catch {
+    respond(request, response, 400, 'Endereço inválido.');
+    return;
+  }
+
+  if (await auth.handle(request, response, url)) {
+    return;
+  }
+
+  if (await dashboardApi.handle(request, response, url)) {
+    return;
+  }
 
   if (!['GET', 'HEAD'].includes(request.method)) {
     response.setHeader('Allow', 'GET, HEAD');
@@ -79,32 +145,42 @@ async function handleRequest(request, response) {
       response,
       405,
       'Método não permitido.',
-      'text/plain; charset=utf-8',
     );
 
     return;
   }
 
-  let pathname;
+  if (url.pathname === '/api/me') {
+    const session = auth.getSession(request);
 
-  try {
-    pathname = new URL(
-      request.url,
-      'http://localhost',
-    ).pathname;
-  } catch {
+    if (!session) {
+      respond(
+        request,
+        response,
+        401,
+        JSON.stringify({
+          error: 'Entre com sua conta Discord.',
+        }),
+        'application/json; charset=utf-8',
+      );
+
+      return;
+    }
+
     respond(
       request,
       response,
-      400,
-      'Endereço inválido.',
-      'text/plain; charset=utf-8',
+      200,
+      JSON.stringify({
+        user: session.user,
+      }),
+      'application/json; charset=utf-8',
     );
 
     return;
   }
 
-  const route = routes.get(pathname);
+  const route = routes.get(url.pathname);
 
   if (!route) {
     respond(
@@ -112,14 +188,18 @@ async function handleRequest(request, response) {
       response,
       404,
       'Página não encontrada.',
-      'text/plain; charset=utf-8',
     );
 
     return;
   }
 
+  if (route.protected && !auth.getSession(request)) {
+    redirect(response, '/auth/discord');
+    return;
+  }
+
   try {
-    const body = await readFile(
+    const file = await readFile(
       new URL(route.file, publicDirectory),
     );
 
@@ -127,8 +207,8 @@ async function handleRequest(request, response) {
       request,
       response,
       200,
-      body,
-      route.contentType,
+      file,
+      route.type,
     );
   } catch (error) {
     if (error.code === 'ENOENT') {
@@ -137,7 +217,6 @@ async function handleRequest(request, response) {
         response,
         404,
         'Arquivo da página ainda não disponível.',
-        'text/plain; charset=utf-8',
       );
 
       return;
@@ -148,8 +227,8 @@ async function handleRequest(request, response) {
 }
 
 const server = createServer((request, response) => {
-  void handleRequest(request, response).catch((error) => {
-    console.error('Site Mabel:', error.name);
+  void handle(request, response).catch((error) => {
+    console.error('Site:', error.name);
 
     if (response.headersSent) {
       response.destroy();
@@ -160,8 +239,7 @@ const server = createServer((request, response) => {
       request,
       response,
       500,
-      'Não foi possível carregar a página.',
-      'text/plain; charset=utf-8',
+      'Não foi possível concluir. Volte ao site e tente novamente.',
     );
   });
 });
@@ -170,16 +248,38 @@ server.requestTimeout = 15_000;
 server.headersTimeout = 10_000;
 
 server.on('error', (error) => {
-  console.error('Servidor web:', error.message);
+  console.error('Servidor web:', error.code ?? error.name);
   process.exitCode = 1;
+
+  void db.end().catch(() => {
+    console.error('Não foi possível encerrar a conexão do site.');
+  });
 });
 
-server.listen(port, '0.0.0.0', () => {
-  console.log(`Site Mabel disponível na porta ${port}.`);
+server.listen(config.port, '0.0.0.0', () => {
+  console.log(`Site da Mabel disponível em ${config.origin}`);
 });
+
+let stopping = false;
 
 function stop() {
-  server.close();
+  if (stopping) {
+    return;
+  }
+
+  stopping = true;
+
+  server.close(() => {
+    void db.end()
+      .then(() => {
+        console.log('Site da Mabel encerrado.');
+      })
+      .catch(() => {
+        console.error('Erro ao encerrar a conexão do site.');
+        process.exitCode = 1;
+      });
+  });
+
   server.closeIdleConnections();
 
   setTimeout(() => {

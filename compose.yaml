@@ -37,8 +37,17 @@ services:
     command: ["node", "src/web/server.js"]
     environment:
       WEB_PORT: "3000"
+      WEB_BASE_URL: ${WEB_BASE_URL:?Configure WEB_BASE_URL}
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?Configure DISCORD_TOKEN}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:?Configure DISCORD_CLIENT_ID}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:?Configure DISCORD_CLIENT_SECRET}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:?Configure DISCORD_GUILD_ID}
+      DATABASE_URL: postgresql://spaceponies:${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}@db:5432/spaceponies
     ports:
       - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
     init: true
     read_only: true

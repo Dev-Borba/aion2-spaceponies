@@ -900,3 +900,8 @@ h3 {
     transform: none;
   }
 }
+
+/* Garante que elementos ocultos pelo JavaScript não apareçam. */
+[hidden] {
+  display: none !important;
+}
