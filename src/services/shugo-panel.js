@@ -14,7 +14,7 @@ export function createShugoPanel({
   const embed = new EmbedBuilder()
     .setColor(0x006400)
     .setAuthor({
-      name: 'SpacePonies • AION 2 SA',
+      name: 'Mabel • AION 2 SA',
     })
     .setTitle('📡 Painel de eventos')
     .setURL('https://shugo.gg/timers')

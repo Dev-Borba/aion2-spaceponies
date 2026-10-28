@@ -27,9 +27,11 @@ let stopping = false;
 
 async function runPoll() {
   try {
+    // Mantém os cronogramas manuais antigos no servidor original.
+    // Os alertas Shugo são processados pelo agendador separado.
     await tick(db, client, cfg.guildId);
   } catch (error) {
-    console.error('Agendador:', error.name);
+    console.error('Agendador manual:', error.name);
   }
 }
 
@@ -44,38 +46,70 @@ function poll() {
 client.once(Events.ClientReady, () => {
   if (stopping) return;
 
-  console.log('SpacePonies online • SA');
+  console.log(
+    `Mabel online • SA • ${client.guilds.cache.size} servidores`,
+  );
 
   poll();
   timer = setInterval(poll, 15_000);
 
+  // Consulta os servidores configurados diretamente no banco.
   stopShugoJobs = startShugoJobs({
     db,
     client,
-    guildId: cfg.guildId,
   });
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
-  if (stopping || !interaction.isChatInputCommand()) return;
+  if (stopping || !interaction.isChatInputCommand()) {
+    return;
+  }
 
   try {
-    const handled = await handleShugo(
-      interaction,
-      db,
-      cfg.guildId,
-    );
+    if (interaction.commandName === 'shugo') {
+      if (!interaction.inGuild()) {
+        await interaction.reply({
+          content:
+            'Use este comando dentro de um servidor Discord.',
+          flags: MessageFlags.Ephemeral,
+          allowedMentions: { parse: [] },
+        });
 
-    if (handled) return;
+        return;
+      }
 
+      const guildId = interaction.guildId;
+
+      // O handler continua conferindo as permissões do usuário,
+      // do bot e dos canais do servidor.
+      const handled = await handleShugo(
+        interaction,
+        db,
+        guildId,
+      );
+
+      if (handled) return;
+
+      throw new Error(
+        'Não foi possível identificar o comando Shugo.',
+      );
+    }
+
+    // Preserva o comportamento dos comandos manuais existentes.
     await handle(interaction, db, cfg.guildId);
   } catch (error) {
     console.error('Interação:', error.name);
 
-    const message = /^(Evento|ID|Dias|Horário|Bot precisa|Escolha)/
-      .test(error.message)
-      ? error.message
-      : 'Não consegui concluir. Verifique a configuração e os logs.';
+    const errorMessage =
+      typeof error.message === 'string'
+        ? error.message
+        : '';
+
+    const message =
+      /^(Evento|ID|Dias|Horário|Bot precisa|Escolha)/
+        .test(errorMessage)
+        ? errorMessage
+        : 'Não consegui concluir. Verifique a configuração e os logs.';
 
     try {
       if (interaction.deferred || interaction.replied) {
@@ -93,7 +127,9 @@ client.on(Events.InteractionCreate, async (interaction) => {
         });
       }
     } catch {
-      console.error('Não foi possível responder à interação.');
+      console.error(
+        'Não foi possível responder à interação.',
+      );
     }
   }
 });

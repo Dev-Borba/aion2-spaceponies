@@ -10,13 +10,17 @@ export async function connect(url) {
   let connection;
 
   try {
-    const schemas = await Promise.all([
-      readFile(new URL('./schema.sql', import.meta.url), 'utf8'),
-      readFile(
-        new URL('./shugo-schema.sql', import.meta.url),
-        'utf8',
+    const schemaFiles = [
+      './schema.sql',
+      './shugo-schema.sql',
+      './shugo-embed-schema.sql',
+    ];
+
+    const schemas = await Promise.all(
+      schemaFiles.map((file) =>
+        readFile(new URL(file, import.meta.url), 'utf8'),
       ),
-    ]);
+    );
 
     connection = await db.connect();
 

@@ -36,7 +36,7 @@ export function createShugoAlertEmbed({
   const embed = new EmbedBuilder()
     .setColor(0x006400)
     .setAuthor({
-      name: 'SpacePonies • AION 2 SA',
+      name: 'Mabel • AION 2 SA',
     })
     .setTitle(name)
     .setURL(`${shugoConfig.siteUrl}timers`)

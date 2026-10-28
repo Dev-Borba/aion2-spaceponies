@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+
 import {
   ChannelType,
   PermissionFlagsBits,
@@ -9,11 +10,60 @@ import { getShugoAlertSettings } from './shugo-settings.js';
 import { getNextShugoOccurrence } from './shugo-schedule.js';
 import { createShugoAlertEmbed } from './shugo-embeds.js';
 
+import {
+  getShugoEmbedTemplate,
+} from './shugo-embed-templates.js';
+
+import {
+  createCustomShugoAlertEmbed,
+} from './shugo-embed-renderer.js';
+
 const MAX_CACHE_AGE_MS = 24 * 60 * 60_000;
 const DELIVERY_WINDOW_MS = 90_000;
 
-// Reserva o envio antes de consultar o Discord.
-// O bloqueio da configuração serializa as reservas do mesmo evento.
+async function buildAlertEmbed({
+  db,
+  guildId,
+  event,
+  setting,
+  startsAt,
+}) {
+  const options = {
+    eventId: event.eventId,
+    startsAt,
+    durationMinutes: event.durationMinutes,
+    leadMinutes: setting.leadMinutes,
+  };
+
+  const saved = await getShugoEmbedTemplate(
+    db,
+    guildId,
+    event.eventId,
+  );
+
+  if (saved.template.enabled) {
+    try {
+      const embed = createCustomShugoAlertEmbed({
+        ...options,
+        template: saved.template,
+      });
+
+      // Valida a montagem antes de reservar o envio.
+      return embed.toJSON();
+    } catch (error) {
+      console.warn(
+        'Shugo: modelo personalizado inválido; usando padrão.',
+        `Servidor: ${guildId}`,
+        `Evento: ${event.eventId}`,
+        `Erro: ${error.name}`,
+      );
+    }
+  }
+
+  return createShugoAlertEmbed(options).toJSON();
+}
+
+// O bloqueio da configuração serializa as reservas do evento.
 async function claimDelivery(db, guildId, setting, occurrence) {
   const connection = await db.connect();
 
@@ -155,7 +205,9 @@ async function prepareDestination(client, guildId, setting) {
       role.managed ||
       !role.mentionable
     ) {
-      throw new Error('Cargo de alerta indisponível ou não mencionável.');
+      throw new Error(
+        'Cargo de alerta indisponível ou não mencionável.',
+      );
     }
   }
 
@@ -196,12 +248,15 @@ export async function tickShugoAlerts(db, client, guildId) {
     try {
       const now = DateTime.utc();
 
-      // Inclui apenas alertas que venceram nos últimos 90 segundos.
+      // Inclui alertas que venceram nos últimos 90 segundos.
       const searchFrom = now
         .plus({ minutes: setting.leadMinutes })
         .minus({ milliseconds: DELIVERY_WINDOW_MS });
 
-      const startsAt = getNextShugoOccurrence(event, searchFrom);
+      const startsAt = getNextShugoOccurrence(
+        event,
+        searchFrom,
+      );
 
       if (!startsAt) continue;
 
@@ -213,14 +268,15 @@ export async function tickShugoAlerts(db, client, guildId) {
 
       if (delay < 0 || delay > DELIVERY_WINDOW_MS) continue;
 
-      // Alertas antecipados não são enviados depois do início.
+      // Alertas antecipados não são enviados após o início.
       if (setting.leadMinutes > 0 && startsAt <= now) continue;
 
-      const embed = createShugoAlertEmbed({
-        eventId: event.eventId,
+      const embed = await buildAlertEmbed({
+        db,
+        guildId,
+        event,
+        setting,
         startsAt,
-        durationMinutes: event.durationMinutes,
-        leadMinutes: setting.leadMinutes,
       });
 
       const channel = await prepareDestination(
@@ -241,14 +297,15 @@ export async function tickShugoAlerts(db, client, guildId) {
       if (!claimed) continue;
 
       // Reconfere o prazo após as consultas de rede e banco.
-      const currentDelay = Date.now() - alertAt.toMillis();
+      const currentTime = Date.now();
+      const currentDelay = currentTime - alertAt.toMillis();
 
       if (
         currentDelay < 0 ||
         currentDelay > DELIVERY_WINDOW_MS ||
         (
           setting.leadMinutes > 0 &&
-          startsAt.toMillis() <= Date.now()
+          startsAt.toMillis() <= currentTime
         )
       ) {
         await finishDelivery(
@@ -284,7 +341,9 @@ export async function tickShugoAlerts(db, client, guildId) {
         message.id,
       );
 
-      console.log(`Shugo: alerta enviado • ${event.eventId}`);
+      console.log(
+        `Shugo: alerta enviado • ${event.eventId} • ${guildId}`,
+      );
     } catch (error) {
       console.error(
         `Shugo: falha no alerta ${setting.eventId}:`,
@@ -294,7 +353,7 @@ export async function tickShugoAlerts(db, client, guildId) {
 
       if (claimed) {
         // Uma falha de rede pode ocorrer após o Discord receber
-        // a mensagem. Não reenviamos automaticamente nesses casos.
+        // a mensagem. Não reenviamos automaticamente.
         const state = message
           ? 'sent'
           : (

@@ -1,5 +1,11 @@
 import { PermissionFlagsBits } from 'discord.js';
 
+const USER_GUILDS_URL =
+  'https://discord.com/api/v10/users/@me/guilds?limit=200';
+
+const pendingRequests = new WeakMap();
+const rateLimits = new WeakMap();
+
 function accessError(message, statusCode) {
   const error = new Error(message);
   error.statusCode = statusCode;
@@ -20,7 +26,7 @@ function requireSession(session) {
   }
 }
 
-function canManageGuild(guild) {
+function isGuildAdmin(guild) {
   if (guild.owner === true) {
     return true;
   }
@@ -35,47 +41,114 @@ function canManageGuild(guild) {
   const permissions = BigInt(guild.permissions);
 
   return (
-    (permissions & PermissionFlagsBits.Administrator) !== 0n ||
-    (permissions & PermissionFlagsBits.ManageGuild) !== 0n
+    permissions & PermissionFlagsBits.Administrator
+  ) !== 0n;
+}
+
+function rateLimitError(until) {
+  const seconds = Math.max(
+    1,
+    Math.ceil((until - Date.now()) / 1000),
+  );
+
+  return accessError(
+    `O Discord limitou temporariamente as consultas. ` +
+      `Aguarde ${seconds} segundos e recarregue a página.`,
+    503,
   );
 }
 
-async function listUserGuilds(session) {
-  requireSession(session);
+async function fetchUserGuilds(session) {
+  const blockedUntil = rateLimits.get(session);
+
+  if (blockedUntil && blockedUntil > Date.now()) {
+    throw rateLimitError(blockedUntil);
+  }
+
+  rateLimits.delete(session);
 
   let response;
 
   try {
-    response = await fetch(
-      'https://discord.com/api/v10/users/@me/guilds?limit=200',
-      {
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${session.accessToken}`,
-        },
-        redirect: 'error',
-        signal: AbortSignal.timeout(10_000),
+    response = await fetch(USER_GUILDS_URL, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${session.accessToken}`,
       },
+      redirect: 'error',
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch (error) {
+    console.warn(
+      'Consulta de servidores Discord:',
+      error.name,
     );
-  } catch {
+
     throw accessError(
-      'Não foi possível consultar seus servidores agora.',
+      'Não foi possível conectar ao Discord. Tente novamente em alguns instantes.',
       503,
     );
   }
 
   if (!response.ok) {
+    console.warn(
+      'Consulta de servidores Discord: HTTP',
+      response.status,
+    );
+
+    if (response.status === 429) {
+      let retrySeconds = Number(
+        response.headers.get('retry-after'),
+      );
+
+      try {
+        const data = await response.json();
+
+        if (
+          typeof data.retry_after === 'number' &&
+          Number.isFinite(data.retry_after) &&
+          data.retry_after > 0
+        ) {
+          retrySeconds = data.retry_after;
+        }
+      } catch {
+        await response.body?.cancel().catch(() => {});
+      }
+
+      if (
+        !Number.isFinite(retrySeconds) ||
+        retrySeconds <= 0
+      ) {
+        retrySeconds = 5;
+      }
+
+      const until =
+        Date.now() + Math.ceil(retrySeconds * 1000);
+
+      rateLimits.set(session, until);
+      throw rateLimitError(until);
+    }
+
     await response.body?.cancel();
 
     if (response.status === 401) {
       throw accessError(
-        'Entre novamente pelo Discord.',
+        'Sua autorização expirou ou foi revogada. Entre novamente pelo Discord.',
         401,
       );
     }
 
+    if (response.status === 403) {
+      throw accessError(
+        'O Discord recusou a consulta dos seus servidores. ' +
+          'Entre novamente e autorize o acesso à lista de servidores.',
+        403,
+      );
+    }
+
     throw accessError(
-      'Não foi possível verificar suas permissões agora.',
+      'O Discord não conseguiu verificar suas permissões agora. ' +
+        'Tente novamente em alguns instantes.',
       503,
     );
   }
@@ -100,7 +173,8 @@ async function listUserGuilds(session) {
         typeof guild.id === 'string' &&
         /^\d{17,20}$/.test(guild.id) &&
         typeof guild.name === 'string',
-    )
+    ) ||
+    new Set(guilds.map((guild) => guild.id)).size !== guilds.length
   ) {
     throw accessError(
       'Dados de servidores recebidos em formato inválido.',
@@ -109,6 +183,27 @@ async function listUserGuilds(session) {
   }
 
   return guilds;
+}
+
+async function listUserGuilds(session) {
+  requireSession(session);
+
+  const pending = pendingRequests.get(session);
+
+  if (pending) {
+    return pending;
+  }
+
+  const request = fetchUserGuilds(session);
+  pendingRequests.set(session, request);
+
+  try {
+    return await request;
+  } finally {
+    if (pendingRequests.get(session) === request) {
+      pendingRequests.delete(session);
+    }
+  }
 }
 
 export async function listDashboardGuilds(session, botApi) {
@@ -123,14 +218,15 @@ export async function listDashboardGuilds(session, botApi) {
     botGuilds.map((guild) => guild.id),
   );
 
-  // A lista parte dos servidores do usuário.
-  // Servidores exclusivos do bot não são retornados.
+  // Retorna somente servidores administrados pelo usuário.
+  // Inclui servidores nos quais a Mabel ainda não foi adicionada.
   return userGuilds
+    .filter(isGuildAdmin)
     .map((guild) => ({
       id: guild.id,
       name: guild.name,
       icon: guild.icon ?? null,
-      canManage: canManageGuild(guild),
+      canManage: true,
       botInstalled: installedGuildIds.has(guild.id),
     }))
     .sort((a, b) =>
@@ -138,21 +234,15 @@ export async function listDashboardGuilds(session, botApi) {
     );
 }
 
-// Mantém compatibilidade com as consultas anteriores.
 export async function listManagedGuilds(session, botApi) {
   const guilds = await listDashboardGuilds(
     session,
     botApi,
   );
 
-  return guilds.filter(
-    (guild) => guild.canManage && guild.botInstalled,
-  );
+  return guilds.filter((guild) => guild.botInstalled);
 }
 
-// Usado antes de abrir as configurações ou salvar alterações.
-// A instalação não é exigida quando estamos apenas preparando
-// a autorização para adicionar a Mabel.
 export async function requireGuildAccess(
   session,
   guildId,
@@ -174,9 +264,10 @@ export async function requireGuildAccess(
     (item) => item.id === guildId,
   );
 
-  if (!guild || !canManageGuild(guild)) {
+  // Aplica a mesma regra mesmo ao acessar uma URL diretamente.
+  if (!guild || !isGuildAdmin(guild)) {
     throw accessError(
-      'Você precisa da permissão Gerenciar Servidor para acessar as configurações.',
+      'Você precisa ser dono do servidor ou ter a permissão Administrador para acessar este painel.',
       403,
     );
   }

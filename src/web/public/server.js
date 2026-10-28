@@ -1,20 +1,34 @@
-const elements = {
-  loginStatus: document.getElementById('login-status'),
-  accountLoading: document.getElementById('account-loading'),
-  accountDetails: document.getElementById('account-details'),
-  accountName: document.getElementById('account-name'),
-  accountUsername: document.getElementById('account-username'),
-  accountId: document.getElementById('account-id'),
-  dashboardError: document.getElementById('dashboard-error'),
-  loginRetry: document.getElementById('login-retry'),
-  serverTitle: document.getElementById('server-title'),
-  guildName: document.getElementById('guild-name'),
-  guildAccess: document.getElementById('guild-access'),
-  settingsStatus: document.getElementById('settings-status'),
-  settingsError: document.getElementById('settings-error'),
-  alertsContent: document.getElementById('alerts-content'),
-  alertsList: document.getElementById('alerts-list'),
-};
+import { createShugoEmbedEditor } from './embed-editor.js';
+
+if (!document.querySelector('link[data-embed-editor]')) {
+  const stylesheet = document.createElement('link');
+
+  stylesheet.rel = 'stylesheet';
+  stylesheet.href = '/embed-editor.css';
+  stylesheet.dataset.embedEditor = 'true';
+
+  document.head.append(stylesheet);
+}
+
+const elements = Object.fromEntries(
+  [
+    'login-status',
+    'account-loading',
+    'account-details',
+    'account-name',
+    'account-username',
+    'account-id',
+    'dashboard-error',
+    'login-retry',
+    'server-title',
+    'guild-name',
+    'guild-access',
+    'settings-status',
+    'settings-error',
+    'alerts-content',
+    'alerts-list',
+  ].map((id) => [id, document.getElementById(id)]),
+);
 
 let events = [];
 let resources = null;
@@ -64,14 +78,16 @@ async function requestJson(path, options = {}) {
 function showSessionError(message) {
   csrfToken = null;
 
-  elements.loginStatus.textContent = 'Entre novamente com o Discord.';
-  elements.accountLoading.hidden = true;
-  elements.accountDetails.hidden = true;
-  elements.dashboardError.textContent = message;
-  elements.dashboardError.hidden = false;
-  elements.loginRetry.hidden = false;
-  elements.alertsContent.hidden = true;
-  elements.settingsStatus.textContent = 'Sessão indisponível.';
+  elements['login-status'].textContent =
+    'Entre novamente com o Discord.';
+
+  elements['account-loading'].hidden = true;
+  elements['account-details'].hidden = true;
+  elements['dashboard-error'].textContent = message;
+  elements['dashboard-error'].hidden = false;
+  elements['login-retry'].hidden = false;
+  elements['alerts-content'].hidden = true;
+  elements['settings-status'].textContent = 'Sessão indisponível.';
 }
 
 function isValidSetting(setting) {
@@ -107,29 +123,36 @@ function validateResources(data, guildId) {
     data.roles.every((role) =>
       isDiscordId(role.id) &&
       typeof role.name === 'string' &&
+      typeof role.managed === 'boolean' &&
+      typeof role.mentionable === 'boolean' &&
       typeof role.selectable === 'boolean'
     )
   );
 }
 
-function createOption(value, text) {
+function createOption(value, text, disabled = false) {
   const option = document.createElement('option');
+
   option.value = value;
   option.textContent = text;
+  option.disabled = disabled;
+
   return option;
 }
 
 function addField(parent, labelText, control, id) {
-  const field = document.createElement('div');
-  field.className = 'alert-editor-field';
+  const wrapper = document.createElement('div');
+  wrapper.className = 'alert-editor-field';
 
   const label = document.createElement('label');
   label.htmlFor = id;
   label.textContent = labelText;
 
   control.id = id;
-  field.append(label, control);
-  parent.append(field);
+  wrapper.append(label, control);
+  parent.append(wrapper);
+
+  return wrapper;
 }
 
 function populateChannels(select, currentId) {
@@ -174,40 +197,67 @@ function populateChannels(select, currentId) {
     currentId &&
     !resources.channels.some((channel) => channel.id === currentId)
   ) {
-    const option = createOption(
+    select.append(createOption(
       currentId,
       `Canal indisponível (${currentId}) — escolha outro`,
-    );
-
-    option.disabled = true;
-    select.append(option);
+      true,
+    ));
   }
 
   select.value = currentId ?? '';
 }
 
-function populateRoles(select, currentId) {
+function populateRoles(select, currentId, guildId) {
   select.append(createOption('', 'Sem menção de cargo'));
 
+  const available = document.createElement('optgroup');
+  available.label = 'Disponíveis para os alertas';
+
+  const notMentionable = document.createElement('optgroup');
+  notMentionable.label = 'Cargos com menções desativadas';
+
+  const restricted = document.createElement('optgroup');
+  restricted.label = 'Cargos de integração e padrão';
+
   for (const role of resources.roles) {
-    if (role.selectable) {
-      select.append(createOption(role.id, role.name));
+    if (role.id === guildId) {
+      restricted.append(createOption(
+        role.id,
+        `${role.name} — não permitido nos alertas`,
+        true,
+      ));
+    } else if (role.managed) {
+      restricted.append(createOption(
+        role.id,
+        `${role.name} — gerenciado pelo Discord ou integração`,
+        true,
+      ));
+    } else if (!role.mentionable) {
+      notMentionable.append(createOption(
+        role.id,
+        `${role.name} — ative as menções no Discord`,
+        true,
+      ));
+    } else {
+      available.append(createOption(role.id, role.name));
+    }
+  }
+
+  for (const group of [available, notMentionable, restricted]) {
+    if (group.children.length > 0) {
+      select.append(group);
     }
   }
 
   if (
     currentId &&
-    !resources.roles.some(
-      (role) => role.id === currentId && role.selectable,
-    )
+    !resources.roles.some((role) => role.id === currentId)
   ) {
-    const option = createOption(
+    select.append(createOption(
       currentId,
-      `Cargo indisponível (${currentId}) — escolha outro`,
-    );
-
-    option.disabled = true;
-    select.append(option);
+      `Cargo não encontrado (${currentId}) — escolha outro`,
+      true,
+    ));
   }
 
   select.value = currentId ?? '';
@@ -216,7 +266,7 @@ function populateRoles(select, currentId) {
 function updateCount() {
   const enabledCount = events.filter((event) => event.enabled).length;
 
-  elements.settingsStatus.textContent =
+  elements['settings-status'].textContent =
     `${events.length} eventos • ${enabledCount} alertas ativados`;
 }
 
@@ -230,7 +280,6 @@ function createAlertCard(event, guildId) {
   const form = document.createElement('form');
   form.className = 'alert-editor-form';
 
-  // Desabilita somente os campos deste evento durante o envio.
   const fieldset = document.createElement('fieldset');
   fieldset.className = 'alert-editor-fields';
 
@@ -263,7 +312,7 @@ function createAlertCard(event, guildId) {
   );
 
   const role = document.createElement('select');
-  populateRoles(role, event.roleId);
+  populateRoles(role, event.roleId, guildId);
 
   addField(
     fieldset,
@@ -271,6 +320,17 @@ function createAlertCard(event, guildId) {
     role,
     `role-${event.eventId}`,
   );
+
+  const roleHint = document.createElement('p');
+  roleHint.className = 'alert-editor-hint';
+  roleHint.id = `role-hint-${event.eventId}`;
+  roleHint.textContent =
+    'Todos os cargos são exibidos. Para usar um cargo comum, ' +
+    'ative a opção de permitir menções nas configurações dele no Discord. ' +
+    'Depois recarregue esta página.';
+
+  role.setAttribute('aria-describedby', roleHint.id);
+  fieldset.append(roleHint);
 
   const lead = document.createElement('input');
   lead.type = 'number';
@@ -289,9 +349,7 @@ function createAlertCard(event, guildId) {
 
   const hint = document.createElement('p');
   hint.className = 'alert-editor-hint';
-  hint.textContent =
-    'Use 0 para avisar no horário do evento. ' +
-    'O cargo precisa permitir menções.';
+  hint.textContent = 'Use 0 para avisar no horário do evento.';
 
   const button = document.createElement('button');
   button.type = 'submit';
@@ -384,7 +442,20 @@ function createAlertCard(event, guildId) {
   });
 
   form.append(fieldset, status);
-  card.append(title, form);
+
+  const embedEditor = createShugoEmbedEditor({
+    guildId,
+    eventId: event.eventId,
+    eventName: event.name,
+    getLeadMinutes: () => lead.valueAsNumber,
+    onSessionExpired: () => {
+      showSessionError(
+        'Sua sessão expirou. Entre novamente com o Discord.',
+      );
+    },
+  });
+
+  card.append(title, form, embedEditor);
 
   return card;
 }
@@ -402,14 +473,17 @@ async function loadAccount() {
     throw new Error('Não foi possível identificar sua conta Discord.');
   }
 
-  elements.accountName.textContent = user.displayName;
-  elements.accountUsername.textContent = user.username;
-  elements.accountId.textContent = user.id;
-  elements.accountLoading.hidden = true;
-  elements.accountDetails.hidden = false;
-  elements.dashboardError.hidden = true;
-  elements.loginRetry.hidden = true;
-  elements.loginStatus.textContent = `Bem-vindo, ${user.displayName}!`;
+  elements['account-name'].textContent = user.displayName;
+  elements['account-username'].textContent = user.username;
+  elements['account-id'].textContent = user.id;
+
+  elements['account-loading'].hidden = true;
+  elements['account-details'].hidden = false;
+  elements['dashboard-error'].hidden = true;
+  elements['login-retry'].hidden = true;
+
+  elements['login-status'].textContent =
+    `Bem-vindo, ${user.displayName}!`;
 }
 
 async function loadServer(guildId) {
@@ -439,10 +513,10 @@ async function loadServer(guildId) {
   resources = resourceData;
   csrfToken = data.csrfToken;
 
-  elements.serverTitle.textContent = data.guild.name;
-  elements.guildName.textContent = data.guild.name;
-  elements.guildAccess.textContent =
-    'Sua permissão para gerenciar este servidor foi confirmada.';
+  elements['server-title'].textContent = data.guild.name;
+  elements['guild-name'].textContent = data.guild.name;
+  elements['guild-access'].textContent =
+    'Seu acesso de administrador a este servidor foi confirmado.';
 
   document.title = `${data.guild.name} • Dashboard da Mabel`;
 
@@ -452,7 +526,7 @@ async function loadServer(guildId) {
     fragment.append(createAlertCard(event, guildId));
   }
 
-  elements.alertsList.replaceChildren(fragment);
+  elements['alerts-list'].replaceChildren(fragment);
 
   const badge = document.querySelector('.dashboard-badge');
 
@@ -464,13 +538,14 @@ async function loadServer(guildId) {
 
   if (note) {
     note.textContent =
-      'Salve cada evento separadamente. As alterações são gravadas ' +
-      'no banco deste ambiente e serão usadas pelo bot que o utiliza.';
+      'As configurações do alerta e o modelo de embed possuem ' +
+      'botões de salvamento separados. Cada evento tem sua própria personalização.';
   }
 
   updateCount();
-  elements.settingsError.hidden = true;
-  elements.alertsContent.hidden = false;
+
+  elements['settings-error'].hidden = true;
+  elements['alerts-content'].hidden = false;
 }
 
 async function initialize() {
@@ -479,12 +554,12 @@ async function initialize() {
   )?.[1];
 
   if (!guildId) {
-    elements.accountLoading.hidden = true;
-    elements.loginStatus.textContent = 'Endereço inválido.';
-    elements.guildName.textContent = 'Servidor não identificado';
-    elements.guildAccess.textContent =
+    elements['account-loading'].hidden = true;
+    elements['login-status'].textContent = 'Endereço inválido.';
+    elements['guild-name'].textContent = 'Servidor não identificado';
+    elements['guild-access'].textContent =
       'Use Meus servidores para escolher um servidor.';
-    elements.settingsStatus.textContent = '';
+    elements['settings-status'].textContent = '';
     return;
   }
 
@@ -506,20 +581,20 @@ async function initialize() {
       return;
     }
 
-    elements.guildName.textContent = 'Carregamento não concluído';
-    elements.guildAccess.textContent =
+    elements['guild-name'].textContent = 'Carregamento não concluído';
+    elements['guild-access'].textContent =
       'Volte a Meus servidores ou recarregue a página.';
 
-    elements.settingsStatus.textContent =
+    elements['settings-status'].textContent =
       'Não foi possível carregar as configurações.';
 
-    elements.settingsError.textContent =
+    elements['settings-error'].textContent =
       error.name === 'TimeoutError'
         ? 'A consulta demorou demais. Recarregue a página para tentar novamente.'
         : error.message;
 
-    elements.settingsError.hidden = false;
-    elements.alertsContent.hidden = true;
+    elements['settings-error'].hidden = false;
+    elements['alerts-content'].hidden = true;
   }
 }
 

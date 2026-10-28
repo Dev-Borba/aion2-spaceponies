@@ -12,12 +12,12 @@ export const categories = {
   outro: '📅 Outros eventos',
 };
 
-// Aparência padrão dos embeds da SpacePonies.
+// Aparência padrão dos embeds da Mabel.
 export function card(title, description) {
   const embed = new EmbedBuilder()
     .setColor(0x006400)
     .setAuthor({
-      name: 'SpacePonies • AION 2 SA',
+      name: 'Mabel • AION 2 SA',
     })
     .setTitle(title)
     .setTimestamp();

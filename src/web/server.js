@@ -7,6 +7,10 @@ import { createAuth } from './auth.js';
 import { createDashboardApi } from './dashboard-api.js';
 import { createDiscordInstall } from './discord-install.js';
 
+import {
+  createDashboardEmbedApi,
+} from './dashboard-embed-api.js';
+
 const config = loadWebConfig();
 const auth = createAuth(config);
 const db = await connect(config.databaseUrl);
@@ -20,6 +24,12 @@ const dashboardApi = createDashboardApi({
 const discordInstall = createDiscordInstall({
   config,
   auth,
+});
+
+const dashboardEmbedApi = createDashboardEmbedApi({
+  config,
+  auth,
+  db,
 });
 
 const publicDirectory = new URL('./public/', import.meta.url);
@@ -97,6 +107,20 @@ const routes = new Map([
       contentType: 'text/javascript; charset=utf-8',
     },
   ],
+  [
+    '/embed-editor.js',
+    {
+      file: 'embed-editor.js',
+      contentType: 'text/javascript; charset=utf-8',
+    },
+  ],
+  [
+    '/embed-editor.css',
+    {
+      file: 'embed-editor.css',
+      contentType: 'text/css; charset=utf-8',
+    },
+  ],
 ]);
 
 function respond(
@@ -111,7 +135,9 @@ function respond(
     'Content-Length': Buffer.byteLength(body),
   });
 
-  response.end(request.method === 'HEAD' ? undefined : body);
+  response.end(
+    request.method === 'HEAD' ? undefined : body,
+  );
 }
 
 function redirect(response, location) {
@@ -140,7 +166,7 @@ function applySecurityHeaders(response) {
       "default-src 'self'",
       "script-src 'self'",
       "style-src 'self'",
-      "img-src 'self' data: https://cdn.discordapp.com",
+      "img-src 'self' data: https:",
       "connect-src 'self'",
       "object-src 'none'",
       "base-uri 'none'",
@@ -167,6 +193,10 @@ async function handleRequest(request, response) {
   }
 
   if (await discordInstall.handle(request, response, url)) {
+    return;
+  }
+
+  if (await dashboardEmbedApi.handle(request, response, url)) {
     return;
   }
 
@@ -219,8 +249,9 @@ async function handleRequest(request, response) {
 
   let route = routes.get(url.pathname);
 
-  // Página individual de configuração do servidor.
-  if (/^\/dashboard\/servers\/\d{17,20}\/?$/.test(url.pathname)) {
+  if (
+    /^\/dashboard\/servers\/\d{17,20}\/?$/.test(url.pathname)
+  ) {
     route = {
       file: 'server.html',
       contentType: 'text/html; charset=utf-8',
@@ -244,8 +275,7 @@ async function handleRequest(request, response) {
     return;
   }
 
-  // Os arquivos são definidos pelas rotas acima.
-  // Nenhum caminho recebido do usuário é usado na leitura.
+  // Somente arquivos definidos nas rotas podem ser lidos.
   const fileUrl = new URL(route.file, publicDirectory);
 
   let content;
@@ -298,7 +328,10 @@ server.requestTimeout = 15_000;
 server.headersTimeout = 10_000;
 
 server.on('error', (error) => {
-  console.error('Falha no servidor web:', error.code ?? error.name);
+  console.error(
+    'Falha no servidor web:',
+    error.code ?? error.name,
+  );
 
   process.exitCode = 1;
 

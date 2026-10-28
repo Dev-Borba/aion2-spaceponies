@@ -57,7 +57,7 @@
 
       <div class="sidebar-bottom">
         <section
-          class="sidebar-account"
+          class="dashboard-account"
           aria-labelledby="account-title"
         >
           <h2 id="account-title">Sua conta Discord</h2>
@@ -65,21 +65,18 @@
           <p id="account-loading">Carregando conta…</p>
 
           <div id="account-details" hidden>
-            <p
-              class="account-display-name"
-              id="account-name"
-            ></p>
+            <p id="account-name"></p>
 
             <p id="account-username"></p>
 
-            <details class="account-extra">
+            <details>
               <summary>Ver ID da conta</summary>
               <p id="account-id"></p>
             </details>
           </div>
         </section>
 
-        <a class="sidebar-home" href="/">
+        <a class="dashboard-home" href="/">
           ← Voltar ao site
         </a>
       </div>
@@ -115,16 +112,21 @@
         >
           <div class="dashboard-page-heading">
             <div>
-              <p class="eyebrow">CONFIGURAÇÕES DA COMUNIDADE</p>
+              <p class="eyebrow">
+                CONFIGURAÇÕES DA COMUNIDADE
+              </p>
 
               <h1 id="server-title">Painel do servidor</h1>
 
               <p class="dashboard-description">
-                Consulte os recursos da Mabel neste servidor.
+                Configure os alertas e personalize as mensagens
+                da Mabel neste servidor.
               </p>
             </div>
 
-            <span class="dashboard-badge">Modo consulta</span>
+            <span class="dashboard-badge">
+              Edição de alertas
+            </span>
           </div>
 
           <p
@@ -144,7 +146,9 @@
           </a>
 
           <article class="dashboard-summary-card">
-            <span class="feature-icon" aria-hidden="true">◎</span>
+            <span class="feature-icon" aria-hidden="true">
+              ◎
+            </span>
 
             <div>
               <p class="dashboard-card-label">
@@ -173,7 +177,10 @@
         >
           <div class="dashboard-section-heading">
             <div>
-              <p class="eyebrow">AION 2 • AMÉRICA DO SUL</p>
+              <p class="eyebrow">
+                AION 2 • AMÉRICA DO SUL
+              </p>
+
               <h2 id="alerts-title">Alertas de eventos</h2>
             </div>
 
@@ -197,9 +204,9 @@
             <div id="alerts-list" class="feature-grid"></div>
 
             <p class="dashboard-source-note">
-              Configurações exclusivas do servidor selecionado.
-              Nesta etapa, a edição continua disponível pelos
-              comandos da Mabel no Discord.
+              As configurações do alerta e o modelo de embed
+              possuem botões de salvamento separados.
+              Cada evento tem sua própria personalização.
             </p>
           </div>
         </section>
