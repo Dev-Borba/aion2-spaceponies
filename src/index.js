@@ -7,8 +7,11 @@ import {
 
 import { config } from './config.js';
 import { connect } from './db/index.js';
+
 import { handle } from './commands/handler.js';
 import { handleShugo } from './commands/shugo-handler.js';
+import { handlePt } from './commands/pt-handler.js';
+
 import { tick } from './services/alerts.js';
 import { startShugoJobs } from './services/shugo-jobs.js';
 
@@ -20,6 +23,8 @@ const client = new Client({
   allowedMentions: { parse: [] },
 });
 
+const activeInteractions = new Set();
+
 let timer;
 let currentPoll;
 let stopShugoJobs;
@@ -27,8 +32,8 @@ let stopping = false;
 
 async function runPoll() {
   try {
-    // Mantém os cronogramas manuais antigos no servidor original.
-    // Os alertas Shugo são processados pelo agendador separado.
+    // Cronogramas manuais permanecem no servidor original.
+    // O Shugo utiliza seu próprio agendador.
     await tick(db, client, cfg.guildId);
   } catch (error) {
     console.error('Agendador manual:', error.name);
@@ -53,19 +58,22 @@ client.once(Events.ClientReady, () => {
   poll();
   timer = setInterval(poll, 15_000);
 
-  // Consulta os servidores configurados diretamente no banco.
   stopShugoJobs = startShugoJobs({
     db,
     client,
   });
 });
 
-client.on(Events.InteractionCreate, async (interaction) => {
-  if (stopping || !interaction.isChatInputCommand()) {
-    return;
-  }
-
+async function processInteraction(interaction) {
   try {
+    // A PT recebe comandos e botões.
+    const ptHandled = await handlePt(interaction, db);
+
+    if (ptHandled) return;
+
+    // Os outros handlers recebem apenas comandos de barra.
+    if (!interaction.isChatInputCommand()) return;
+
     if (interaction.commandName === 'shugo') {
       if (!interaction.inGuild()) {
         await interaction.reply({
@@ -78,14 +86,10 @@ client.on(Events.InteractionCreate, async (interaction) => {
         return;
       }
 
-      const guildId = interaction.guildId;
-
-      // O handler continua conferindo as permissões do usuário,
-      // do bot e dos canais do servidor.
       const handled = await handleShugo(
         interaction,
         db,
-        guildId,
+        interaction.guildId,
       );
 
       if (handled) return;
@@ -95,10 +99,12 @@ client.on(Events.InteractionCreate, async (interaction) => {
       );
     }
 
-    // Preserva o comportamento dos comandos manuais existentes.
+    // Preserva os comandos manuais existentes.
     await handle(interaction, db, cfg.guildId);
   } catch (error) {
     console.error('Interação:', error.name);
+
+    if (!interaction.isRepliable()) return;
 
     const errorMessage =
       typeof error.message === 'string'
@@ -132,6 +138,28 @@ client.on(Events.InteractionCreate, async (interaction) => {
       );
     }
   }
+}
+
+client.on(Events.InteractionCreate, (interaction) => {
+  if (stopping) return;
+
+  const task = processInteraction(interaction);
+
+  activeInteractions.add(task);
+
+  void task.then(
+    () => {
+      activeInteractions.delete(task);
+    },
+    (error) => {
+      activeInteractions.delete(task);
+
+      console.error(
+        'Falha inesperada na interação:',
+        error.name,
+      );
+    },
+  );
 });
 
 client.on(Events.Error, (error) => {
@@ -155,12 +183,14 @@ async function stop(exitCode = 0) {
     await Promise.all([
       currentPoll,
       stopShugoJobs?.(),
+      ...activeInteractions,
     ]);
 
     client.destroy();
     await db.end();
   } catch (error) {
     console.error('Encerramento:', error.name);
+
     client.destroy();
     exitCode = 1;
   } finally {

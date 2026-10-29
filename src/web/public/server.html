@@ -2,18 +2,21 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+
   <meta
     name="viewport"
     content="width=device-width, initial-scale=1"
   >
+
   <meta name="theme-color" content="#091629">
   <meta name="robots" content="noindex, nofollow">
+
   <meta
     name="description"
-    content="Configurações da Mabel para o servidor selecionado."
+    content="Central de gerenciamento da Mabel para sua comunidade Discord."
   >
 
-  <title>Configurações do servidor • Mabel</title>
+  <title>Central do servidor • Mabel</title>
 
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/dashboard.css">
@@ -28,6 +31,7 @@
 
   <div class="dashboard-layout">
     <aside
+      id="dashboard-sidebar"
       class="dashboard-sidebar"
       aria-label="Menu do servidor"
     >
@@ -36,7 +40,7 @@
         <span>Mabel</span>
       </a>
 
-      <p class="sidebar-caption">PAINEL DO SERVIDOR</p>
+      <p class="sidebar-caption">CENTRAL DA COMUNIDADE</p>
 
       <nav class="dashboard-nav" aria-label="Navegação">
         <a class="dashboard-nav-link" href="/dashboard">
@@ -44,15 +48,48 @@
           Trocar servidor
         </a>
 
-        <a class="dashboard-nav-link" href="#visao-geral">
-          <span aria-hidden="true">◈</span>
-          Visão geral
-        </a>
+        <details class="dashboard-nav-group" open>
+          <summary class="sidebar-caption">
+            GERAL
+          </summary>
 
-        <a class="dashboard-nav-link" href="#alertas">
-          <span aria-hidden="true">◷</span>
-          Alertas de eventos
-        </a>
+          <a class="dashboard-nav-link" href="#visao-geral">
+            <span aria-hidden="true">◈</span>
+            Visão geral
+          </a>
+
+          <a class="dashboard-nav-link" href="#recursos">
+            <span aria-hidden="true">✦</span>
+            Recursos do servidor
+          </a>
+        </details>
+
+        <details class="dashboard-nav-group" open>
+          <summary class="sidebar-caption">
+            AION 2
+          </summary>
+
+          <a class="dashboard-nav-link" href="#alertas">
+            <span aria-hidden="true">◷</span>
+            Alertas de eventos
+          </a>
+
+          <a class="dashboard-nav-link" href="#grupos">
+            <span aria-hidden="true">⚔</span>
+            Grupos e DGs
+          </a>
+        </details>
+
+        <details class="dashboard-nav-group">
+          <summary class="sidebar-caption">
+            AJUDA
+          </summary>
+
+          <a class="dashboard-nav-link" href="#guia">
+            <span aria-hidden="true">?</span>
+            Como usar a Mabel
+          </a>
+        </details>
       </nav>
 
       <div class="sidebar-bottom">
@@ -119,13 +156,13 @@
               <h1 id="server-title">Painel do servidor</h1>
 
               <p class="dashboard-description">
-                Configure os alertas e personalize as mensagens
-                da Mabel neste servidor.
+                Organize os eventos, os grupos e as mensagens
+                da sua comunidade em um só lugar.
               </p>
             </div>
 
             <span class="dashboard-badge">
-              Edição de alertas
+              Central do servidor
             </span>
           </div>
 
@@ -171,6 +208,99 @@
         </section>
 
         <section
+          id="recursos"
+          class="dashboard-section"
+          aria-labelledby="resources-title"
+        >
+          <div class="dashboard-section-heading">
+            <div>
+              <p class="eyebrow">SUA COMUNIDADE</p>
+              <h2 id="resources-title">Recursos do servidor</h2>
+            </div>
+          </div>
+
+          <div class="feature-grid dashboard-module-grid">
+            <article class="dashboard-summary-card">
+              <span class="feature-icon" aria-hidden="true">
+                ◷
+              </span>
+
+              <div>
+                <p class="dashboard-card-label">
+                  Eventos e cronogramas
+                </p>
+
+                <h3>Alertas Shugo</h3>
+
+                <p>
+                  Escolha os canais, os cargos e a antecedência
+                  dos avisos de cada evento.
+                </p>
+
+                <a
+                  class="button button-outline"
+                  href="#alertas"
+                >
+                  Configurar alertas
+                </a>
+              </div>
+            </article>
+
+            <article class="dashboard-summary-card">
+              <span class="feature-icon" aria-hidden="true">
+                ⚔
+              </span>
+
+              <div>
+                <p class="dashboard-card-label">
+                  Organização de jogadores
+                </p>
+
+                <h3>Grupos e DGs</h3>
+
+                <p>
+                  Organize PTs com 1 Tank, 1 Healer e 3 DPS,
+                  com inscrições pelos botões no Discord.
+                </p>
+
+                <a
+                  class="button button-outline"
+                  href="#grupos"
+                >
+                  Ver organização de PT
+                </a>
+              </div>
+            </article>
+
+            <article class="dashboard-summary-card">
+              <span class="feature-icon" aria-hidden="true">
+                ✎
+              </span>
+
+              <div>
+                <p class="dashboard-card-label">
+                  Aparência das mensagens
+                </p>
+
+                <h3>Embeds personalizados</h3>
+
+                <p>
+                  Personalize os alertas com cores, imagens,
+                  textos e informações do evento.
+                </p>
+
+                <a
+                  class="button button-outline"
+                  href="#alertas"
+                >
+                  Personalizar nos alertas
+                </a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section
           id="alertas"
           class="dashboard-section"
           aria-labelledby="alerts-title"
@@ -211,8 +341,187 @@
           </div>
         </section>
 
+        <section
+          id="grupos"
+          class="dashboard-section"
+          aria-labelledby="groups-title"
+        >
+          <div class="dashboard-section-heading">
+            <div>
+              <p class="eyebrow">JOGUE EM GRUPO</p>
+              <h2 id="groups-title">Grupos e DGs</h2>
+            </div>
+
+            <span class="dashboard-badge">
+              Disponível no Discord
+            </span>
+          </div>
+
+          <p class="dashboard-description">
+            Forme uma PT com as funções necessárias.
+            Cada jogador escolhe uma vaga usando os botões
+            da mensagem publicada pela Mabel.
+          </p>
+
+          <div class="feature-grid">
+            <article class="dashboard-summary-card">
+              <span class="feature-icon" aria-hidden="true">
+                🛡️
+              </span>
+
+              <div>
+                <p class="dashboard-card-label">DEFESA</p>
+                <h3>1 Tank</h3>
+                <p>Uma vaga para proteger e conduzir o grupo.</p>
+              </div>
+            </article>
+
+            <article class="dashboard-summary-card">
+              <span class="feature-icon" aria-hidden="true">
+                💚
+              </span>
+
+              <div>
+                <p class="dashboard-card-label">SUPORTE</p>
+                <h3>1 Healer</h3>
+                <p>Uma vaga para cuidar da recuperação da PT.</p>
+              </div>
+            </article>
+
+            <article class="dashboard-summary-card">
+              <span class="feature-icon" aria-hidden="true">
+                ⚔️
+              </span>
+
+              <div>
+                <p class="dashboard-card-label">DANO</p>
+                <h3>3 DPS</h3>
+                <p>Três vagas para causar dano aos inimigos.</p>
+              </div>
+            </article>
+          </div>
+
+          <article class="dashboard-summary-card">
+            <div>
+              <h3>Organize a próxima DG</h3>
+
+              <ol class="dashboard-help-steps">
+                <li>
+                  Um responsável com a permissão
+                  <strong>Gerenciar Servidor</strong> executa
+                  <code>/pt configurar</code> e seleciona os
+                  cargos de Tank, Healer e DPS deste servidor.
+                </li>
+
+                <li>
+                  Um jogador executa <code>/pt criar</code>,
+                  informa a DG e escolhe sua função.
+                  Horário, observações e canal são opcionais.
+                </li>
+
+                <li>
+                  Os demais jogadores entram pelos botões.
+                  É necessário ter o cargo da função escolhida.
+                </li>
+
+                <li>
+                  Quando as cinco vagas forem preenchidas,
+                  a Mabel envia um aviso ao grupo.
+                </li>
+              </ol>
+
+              <p class="dashboard-source-note">
+                A configuração dos cargos e a criação de PTs
+                estão disponíveis pelos comandos no Discord.
+                O horário informado na criação segue o fuso
+                de São Paulo.
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <section
+          id="guia"
+          class="dashboard-section"
+          aria-labelledby="guide-title"
+        >
+          <div class="dashboard-section-heading">
+            <div>
+              <p class="eyebrow">PRIMEIROS PASSOS</p>
+              <h2 id="guide-title">Como usar a Mabel</h2>
+            </div>
+          </div>
+
+          <div class="dashboard-help">
+            <details class="dashboard-help-item">
+              <summary>
+                As configurações são compartilhadas
+                entre servidores?
+              </summary>
+
+              <p>
+                Cada servidor possui seus próprios canais,
+                cargos, alertas, modelos de embed e grupos.
+                Uma alteração aqui se aplica apenas ao
+                servidor selecionado.
+              </p>
+            </details>
+
+            <details class="dashboard-help-item">
+              <summary>
+                Como personalizar a mensagem de um alerta?
+              </summary>
+
+              <p>
+                Abra Alertas de eventos e expanda
+                Personalizar embed no evento desejado.
+                Ative o modelo personalizado, edite a
+                aparência e salve pelo botão do editor.
+              </p>
+            </details>
+
+            <details class="dashboard-help-item">
+              <summary>
+                Como publicar o painel de horários?
+              </summary>
+
+              <p>
+                No Discord, use <code>/shugo painel</code>
+                e selecione o canal desejado. O painel
+                apresenta as previsões do cronograma
+                comunitário para a América do Sul.
+              </p>
+            </details>
+
+            <details class="dashboard-help-item">
+              <summary>
+                Quem pode cancelar uma PT?
+              </summary>
+
+              <p>
+                O organizador ou um membro com a permissão
+                Gerenciar Servidor pode usar o botão
+                Cancelar PT.
+              </p>
+            </details>
+
+            <details class="dashboard-help-item">
+              <summary>
+                Os avisos continuam com o site fechado?
+              </summary>
+
+              <p>
+                Sim. Fechar o navegador não interrompe
+                os avisos. A Mabel precisa permanecer
+                online e ter as permissões necessárias
+                no canal configurado.
+              </p>
+            </details>
+          </div>
+        </section>
+
         <footer class="dashboard-footer">
-          <span>Mabel • Dashboard</span>
+          <span>Mabel • Central da comunidade</span>
           <span>Cada comunidade, suas configurações.</span>
         </footer>
       </div>

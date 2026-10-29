@@ -1,8 +1,15 @@
-import { REST, Routes } from 'discord.js';
+import {
+  REST,
+  Routes,
+  ApplicationCommandType,
+  ApplicationIntegrationType,
+  InteractionContextType,
+} from 'discord.js';
 
 import { config } from './config.js';
 import { definitions } from './commands/definitions.js';
 import { shugoCommand } from './commands/shugo-definition.js';
+import { ptCommand } from './commands/pt-definition.js';
 
 const cfg = config();
 
@@ -13,34 +20,47 @@ const rest = new REST({
 }).setToken(cfg.token);
 
 async function publishCommands() {
-  const globalShugo = shugoCommand.toJSON();
+  const globalDefinitions = [
+    shugoCommand,
+    ptCommand,
+  ];
 
-  // Disponível para instalações em servidores.
-  globalShugo.integration_types = [0];
+  const globalNames = new Set();
 
-  // Utilizável somente dentro de servidores.
-  globalShugo.contexts = [0];
+  for (const definition of globalDefinitions) {
+    const command = definition.toJSON();
 
-  // Usa contexts no lugar da propriedade antiga.
-  delete globalShugo.dm_permission;
+    command.integration_types = [
+      ApplicationIntegrationType.GuildInstall,
+    ];
 
-  // Cria ou atualiza somente o /shugo global.
-  // Preserva outros comandos globais da aplicação.
-  await rest.post(
-    Routes.applicationCommands(cfg.clientId),
-    {
-      body: globalShugo,
-    },
-  );
+    command.contexts = [
+      InteractionContextType.Guild,
+    ];
 
-  console.log('Comando /shugo publicado globalmente.');
+    delete command.dm_permission;
+
+    // Cria ou atualiza este comando.
+    // Preserva os demais comandos globais.
+    await rest.post(
+      Routes.applicationCommands(cfg.clientId),
+      {
+        body: command,
+      },
+    );
+
+    globalNames.add(command.name);
+
+    console.log(
+      `Comando /${command.name} publicado globalmente.`,
+    );
+  }
 
   // Mantém os comandos manuais no servidor original.
-  // Atualiza cada comando sem apagar outros registros.
   for (const definition of definitions) {
     const command = definition.toJSON();
 
-    if (command.name === globalShugo.name) {
+    if (globalNames.has(command.name)) {
       continue;
     }
 
@@ -59,7 +79,7 @@ async function publishCommands() {
     'Comandos manuais atualizados no servidor original.',
   );
 
-  // Remove somente a antiga cópia local do /shugo.
+  // Remove cópias locais dos comandos agora globais.
   const guildCommands = await rest.get(
     Routes.applicationGuildCommands(
       cfg.clientId,
@@ -73,13 +93,13 @@ async function publishCommands() {
     );
   }
 
-  const localShugoCommands = guildCommands.filter(
+  const localCopies = guildCommands.filter(
     (command) =>
-      command.name === globalShugo.name &&
-      command.type === 1,
+      command.type === ApplicationCommandType.ChatInput &&
+      globalNames.has(command.name),
   );
 
-  for (const command of localShugoCommands) {
+  for (const command of localCopies) {
     await rest.delete(
       Routes.applicationGuildCommand(
         cfg.clientId,
@@ -87,11 +107,10 @@ async function publishCommands() {
         command.id,
       ),
     );
-  }
 
-  if (localShugoCommands.length > 0) {
     console.log(
-      'Cópia local do /shugo removida; será usada a versão global.',
+      `Cópia local do /${command.name} removida; ` +
+        'será usada a versão global.',
     );
   }
 

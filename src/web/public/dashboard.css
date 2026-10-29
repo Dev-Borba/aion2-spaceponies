@@ -5,6 +5,7 @@ body.mabel-dashboard {
   font-family: system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
   line-height: 1.6;
+  color-scheme: dark;
 }
 
 .mabel-dashboard *,
@@ -23,6 +24,8 @@ body.mabel-dashboard {
   min-height: 100vh;
 }
 
+/* Menu lateral */
+
 .dashboard-sidebar {
   position: sticky;
   top: 0;
@@ -34,26 +37,72 @@ body.mabel-dashboard {
   overflow-y: auto;
   background: #0c192b;
   border-right: 1px solid #25354b;
+  scrollbar-width: thin;
+  scrollbar-color: #40516c #0c192b;
 }
 
 .dashboard-brand {
-  margin-bottom: 42px;
+  flex-shrink: 0;
+  margin-bottom: 32px;
   color: #f3f5fc;
   text-decoration: none;
 }
 
 .sidebar-caption {
   margin: 0 12px 14px;
-  color: #8e9fb6;
+  color: #9aabc2;
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .dashboard-nav {
   display: grid;
   gap: 8px;
+}
+
+.dashboard-nav-group {
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid #25354b;
+}
+
+.dashboard-nav-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.dashboard-nav-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dashboard-nav-group > summary::after {
+  content: "+";
+  color: #b5d85b;
+  font-size: 1rem;
+  letter-spacing: normal;
+}
+
+.dashboard-nav-group[open] > summary::after {
+  content: "−";
+}
+
+.dashboard-nav-group > summary:hover {
+  background: #142338;
+  color: #f3f5fc;
+}
+
+.dashboard-nav-group .dashboard-nav-link {
+  margin-top: 4px;
 }
 
 .dashboard-nav-link {
@@ -68,6 +117,7 @@ body.mabel-dashboard {
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
+  overflow-wrap: anywhere;
   transition: background-color 160ms ease, color 160ms ease;
 }
 
@@ -79,27 +129,32 @@ body.mabel-dashboard {
 }
 
 .dashboard-nav-link:hover,
-.dashboard-nav-link[aria-current="page"] {
+.dashboard-nav-link[aria-current="page"],
+.dashboard-nav-link[aria-current="location"] {
   background: #17283e;
   color: #ffffff;
 }
 
-.dashboard-nav-link[aria-current="page"] {
+.dashboard-nav-link[aria-current="page"],
+.dashboard-nav-link[aria-current="location"] {
   border-color: #355348;
 }
 
-.mabel-dashboard a:focus-visible,
-.mabel-dashboard button:focus-visible,
-.mabel-dashboard input:focus-visible,
-.mabel-dashboard select:focus-visible,
-.mabel-dashboard summary:focus-visible {
+.mabel-dashboard :is(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary
+):focus-visible {
   outline: 2px solid #b5d85b;
   outline-offset: 4px;
 }
 
 .sidebar-bottom {
   margin-top: auto;
-  padding-top: 40px;
+  padding-top: 32px;
 }
 
 .dashboard-account {
@@ -112,7 +167,7 @@ body.mabel-dashboard {
 
 .dashboard-account h2 {
   margin: 0 0 12px;
-  color: #8e9fb6;
+  color: #9aabc2;
   font-size: 0.75rem;
 }
 
@@ -122,7 +177,7 @@ body.mabel-dashboard {
   font-size: 0.8rem;
 }
 
-#account-name {
+.mabel-dashboard #account-name {
   color: #f3f5fc;
   font-size: 1rem;
   font-weight: 700;
@@ -130,7 +185,7 @@ body.mabel-dashboard {
 
 .dashboard-account details {
   margin-top: 12px;
-  color: #8e9fb6;
+  color: #9aabc2;
   font-size: 0.75rem;
 }
 
@@ -150,6 +205,8 @@ body.mabel-dashboard {
   color: #b5d85b;
 }
 
+/* Estrutura principal */
+
 .dashboard-main {
   min-width: 0;
 }
@@ -163,6 +220,10 @@ body.mabel-dashboard {
   padding: 24px 36px;
   border-bottom: 1px solid #25354b;
   background: #0c192b;
+}
+
+.dashboard-topbar > div {
+  min-width: 0;
 }
 
 .dashboard-topbar .eyebrow,
@@ -179,6 +240,7 @@ body.mabel-dashboard {
   margin: 0;
   color: #aebed2;
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .dashboard-content {
@@ -189,7 +251,7 @@ body.mabel-dashboard {
 }
 
 .dashboard-section {
-  margin-bottom: 40px;
+  margin-bottom: 48px;
   scroll-margin-top: 24px;
 }
 
@@ -203,11 +265,17 @@ body.mabel-dashboard {
   margin-bottom: 24px;
 }
 
+.dashboard-page-heading > div,
+.dashboard-section-heading > div {
+  min-width: 0;
+}
+
 .dashboard-page-heading h1 {
   margin: 0;
   color: #f3f5fc;
   font-size: clamp(1.8rem, 3vw, 2.4rem);
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .dashboard-section-heading h2 {
@@ -218,7 +286,7 @@ body.mabel-dashboard {
 }
 
 .dashboard-description {
-  max-width: 680px;
+  max-width: 720px;
   margin: 12px 0 0;
   color: #aebed2;
   font-size: 0.9rem;
@@ -228,6 +296,7 @@ body.mabel-dashboard {
 .dashboard-badge {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   padding: 8px 12px;
   border: 1px solid #7954a6;
   border-radius: 999px;
@@ -236,6 +305,8 @@ body.mabel-dashboard {
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+/* Cartões e recursos */
 
 .dashboard-summary-grid {
   display: grid;
@@ -254,6 +325,11 @@ body.mabel-dashboard {
   background: #101f35;
 }
 
+.dashboard-summary-card > div {
+  flex: 1;
+  min-width: 0;
+}
+
 .dashboard-summary-card .feature-icon {
   display: grid;
   flex: 0 0 48px;
@@ -270,14 +346,16 @@ body.mabel-dashboard {
 
 .dashboard-card-label {
   margin: 0 0 8px;
-  color: #8e9fb6;
+  color: #9aabc2;
   font-size: 0.75rem;
 }
 
-.dashboard-summary-card h2 {
+.dashboard-summary-card h2,
+.dashboard-summary-card h3 {
   margin: 0 0 10px;
   color: #f3f5fc;
   font-size: 1.1rem;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
@@ -285,7 +363,141 @@ body.mabel-dashboard {
   margin: 0;
   color: #aebed2;
   font-size: 0.85rem;
+  overflow-wrap: anywhere;
 }
+
+.mabel-dashboard .dashboard-module-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dashboard-module-grid .dashboard-summary-card {
+  flex-direction: column;
+}
+
+.dashboard-module-grid .dashboard-summary-card > div {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.dashboard-module-grid .button {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.dashboard-module-grid .dashboard-summary-card p:not(
+  .dashboard-card-label
+) {
+  margin-bottom: 24px;
+}
+
+/* Grupos e DGs */
+
+.mabel-dashboard #grupos > .dashboard-description {
+  margin: 0 0 24px;
+}
+
+.mabel-dashboard #grupos > .feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+#grupos > .feature-grid .dashboard-summary-card {
+  flex-direction: column;
+}
+
+.dashboard-help-steps {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0;
+  padding-left: 24px;
+  color: #c8d3e3;
+  font-size: 0.9rem;
+}
+
+.dashboard-help-steps li {
+  padding-left: 6px;
+}
+
+.dashboard-help-steps li::marker {
+  color: #b5d85b;
+  font-weight: 800;
+}
+
+.mabel-dashboard .dashboard-content code {
+  padding: 2px 6px;
+  border: 1px solid #3b4560;
+  border-radius: 6px;
+  background: #18243a;
+  color: #e0cbff;
+  font-family: ui-monospace, SFMono-Regular, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+/* Guia de uso */
+
+.dashboard-help {
+  display: grid;
+  gap: 12px;
+}
+
+.dashboard-help-item {
+  min-width: 0;
+  border: 1px solid #2b3c55;
+  border-radius: 14px;
+  background: #101f35;
+}
+
+.dashboard-help-item > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 56px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  color: #e2e9f5;
+  font-size: 0.9rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.dashboard-help-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dashboard-help-item > summary::after {
+  content: "+";
+  flex-shrink: 0;
+  color: #b5d85b;
+  font-size: 1.2rem;
+}
+
+.dashboard-help-item[open] > summary::after {
+  content: "−";
+}
+
+.dashboard-help-item > summary:hover {
+  background: #17283e;
+}
+
+.dashboard-help-item > p {
+  max-width: 850px;
+  margin: 0;
+  padding: 0 20px 20px;
+  color: #aebed2;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+/* Alertas de eventos */
 
 #settings-status,
 #servers-status {
@@ -333,11 +545,18 @@ body.mabel-dashboard {
 }
 
 .dashboard-source-note {
-  margin-top: 20px;
+  margin: 20px 0 0;
   padding: 16px;
   border: 1px solid #25354b;
   border-radius: 12px;
-  color: #8e9fb6;
+  color: #9aabc2;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-summary-card p.dashboard-source-note {
+  margin-top: 20px;
+  color: #9aabc2;
   font-size: 0.8rem;
 }
 
@@ -365,7 +584,7 @@ body.mabel-dashboard {
   gap: 12px;
   padding-top: 24px;
   border-top: 1px solid #25354b;
-  color: #8e9fb6;
+  color: #9aabc2;
   font-size: 0.75rem;
 }
 
@@ -381,6 +600,7 @@ body.mabel-dashboard {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
+  max-width: 100%;
   padding: 11px 18px;
   border: 1px solid transparent;
   border-radius: 12px;
@@ -419,7 +639,7 @@ body.mabel-dashboard {
 .mabel-dashboard fieldset:disabled .button {
   border-color: #304058;
   background: #172438;
-  color: #8999af;
+  color: #a0aec2;
   cursor: not-allowed;
   opacity: 0.75;
 }
@@ -462,7 +682,7 @@ body.mabel-dashboard {
 }
 
 #servers-search::placeholder {
-  color: #8999af;
+  color: #9aabc2;
 }
 
 #servers-search:disabled {
@@ -608,7 +828,8 @@ body.mabel-dashboard {
 }
 
 .alert-editor-field select,
-.alert-editor-field input {
+.alert-editor-field input,
+.alert-editor-field textarea {
   display: block;
   width: 100%;
   min-width: 0;
@@ -623,6 +844,11 @@ body.mabel-dashboard {
   color-scheme: dark;
 }
 
+.alert-editor-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
 .alert-editor-field select {
   cursor: pointer;
 }
@@ -634,11 +860,12 @@ body.mabel-dashboard {
 }
 
 .alert-editor-field option:disabled {
-  color: #8999af;
+  color: #9aabc2;
 }
 
 .alert-editor-fields:disabled input,
-.alert-editor-fields:disabled select {
+.alert-editor-fields:disabled select,
+.alert-editor-fields:disabled textarea {
   cursor: not-allowed;
   opacity: 0.65;
 }
@@ -716,9 +943,19 @@ body.mabel-dashboard {
   }
 }
 
+@media (max-width: 1200px) {
+  .mabel-dashboard .dashboard-module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1100px) {
   .dashboard-layout {
     grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .dashboard-sidebar {
+    padding: 24px 14px;
   }
 
   .dashboard-topbar,
@@ -732,6 +969,28 @@ body.mabel-dashboard {
 
   .servers-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mabel-dashboard #grupos > .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #grupos > .feature-grid .dashboard-summary-card {
+    flex-direction: row;
+  }
+}
+
+@media (max-width: 900px) {
+  .mabel-dashboard #alerts-list {
+    grid-template-columns: 1fr;
+  }
+
+  .mabel-dashboard .dashboard-module-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-module-grid .dashboard-summary-card {
+    flex-direction: row;
   }
 }
 
@@ -758,18 +1017,24 @@ body.mabel-dashboard {
   }
 
   .dashboard-nav {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .dashboard-nav-group > summary {
+    padding-right: 12px;
+    padding-left: 12px;
   }
 
   .dashboard-nav-link {
     min-height: 44px;
     padding: 10px 12px;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
   }
 
   .sidebar-bottom {
-    padding-top: 20px;
+    padding-top: 24px;
   }
 
   .dashboard-account {
@@ -782,7 +1047,9 @@ body.mabel-dashboard {
 
   .dashboard-topbar {
     align-items: flex-start;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 16px;
+    min-height: auto;
     padding: 24px 20px;
   }
 
@@ -791,14 +1058,23 @@ body.mabel-dashboard {
   }
 
   .dashboard-content {
-    padding: 24px 20px;
+    padding: 28px 20px;
+  }
+
+  .dashboard-section {
+    margin-bottom: 36px;
+  }
+
+  .dashboard-page-heading,
+  .dashboard-section-heading {
+    gap: 14px;
   }
 
   .dashboard-summary-card {
+    gap: 14px;
     padding: 20px;
   }
 
-  .mabel-dashboard #alerts-list,
   .servers-grid {
     grid-template-columns: 1fr;
   }
@@ -814,6 +1090,48 @@ body.mabel-dashboard {
 
   .server-card {
     padding: 20px;
+  }
+
+  .dashboard-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 420px) {
+  .dashboard-sidebar {
+    padding: 20px 16px;
+  }
+
+  .dashboard-topbar {
+    padding: 20px 16px;
+  }
+
+  .dashboard-content {
+    padding: 24px 16px;
+  }
+
+  .dashboard-summary-card,
+  .mabel-dashboard #alerts-list .feature-card {
+    padding: 18px;
+  }
+
+  .dashboard-module-grid .dashboard-summary-card,
+  #grupos > .feature-grid .dashboard-summary-card {
+    flex-direction: column;
+  }
+
+  .dashboard-module-grid .button {
+    align-self: stretch;
+    width: 100%;
+  }
+
+  .dashboard-help-item > summary {
+    padding: 16px;
+  }
+
+  .dashboard-help-item > p {
+    padding: 0 16px 16px;
   }
 }
 
