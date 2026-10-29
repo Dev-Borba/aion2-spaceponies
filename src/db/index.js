@@ -14,6 +14,7 @@ export async function connect(url) {
       './schema.sql',
       './shugo-schema.sql',
       './shugo-embed-schema.sql',
+      './pt-schema.sql',
     ];
 
     const schemas = await Promise.all(
