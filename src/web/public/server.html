@@ -2,15 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  >
-
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#091629">
   <meta name="robots" content="noindex, nofollow">
-
   <meta
     name="description"
     content="Central de gerenciamento da Mabel para sua comunidade Discord."
@@ -20,14 +14,11 @@
 
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/dashboard.css">
-
   <script type="module" src="/server.js"></script>
 </head>
 
 <body class="mabel-dashboard">
-  <a class="skip-link" href="#conteudo">
-    Ir para o conteúdo
-  </a>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
   <div class="dashboard-layout">
     <aside
@@ -44,68 +35,75 @@
 
       <nav class="dashboard-nav" aria-label="Navegação">
         <a class="dashboard-nav-link" href="/dashboard">
-          <span aria-hidden="true">←</span>
-          Trocar servidor
+          <span aria-hidden="true">←</span> Trocar servidor
         </a>
 
         <details class="dashboard-nav-group" open>
-          <summary class="sidebar-caption">
-            GERAL
-          </summary>
-
+          <summary class="sidebar-caption">GERAL</summary>
           <a class="dashboard-nav-link" href="#visao-geral">
-            <span aria-hidden="true">◈</span>
-            Visão geral
+            <span aria-hidden="true">◈</span> Visão geral
           </a>
-
           <a class="dashboard-nav-link" href="#recursos">
-            <span aria-hidden="true">✦</span>
-            Recursos do servidor
+            <span aria-hidden="true">✦</span> Recursos do servidor
           </a>
         </details>
 
         <details class="dashboard-nav-group" open>
-          <summary class="sidebar-caption">
-            AION 2
-          </summary>
-
-          <a class="dashboard-nav-link" href="#alertas">
-            <span aria-hidden="true">◷</span>
-            Alertas de eventos
+          <summary class="sidebar-caption">COMUNIDADE</summary>
+          <a class="dashboard-nav-link" href="#boas-vindas">
+            <span aria-hidden="true">👋</span> Boas-vindas
           </a>
+          <a class="dashboard-nav-link" href="#tickets">
+            <span aria-hidden="true">🎫</span> Tickets · Em breve
+          </a>
+        </details>
 
-          <a class="dashboard-nav-link" href="#grupos">
-            <span aria-hidden="true">⚔</span>
-            Grupos e DGs
+        <details class="dashboard-nav-group" open>
+          <summary class="sidebar-caption">CARGOS</summary>
+          <a class="dashboard-nav-link" href="#cargo-automatico">
+            <span aria-hidden="true">◉</span> Cargo automático
+          </a>
+          <a class="dashboard-nav-link" href="#cargos">
+            <span aria-hidden="true">☷</span> Cargos por botões · Em breve
+          </a>
+        </details>
+
+        <details class="dashboard-nav-group" open>
+          <summary class="sidebar-caption">MENSAGENS</summary>
+          <a class="dashboard-nav-link" href="#mensagens">
+            <span aria-hidden="true">✎</span> Anúncios · Em breve
+          </a>
+          <a class="dashboard-nav-link" href="#alertas">
+            <span aria-hidden="true">◷</span> Alertas de eventos
           </a>
         </details>
 
         <details class="dashboard-nav-group">
-          <summary class="sidebar-caption">
-            AJUDA
-          </summary>
+          <summary class="sidebar-caption">ADMINISTRAÇÃO</summary>
+          <a class="dashboard-nav-link" href="#moderacao">
+            <span aria-hidden="true">🛡</span> Moderação · Em breve
+          </a>
+          <a class="dashboard-nav-link" href="#registros">
+            <span aria-hidden="true">☷</span> Registros · Em breve
+          </a>
+        </details>
 
+        <details class="dashboard-nav-group">
+          <summary class="sidebar-caption">AJUDA</summary>
           <a class="dashboard-nav-link" href="#guia">
-            <span aria-hidden="true">?</span>
-            Como usar a Mabel
+            <span aria-hidden="true">?</span> Como usar a Mabel
           </a>
         </details>
       </nav>
 
       <div class="sidebar-bottom">
-        <section
-          class="dashboard-account"
-          aria-labelledby="account-title"
-        >
+        <section class="dashboard-account" aria-labelledby="account-title">
           <h2 id="account-title">Sua conta Discord</h2>
-
           <p id="account-loading">Carregando conta…</p>
 
           <div id="account-details" hidden>
             <p id="account-name"></p>
-
             <p id="account-username"></p>
-
             <details>
               <summary>Ver ID da conta</summary>
               <p id="account-id"></p>
@@ -113,9 +111,7 @@
           </div>
         </section>
 
-        <a class="dashboard-home" href="/">
-          ← Voltar ao site
-        </a>
+        <a class="dashboard-home" href="/">← Voltar ao site</a>
       </div>
     </aside>
 
@@ -123,22 +119,9 @@
       <header class="dashboard-topbar">
         <div>
           <p class="eyebrow">CENTRAL DA MABEL</p>
-
-          <p
-            id="login-status"
-            role="status"
-            aria-live="polite"
-          >
-            Conferindo sua sessão…
-          </p>
+          <p id="login-status" role="status">Conferindo sua sessão…</p>
         </div>
-
-        <a
-          class="button button-outline"
-          href="/dashboard"
-        >
-          Meus servidores
-        </a>
+        <a class="button button-outline" href="/dashboard">Meus servidores</a>
       </header>
 
       <div class="dashboard-content">
@@ -149,19 +132,13 @@
         >
           <div class="dashboard-page-heading">
             <div>
-              <p class="eyebrow">
-                CONFIGURAÇÕES DA COMUNIDADE
-              </p>
-
-              <h1 id="server-title">Painel do servidor</h1>
-
+              <p class="eyebrow">CONFIGURAÇÕES DA COMUNIDADE</p>
+              <h1 id="server-title">Boas-vindas à central da Mabel!</h1>
               <p class="dashboard-description">
-                Organize os eventos, os grupos e as mensagens
-                da sua comunidade em um só lugar.
+                Escolha uma categoria no menu para configurar este servidor.
               </p>
             </div>
-
-            <span class="dashboard-badge">
+            <span id="dashboard-mode" class="dashboard-badge">
               Central do servidor
             </span>
           </div>
@@ -178,28 +155,13 @@
             class="button button-primary"
             href="/auth/discord"
             hidden
-          >
-            Entrar novamente pelo Discord
-          </a>
+          >Entrar novamente pelo Discord</a>
 
           <article class="dashboard-summary-card">
-            <span class="feature-icon" aria-hidden="true">
-              ◎
-            </span>
-
+            <span class="feature-icon" aria-hidden="true">◎</span>
             <div>
-              <p class="dashboard-card-label">
-                Servidor selecionado
-              </p>
-
-              <h2
-                id="guild-name"
-                role="status"
-                aria-live="polite"
-              >
-                Verificando acesso…
-              </h2>
-
+              <p class="dashboard-card-label">Servidor selecionado</p>
+              <h2 id="guild-name" role="status">Verificando acesso…</h2>
               <p id="guild-access">
                 Conferindo suas permissões e a presença da Mabel.
               </p>
@@ -211,6 +173,7 @@
           id="recursos"
           class="dashboard-section"
           aria-labelledby="resources-title"
+          hidden
         >
           <div class="dashboard-section-heading">
             <div>
@@ -221,79 +184,37 @@
 
           <div class="feature-grid dashboard-module-grid">
             <article class="dashboard-summary-card">
-              <span class="feature-icon" aria-hidden="true">
-                ◷
-              </span>
-
+              <span class="feature-icon" aria-hidden="true">👋</span>
               <div>
-                <p class="dashboard-card-label">
-                  Eventos e cronogramas
-                </p>
+                <p class="dashboard-card-label">COMUNIDADE</p>
+                <h3>Boas-vindas</h3>
+                <p>Escolha onde e como a Mabel recebe novos membros.</p>
+                <a class="button button-outline" href="#boas-vindas">
+                  Configurar mensagem
+                </a>
+              </div>
+            </article>
 
-                <h3>Alertas Shugo</h3>
+            <article class="dashboard-summary-card">
+              <span class="feature-icon" aria-hidden="true">◉</span>
+              <div>
+                <p class="dashboard-card-label">CARGOS</p>
+                <h3>Cargo automático</h3>
+                <p>Escolha o cargo que cada novo membro recebe ao entrar.</p>
+                <a class="button button-outline" href="#cargo-automatico">
+                  Configurar cargo
+                </a>
+              </div>
+            </article>
 
-                <p>
-                  Escolha os canais, os cargos e a antecedência
-                  dos avisos de cada evento.
-                </p>
-
-                <a
-                  class="button button-outline"
-                  href="#alertas"
-                >
+            <article class="dashboard-summary-card">
+              <span class="feature-icon" aria-hidden="true">◷</span>
+              <div>
+                <p class="dashboard-card-label">AION 2</p>
+                <h3>Alertas de eventos</h3>
+                <p>Escolha o canal, a antecedência e a aparência dos avisos.</p>
+                <a class="button button-outline" href="#alertas">
                   Configurar alertas
-                </a>
-              </div>
-            </article>
-
-            <article class="dashboard-summary-card">
-              <span class="feature-icon" aria-hidden="true">
-                ⚔
-              </span>
-
-              <div>
-                <p class="dashboard-card-label">
-                  Organização de jogadores
-                </p>
-
-                <h3>Grupos e DGs</h3>
-
-                <p>
-                  Organize PTs com 1 Tank, 1 Healer e 3 DPS,
-                  com inscrições pelos botões no Discord.
-                </p>
-
-                <a
-                  class="button button-outline"
-                  href="#grupos"
-                >
-                  Ver organização de PT
-                </a>
-              </div>
-            </article>
-
-            <article class="dashboard-summary-card">
-              <span class="feature-icon" aria-hidden="true">
-                ✎
-              </span>
-
-              <div>
-                <p class="dashboard-card-label">
-                  Aparência das mensagens
-                </p>
-
-                <h3>Embeds personalizados</h3>
-
-                <p>
-                  Personalize os alertas com cores, imagens,
-                  textos e informações do evento.
-                </p>
-
-                <a
-                  class="button button-outline"
-                  href="#alertas"
-                >
-                  Personalizar nos alertas
                 </a>
               </div>
             </article>
@@ -301,26 +222,247 @@
         </section>
 
         <section
-          id="alertas"
+          id="boas-vindas"
           class="dashboard-section"
-          aria-labelledby="alerts-title"
+          aria-labelledby="welcome-title"
+          hidden
         >
           <div class="dashboard-section-heading">
             <div>
-              <p class="eyebrow">
-                AION 2 • AMÉRICA DO SUL
+              <p class="eyebrow">COMUNIDADE</p>
+              <h2 id="welcome-title">Boas-vindas</h2>
+              <p class="dashboard-description">
+                Escolha o canal e escreva a mensagem que os novos membros vão receber.
               </p>
+            </div>
+            <p id="welcome-status" role="status">Carregando boas-vindas…</p>
+          </div>
 
+          <p
+            id="welcome-error"
+            class="dashboard-notice dashboard-notice-error"
+            role="alert"
+            hidden
+          ></p>
+
+          <div id="welcome-content" class="dashboard-summary-grid">
+            <article class="dashboard-summary-card">
+              <div>
+                <h3>Mensagem de entrada</h3>
+
+                <form id="welcome-form">
+                  <fieldset id="welcome-fields" class="alert-editor-fields" disabled>
+                    <legend class="alert-editor-legend">Mensagem de boas-vindas</legend>
+
+                    <label class="alert-editor-toggle">
+                      <input id="welcome-enabled" name="enabled" type="checkbox">
+                      <span>Enviar mensagem quando alguém entrar</span>
+                    </label>
+
+                    <div class="alert-editor-field">
+                      <label for="welcome-channel">Canal de boas-vindas</label>
+                      <select id="welcome-channel" name="channelId">
+                        <option value="">Selecione um canal</option>
+                      </select>
+                    </div>
+
+                    <div class="alert-editor-field">
+                      <label for="welcome-message">Mensagem acima do embed</label>
+                      <textarea
+                        id="welcome-message"
+                        name="messageContent"
+                        rows="3"
+                        maxlength="2000"
+                        placeholder="👋 Olá, {membro}!"
+                        aria-describedby="welcome-variables"
+                      ></textarea>
+                    </div>
+
+                    <p id="welcome-variables" class="dashboard-source-note">
+                      Use <code>{membro}</code> para mencionar quem entrou.
+                      Também estão disponíveis <code>{nome}</code>,
+                      <code>{usuario}</code>, <code>{servidor}</code>
+                      e <code>{total_membros}</code>.
+                    </p>
+
+                    <label class="alert-editor-toggle">
+                      <input id="welcome-embed-enabled" name="embedEnabled" type="checkbox">
+                      <span>Usar embed na mensagem</span>
+                    </label>
+
+                    <div class="alert-editor-field">
+                      <label for="welcome-color">Cor do embed</label>
+                      <input id="welcome-color" name="embedColor" type="color" value="#006400">
+                    </div>
+
+                    <div class="alert-editor-field">
+                      <label for="welcome-embed-title">Título</label>
+                      <input
+                        id="welcome-embed-title"
+                        name="embedTitle"
+                        type="text"
+                        maxlength="256"
+                        placeholder="Bem-vindo(a) ao {servidor}!"
+                        aria-describedby="welcome-variables"
+                      >
+                    </div>
+
+                    <div class="alert-editor-field">
+                      <label for="welcome-description">Descrição</label>
+                      <textarea
+                        id="welcome-description"
+                        name="embedDescription"
+                        rows="6"
+                        maxlength="4096"
+                        aria-describedby="welcome-variables"
+                      ></textarea>
+                    </div>
+
+                    <div class="alert-editor-field">
+                      <label for="welcome-footer">Rodapé</label>
+                      <input
+                        id="welcome-footer"
+                        name="embedFooter"
+                        type="text"
+                        maxlength="2048"
+                        aria-describedby="welcome-variables"
+                      >
+                    </div>
+
+                    <div class="alert-editor-field">
+                      <label for="welcome-image">URL da imagem grande</label>
+                      <input
+                        id="welcome-image"
+                        name="imageUrl"
+                        type="url"
+                        maxlength="2048"
+                        pattern="https://.*"
+                        placeholder="https://..."
+                      >
+                    </div>
+
+                    <div class="alert-editor-field">
+                      <label for="welcome-thumbnail">URL da miniatura</label>
+                      <input
+                        id="welcome-thumbnail"
+                        name="thumbnailUrl"
+                        type="url"
+                        maxlength="2048"
+                        pattern="https://.*"
+                        placeholder="https://..."
+                      >
+                    </div>
+
+                    <label class="alert-editor-toggle">
+                      <input id="welcome-avatar" name="showMemberAvatar" type="checkbox">
+                      <span>Usar o avatar quando não houver miniatura personalizada</span>
+                    </label>
+
+                    <button id="welcome-save" class="button button-primary" type="submit">
+                      Salvar boas-vindas
+                    </button>
+                  </fieldset>
+
+                  <p id="welcome-save-status" role="status"></p>
+                </form>
+              </div>
+            </article>
+
+            <article class="dashboard-summary-card">
+              <div>
+                <p class="dashboard-card-label">PRÉVIA DA MENSAGEM</p>
+                <h3>Veja como ficará</h3>
+                <div id="welcome-preview" aria-label="Prévia ilustrativa das boas-vindas">
+                  <p>A prévia usa sua conta como exemplo.</p>
+                </div>
+                <p class="dashboard-source-note">
+                  A prévia não envia mensagens ao Discord.
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section
+          id="cargo-automatico"
+          class="dashboard-section"
+          aria-labelledby="autorole-title"
+          hidden
+        >
+          <div class="dashboard-section-heading">
+            <div>
+              <p class="eyebrow">CARGOS</p>
+              <h2 id="autorole-title">Cargo automático</h2>
+              <p class="dashboard-description">
+                Entregue um cargo aos novos membros. Em servidores com triagem,
+                a Mabel aguarda a conclusão das regras de entrada.
+              </p>
+            </div>
+            <p id="autorole-status" role="status">Carregando cargo de entrada…</p>
+          </div>
+
+          <p
+            id="autorole-error"
+            class="dashboard-notice dashboard-notice-error"
+            role="alert"
+            hidden
+          ></p>
+
+          <article id="autorole-content" class="dashboard-summary-card">
+            <span class="feature-icon" aria-hidden="true">◉</span>
+
+            <div>
+              <h3>Cargo de entrada</h3>
+
+              <form id="autorole-form">
+                <fieldset id="autorole-fields" class="alert-editor-fields" disabled>
+                  <legend class="alert-editor-legend">Configuração do cargo automático</legend>
+
+                  <label class="alert-editor-toggle">
+                    <input id="autorole-enabled" name="autoroleEnabled" type="checkbox">
+                    <span>Entregar um cargo a quem entrar no servidor</span>
+                  </label>
+
+                  <div class="alert-editor-field">
+                    <label for="autorole-select">Cargo que o membro receberá</label>
+                    <select
+                      id="autorole-select"
+                      name="autoroleId"
+                      aria-describedby="autorole-hint"
+                    >
+                      <option value="">Sem cargo configurado</option>
+                    </select>
+                  </div>
+
+                  <p id="autorole-hint" class="dashboard-source-note">
+                    A Mabel precisa da permissão Gerenciar Cargos. Na lista de
+                    cargos do Discord, coloque o cargo da Mabel acima do cargo
+                    de entrada escolhido.
+                  </p>
+
+                  <button id="autorole-save" class="button button-primary" type="submit">
+                    Salvar cargo automático
+                  </button>
+                </fieldset>
+
+                <p id="autorole-save-status" role="status"></p>
+              </form>
+            </div>
+          </article>
+        </section>
+
+        <section
+          id="alertas"
+          class="dashboard-section"
+          aria-labelledby="alerts-title"
+          hidden
+        >
+          <div class="dashboard-section-heading">
+            <div>
+              <p class="eyebrow">AION 2 • AMÉRICA DO SUL</p>
               <h2 id="alerts-title">Alertas de eventos</h2>
             </div>
-
-            <p
-              id="settings-status"
-              role="status"
-              aria-live="polite"
-            >
-              Carregando configurações…
-            </p>
+            <p id="settings-status" role="status">Carregando configurações…</p>
           </div>
 
           <p
@@ -332,189 +474,106 @@
 
           <div id="alerts-content" hidden>
             <div id="alerts-list" class="feature-grid"></div>
-
             <p class="dashboard-source-note">
-              As configurações do alerta e o modelo de embed
-              possuem botões de salvamento separados.
-              Cada evento tem sua própria personalização.
+              As configurações do alerta e o modelo de embed possuem botões
+              de salvamento separados. Cada evento tem sua própria personalização.
             </p>
           </div>
         </section>
 
-        <section
-          id="grupos"
-          class="dashboard-section"
-          aria-labelledby="groups-title"
-        >
+        <section id="tickets" class="dashboard-section" aria-labelledby="tickets-title" hidden>
           <div class="dashboard-section-heading">
             <div>
-              <p class="eyebrow">JOGUE EM GRUPO</p>
-              <h2 id="groups-title">Grupos e DGs</h2>
+              <p class="eyebrow">ATENDIMENTO</p>
+              <h2 id="tickets-title">Tickets</h2>
             </div>
-
-            <span class="dashboard-badge">
-              Disponível no Discord
-            </span>
+            <span class="dashboard-badge">Em breve</span>
           </div>
-
           <p class="dashboard-description">
-            Forme uma PT com as funções necessárias.
-            Cada jogador escolhe uma vaga usando os botões
-            da mensagem publicada pela Mabel.
+            Painéis para abrir chamados, escolher categorias e definir a equipe de atendimento.
           </p>
-
-          <div class="feature-grid">
-            <article class="dashboard-summary-card">
-              <span class="feature-icon" aria-hidden="true">
-                🛡️
-              </span>
-
-              <div>
-                <p class="dashboard-card-label">DEFESA</p>
-                <h3>1 Tank</h3>
-                <p>Uma vaga para proteger e conduzir o grupo.</p>
-              </div>
-            </article>
-
-            <article class="dashboard-summary-card">
-              <span class="feature-icon" aria-hidden="true">
-                💚
-              </span>
-
-              <div>
-                <p class="dashboard-card-label">SUPORTE</p>
-                <h3>1 Healer</h3>
-                <p>Uma vaga para cuidar da recuperação da PT.</p>
-              </div>
-            </article>
-
-            <article class="dashboard-summary-card">
-              <span class="feature-icon" aria-hidden="true">
-                ⚔️
-              </span>
-
-              <div>
-                <p class="dashboard-card-label">DANO</p>
-                <h3>3 DPS</h3>
-                <p>Três vagas para causar dano aos inimigos.</p>
-              </div>
-            </article>
-          </div>
-
-          <article class="dashboard-summary-card">
-            <div>
-              <h3>Organize a próxima DG</h3>
-
-              <ol class="dashboard-help-steps">
-                <li>
-                  Um responsável com a permissão
-                  <strong>Gerenciar Servidor</strong> executa
-                  <code>/pt configurar</code> e seleciona os
-                  cargos de Tank, Healer e DPS deste servidor.
-                </li>
-
-                <li>
-                  Um jogador executa <code>/pt criar</code>,
-                  informa a DG e escolhe sua função.
-                  Horário, observações e canal são opcionais.
-                </li>
-
-                <li>
-                  Os demais jogadores entram pelos botões.
-                  É necessário ter o cargo da função escolhida.
-                </li>
-
-                <li>
-                  Quando as cinco vagas forem preenchidas,
-                  a Mabel envia um aviso ao grupo.
-                </li>
-              </ol>
-
-              <p class="dashboard-source-note">
-                A configuração dos cargos e a criação de PTs
-                estão disponíveis pelos comandos no Discord.
-                O horário informado na criação segue o fuso
-                de São Paulo.
-              </p>
-            </div>
-          </article>
         </section>
 
-        <section
-          id="guia"
-          class="dashboard-section"
-          aria-labelledby="guide-title"
-        >
+        <section id="cargos" class="dashboard-section" aria-labelledby="roles-title" hidden>
           <div class="dashboard-section-heading">
             <div>
-              <p class="eyebrow">PRIMEIROS PASSOS</p>
+              <p class="eyebrow">CARGOS</p>
+              <h2 id="roles-title">Cargos por botões</h2>
+            </div>
+            <span class="dashboard-badge">Em breve</span>
+          </div>
+          <p class="dashboard-description">
+            Painéis para os membros escolherem suas classes, interesses e notificações.
+          </p>
+        </section>
+
+        <section id="mensagens" class="dashboard-section" aria-labelledby="messages-title" hidden>
+          <div class="dashboard-section-heading">
+            <div>
+              <p class="eyebrow">MENSAGENS</p>
+              <h2 id="messages-title">Anúncios</h2>
+            </div>
+            <span class="dashboard-badge">Em breve</span>
+          </div>
+          <p class="dashboard-description">
+            Criação de anúncios com embeds para publicar nos canais do servidor.
+          </p>
+        </section>
+
+        <section id="moderacao" class="dashboard-section" aria-labelledby="moderation-title" hidden>
+          <div class="dashboard-section-heading">
+            <div>
+              <p class="eyebrow">ADMINISTRAÇÃO</p>
+              <h2 id="moderation-title">Moderação</h2>
+            </div>
+            <span class="dashboard-badge">Em breve</span>
+          </div>
+          <p class="dashboard-description">Avisos e ações da equipe de moderação.</p>
+        </section>
+
+        <section id="registros" class="dashboard-section" aria-labelledby="logs-title" hidden>
+          <div class="dashboard-section-heading">
+            <div>
+              <p class="eyebrow">ADMINISTRAÇÃO</p>
+              <h2 id="logs-title">Registros</h2>
+            </div>
+            <span class="dashboard-badge">Em breve</span>
+          </div>
+          <p class="dashboard-description">Histórico de alterações nas configurações do servidor.</p>
+        </section>
+
+        <section id="guia" class="dashboard-section" aria-labelledby="guide-title" hidden>
+          <div class="dashboard-section-heading">
+            <div>
+              <p class="eyebrow">AJUDA</p>
               <h2 id="guide-title">Como usar a Mabel</h2>
             </div>
           </div>
 
           <div class="dashboard-help">
             <details class="dashboard-help-item">
-              <summary>
-                As configurações são compartilhadas
-                entre servidores?
-              </summary>
+              <summary>As configurações são compartilhadas entre servidores?</summary>
+              <p>Cada alteração se aplica somente ao servidor selecionado.</p>
+            </details>
 
+            <details class="dashboard-help-item">
+              <summary>Onde escolho o cargo de entrada?</summary>
+              <p>Abra <strong>Cargos → Cargo automático</strong> no menu lateral.</p>
+            </details>
+
+            <details class="dashboard-help-item">
+              <summary>Como personalizo a mensagem de um alerta?</summary>
               <p>
-                Cada servidor possui seus próprios canais,
-                cargos, alertas, modelos de embed e grupos.
-                Uma alteração aqui se aplica apenas ao
-                servidor selecionado.
+                Abra Alertas de eventos, expanda Personalizar embed no evento
+                desejado e salve pelo botão do editor.
               </p>
             </details>
 
             <details class="dashboard-help-item">
-              <summary>
-                Como personalizar a mensagem de um alerta?
-              </summary>
-
+              <summary>Preciso manter o site aberto para receber os avisos?</summary>
               <p>
-                Abra Alertas de eventos e expanda
-                Personalizar embed no evento desejado.
-                Ative o modelo personalizado, edite a
-                aparência e salve pelo botão do editor.
-              </p>
-            </details>
-
-            <details class="dashboard-help-item">
-              <summary>
-                Como publicar o painel de horários?
-              </summary>
-
-              <p>
-                No Discord, use <code>/shugo painel</code>
-                e selecione o canal desejado. O painel
-                apresenta as previsões do cronograma
-                comunitário para a América do Sul.
-              </p>
-            </details>
-
-            <details class="dashboard-help-item">
-              <summary>
-                Quem pode cancelar uma PT?
-              </summary>
-
-              <p>
-                O organizador ou um membro com a permissão
-                Gerenciar Servidor pode usar o botão
-                Cancelar PT.
-              </p>
-            </details>
-
-            <details class="dashboard-help-item">
-              <summary>
-                Os avisos continuam com o site fechado?
-              </summary>
-
-              <p>
-                Sim. Fechar o navegador não interrompe
-                os avisos. A Mabel precisa permanecer
-                online e ter as permissões necessárias
-                no canal configurado.
+                Pode fechar o navegador. A Mabel precisa estar online e ter
+                permissão para enviar a mensagem no canal configurado.
               </p>
             </details>
           </div>

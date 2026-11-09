@@ -4,123 +4,53 @@ import { readFile } from 'node:fs/promises';
 import { connect } from '../db/index.js';
 import { loadWebConfig } from './config.js';
 import { createAuth } from './auth.js';
-import { createDashboardApi } from './dashboard-api.js';
 import { createDiscordInstall } from './discord-install.js';
-
-import {
-  createDashboardEmbedApi,
-} from './dashboard-embed-api.js';
+import { createDashboardApi } from './dashboard-api.js';
+import { createDashboardEmbedApi } from './dashboard-embed-api.js';
+import { createDashboardWelcomeApi } from './dashboard-welcome-api.js';
 
 const config = loadWebConfig();
 const auth = createAuth(config);
 const db = await connect(config.databaseUrl);
 
-const dashboardApi = createDashboardApi({
-  config,
-  auth,
-  db,
-});
-
-const discordInstall = createDiscordInstall({
-  config,
-  auth,
-});
-
-const dashboardEmbedApi = createDashboardEmbedApi({
-  config,
-  auth,
-  db,
-});
+const discordInstall = createDiscordInstall({ config, auth });
+const dashboardApi = createDashboardApi({ config, auth, db });
+const dashboardEmbedApi = createDashboardEmbedApi({ config, auth, db });
+const dashboardWelcomeApi = createDashboardWelcomeApi({ config, auth, db });
 
 const publicDirectory = new URL('./public/', import.meta.url);
 
+const HTML = 'text/html; charset=utf-8';
+const CSS = 'text/css; charset=utf-8';
+const JS = 'text/javascript; charset=utf-8';
+const JSON_TYPE = 'application/json; charset=utf-8';
+
 const routes = new Map([
-  [
-    '/',
-    {
-      file: 'index.html',
-      contentType: 'text/html; charset=utf-8',
-    },
-  ],
-  [
-    '/styles.css',
-    {
-      file: 'styles.css',
-      contentType: 'text/css; charset=utf-8',
-    },
-  ],
-  [
-    '/dashboard.css',
-    {
-      file: 'dashboard.css',
-      contentType: 'text/css; charset=utf-8',
-    },
-  ],
-  [
-    '/app.js',
-    {
-      file: 'app.js',
-      contentType: 'text/javascript; charset=utf-8',
-    },
-  ],
-  [
-    '/mabel.png',
-    {
-      file: 'mabel.png',
-      contentType: 'image/png',
-    },
-  ],
-  [
-    '/dashboard',
-    {
-      file: 'dashboard.html',
-      contentType: 'text/html; charset=utf-8',
-      protected: true,
-    },
-  ],
-  [
-    '/dashboard/',
-    {
-      file: 'dashboard.html',
-      contentType: 'text/html; charset=utf-8',
-      protected: true,
-    },
-  ],
-  [
-    '/dashboard.js',
-    {
-      file: 'dashboard.js',
-      contentType: 'text/javascript; charset=utf-8',
-    },
-  ],
-  [
-    '/servers.js',
-    {
-      file: 'servers.js',
-      contentType: 'text/javascript; charset=utf-8',
-    },
-  ],
-  [
-    '/server.js',
-    {
-      file: 'server.js',
-      contentType: 'text/javascript; charset=utf-8',
-    },
-  ],
-  [
-    '/embed-editor.js',
-    {
-      file: 'embed-editor.js',
-      contentType: 'text/javascript; charset=utf-8',
-    },
-  ],
-  [
-    '/embed-editor.css',
-    {
-      file: 'embed-editor.css',
-      contentType: 'text/css; charset=utf-8',
-    },
-  ],
+  ['/', { file: 'index.html', contentType: HTML }],
+  ['/styles.css', { file: 'styles.css', contentType: CSS }],
+  ['/dashboard.css', { file: 'dashboard.css', contentType: CSS }],
+  ['/app.js', { file: 'app.js', contentType: JS }],
+  ['/mabel.png', { file: 'mabel.png', contentType: 'image/png' }],
+
+  ['/dashboard', {
+    file: 'dashboard.html',
+    contentType: HTML,
+    protected: true,
+  }],
+
+  ['/dashboard/', {
+    file: 'dashboard.html',
+    contentType: HTML,
+    protected: true,
+  }],
+
+  ['/dashboard.js', { file: 'dashboard.js', contentType: JS }],
+  ['/servers.js', { file: 'servers.js', contentType: JS }],
+  ['/server.js', { file: 'server.js', contentType: JS }],
+  ['/embed-editor.js', { file: 'embed-editor.js', contentType: JS }],
+  ['/embed-editor.css', { file: 'embed-editor.css', contentType: CSS }],
+  ['/welcome-editor.js', { file: 'welcome-editor.js', contentType: JS }],
+  ['/dashboard-navigation.js', { file: 'dashboard-navigation.js', contentType: JS }],
 ]);
 
 function respond(
@@ -135,9 +65,7 @@ function respond(
     'Content-Length': Buffer.byteLength(body),
   });
 
-  response.end(
-    request.method === 'HEAD' ? undefined : body,
-  );
+  response.end(request.method === 'HEAD' ? undefined : body);
 }
 
 function redirect(response, location) {
@@ -152,12 +80,7 @@ function redirect(response, location) {
 function applySecurityHeaders(response) {
   response.setHeader('X-Content-Type-Options', 'nosniff');
   response.setHeader('X-Frame-Options', 'DENY');
-
-  response.setHeader(
-    'Referrer-Policy',
-    'strict-origin-when-cross-origin',
-  );
-
+  response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.setHeader('Cache-Control', 'no-store');
 
   response.setHeader(
@@ -188,32 +111,15 @@ async function handleRequest(request, response) {
     return;
   }
 
-  if (await auth.handle(request, response, url)) {
-    return;
-  }
-
-  if (await discordInstall.handle(request, response, url)) {
-    return;
-  }
-
-  if (await dashboardEmbedApi.handle(request, response, url)) {
-    return;
-  }
-
-  if (await dashboardApi.handle(request, response, url)) {
-    return;
-  }
+  if (await auth.handle(request, response, url)) return;
+  if (await discordInstall.handle(request, response, url)) return;
+  if (await dashboardEmbedApi.handle(request, response, url)) return;
+  if (await dashboardWelcomeApi.handle(request, response, url)) return;
+  if (await dashboardApi.handle(request, response, url)) return;
 
   if (!['GET', 'HEAD'].includes(request.method)) {
     response.setHeader('Allow', 'GET, HEAD');
-
-    respond(
-      request,
-      response,
-      405,
-      'Método não permitido.',
-    );
-
+    respond(request, response, 405, 'Método não permitido.');
     return;
   }
 
@@ -228,9 +134,8 @@ async function handleRequest(request, response) {
         JSON.stringify({
           error: 'Entre com sua conta Discord para continuar.',
         }),
-        'application/json; charset=utf-8',
+        JSON_TYPE,
       );
-
       return;
     }
 
@@ -238,35 +143,24 @@ async function handleRequest(request, response) {
       request,
       response,
       200,
-      JSON.stringify({
-        user: session.user,
-      }),
-      'application/json; charset=utf-8',
+      JSON.stringify({ user: session.user }),
+      JSON_TYPE,
     );
-
     return;
   }
 
   let route = routes.get(url.pathname);
 
-  if (
-    /^\/dashboard\/servers\/\d{17,20}\/?$/.test(url.pathname)
-  ) {
+  if (/^\/dashboard\/servers\/\d{17,20}\/?$/.test(url.pathname)) {
     route = {
       file: 'server.html',
-      contentType: 'text/html; charset=utf-8',
+      contentType: HTML,
       protected: true,
     };
   }
 
   if (!route) {
-    respond(
-      request,
-      response,
-      404,
-      'Página não encontrada.',
-    );
-
+    respond(request, response, 404, 'Página não encontrada.');
     return;
   }
 
@@ -275,7 +169,7 @@ async function handleRequest(request, response) {
     return;
   }
 
-  // Somente arquivos definidos nas rotas podem ser lidos.
+  // O caminho no disco vem da lista de rotas, nunca da URL recebida.
   const fileUrl = new URL(route.file, publicDirectory);
 
   let content;
@@ -284,26 +178,14 @@ async function handleRequest(request, response) {
     content = await readFile(fileUrl);
   } catch (error) {
     if (error.code === 'ENOENT') {
-      respond(
-        request,
-        response,
-        404,
-        'Arquivo não encontrado.',
-      );
-
+      respond(request, response, 404, 'Arquivo não encontrado.');
       return;
     }
 
     throw error;
   }
 
-  respond(
-    request,
-    response,
-    200,
-    content,
-    route.contentType,
-  );
+  respond(request, response, 200, content, route.contentType);
 }
 
 const server = createServer((request, response) => {
@@ -328,11 +210,7 @@ server.requestTimeout = 15_000;
 server.headersTimeout = 10_000;
 
 server.on('error', (error) => {
-  console.error(
-    'Falha no servidor web:',
-    error.code ?? error.name,
-  );
-
+  console.error('Falha no servidor web:', error.code ?? error.name);
   process.exitCode = 1;
 
   void db.end().catch(() => {
@@ -350,7 +228,6 @@ function stop() {
   if (stopping) return;
 
   stopping = true;
-
   console.log('Encerrando o servidor web...');
 
   server.close(() => {

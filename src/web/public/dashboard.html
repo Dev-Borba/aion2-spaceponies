@@ -2,15 +2,12 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  >
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#091629">
   <meta name="robots" content="noindex, nofollow">
   <meta
     name="description"
-    content="Escolha um servidor Discord para configurar a Mabel."
+    content="Escolha um servidor Discord para gerenciar ou adicionar a Mabel."
   >
 
   <title>Seus servidores • Mabel</title>
@@ -22,15 +19,10 @@
 </head>
 
 <body class="mabel-dashboard">
-  <a class="skip-link" href="#conteudo">
-    Ir para o conteúdo
-  </a>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
   <div class="dashboard-layout">
-    <aside
-      class="dashboard-sidebar"
-      aria-label="Menu do dashboard"
-    >
+    <aside class="dashboard-sidebar" aria-label="Menu do dashboard">
       <a class="brand dashboard-brand" href="/">
         <span class="brand-icon" aria-hidden="true">✦</span>
         <span>Mabel</span>
@@ -55,32 +47,22 @@
       </nav>
 
       <div class="sidebar-bottom">
-        <section
-          class="sidebar-account"
-          aria-labelledby="account-title"
-        >
+        <section class="dashboard-account" aria-labelledby="account-title">
           <h2 id="account-title">Sua conta Discord</h2>
-
           <p id="account-loading">Carregando conta…</p>
 
           <div id="account-details" hidden>
-            <p
-              class="account-display-name"
-              id="account-name"
-            ></p>
-
+            <p id="account-name"></p>
             <p id="account-username"></p>
 
-            <details class="account-extra">
+            <details>
               <summary>Ver ID da conta</summary>
               <p id="account-id"></p>
             </details>
           </div>
         </section>
 
-        <a class="sidebar-home" href="/">
-          ← Voltar ao site
-        </a>
+        <a class="dashboard-home" href="/">← Voltar ao site</a>
       </div>
     </aside>
 
@@ -88,14 +70,7 @@
       <header class="dashboard-topbar">
         <div>
           <p class="eyebrow">CENTRAL DA MABEL</p>
-
-          <p
-            id="login-status"
-            role="status"
-            aria-live="polite"
-          >
-            Conferindo sua sessão…
-          </p>
+          <p id="login-status" role="status">Conferindo sua sessão…</p>
         </div>
 
         <button
@@ -109,97 +84,111 @@
       </header>
 
       <div class="dashboard-content">
-        <section
-          class="dashboard-section"
-          aria-labelledby="servers-title"
-        >
-          <div class="dashboard-page-heading">
-            <div>
-              <p class="eyebrow">ESCOLHA SUA COMUNUNIDADE</p>
+        <div class="dashboard-page-heading">
+          <div>
+            <p class="eyebrow">ESCOLHA SUA COMUNIDADE</p>
+            <h1 id="servers-title">Seus servidores</h1>
 
-              <h1 id="servers-title">Seus servidores</h1>
+            <p class="dashboard-description">
+              Abra o painel de um servidor que já usa a Mabel
+              ou adicione a Mabel a uma nova comunidade.
+            </p>
+          </div>
+        </div>
+
+        <p
+          id="dashboard-error"
+          class="dashboard-notice dashboard-notice-error"
+          role="alert"
+          hidden
+        ></p>
+
+        <a
+          id="login-retry"
+          class="button button-primary"
+          href="/auth/discord"
+          hidden
+        >
+          Entrar novamente pelo Discord
+        </a>
+
+        <div class="servers-toolbar">
+          <div class="servers-search">
+            <label for="servers-search">Buscar servidor</label>
+
+            <input
+              id="servers-search"
+              type="search"
+              placeholder="Digite o nome do servidor…"
+              maxlength="100"
+              autocomplete="off"
+              aria-controls="installed-servers-grid servers-grid"
+              disabled
+            >
+          </div>
+
+          <p id="servers-status" role="status">
+            Carregando seus servidores…
+          </p>
+        </div>
+
+        <p
+          id="servers-error"
+          class="dashboard-notice dashboard-notice-error"
+          role="alert"
+          hidden
+        ></p>
+
+        <section
+          id="installed-servers-section"
+          class="dashboard-section"
+          aria-labelledby="installed-servers-title"
+          hidden
+        >
+          <div class="dashboard-section-heading">
+            <div>
+              <p class="eyebrow">GERENCIAR</p>
+              <h2 id="installed-servers-title">Servidores com a Mabel</h2>
 
               <p class="dashboard-description">
-                Escolha um servidor para abrir o painel
-                da Mabel e configurar os recursos dele.
+                Selecione um servidor para abrir a central de configurações.
               </p>
             </div>
           </div>
 
-          <p
-            id="dashboard-error"
-            class="dashboard-notice dashboard-notice-error"
-            role="alert"
-            hidden
-          ></p>
-
-          <a
-            id="login-retry"
-            class="button button-primary"
-            href="/auth/discord"
-            hidden
-          >
-            Entrar novamente pelo Discord
-          </a>
-
-          <div class="servers-toolbar">
-            <div class="servers-search">
-              <label for="servers-search">
-                Buscar servidor
-              </label>
-
-              <input
-                id="servers-search"
-                type="search"
-                placeholder="Digite o nome do servidor…"
-                maxlength="100"
-                autocomplete="off"
-                aria-controls="servers-grid"
-                disabled
-              >
-            </div>
-
-            <p
-              id="servers-status"
-              role="status"
-              aria-live="polite"
-            >
-              Carregando seus servidores…
-            </p>
-          </div>
-
-          <p
-            id="servers-error"
-            class="dashboard-notice dashboard-notice-error"
-            role="alert"
-            hidden
-          ></p>
-
-          <div
-            id="servers-grid"
-            class="servers-grid"
-            aria-label="Servidores da sua conta Discord"
-          ></div>
-
-          <div
-            id="servers-empty"
-            class="dashboard-notice"
-            role="status"
-            hidden
-          >
-            Nenhum servidor encontrado.
-          </div>
-
-          <p class="dashboard-source-note">
-            A lista corresponde aos servidores da conta
-            Discord conectada. Para configurar a Mabel,
-            você precisa ser dono do servidor ou ter a
-            permissão Administrador ou Gerenciar Servidor.
-          </p>
+          <div id="installed-servers-grid" class="servers-grid"></div>
         </section>
 
+        <section
+          id="available-servers-section"
+          class="dashboard-section"
+          aria-label="Servidores disponíveis para adicionar a Mabel"
+        >
+          <div id="available-servers-heading" class="dashboard-section-heading" hidden>
+            <div>
+              <p class="eyebrow">ADICIONAR</p>
+              <h2>Adicionar a Mabel a outro servidor</h2>
+
+              <p class="dashboard-description">
+                Escolha uma comunidade para iniciar a instalação pelo Discord.
+              </p>
+            </div>
+          </div>
+
+          <div id="servers-grid" class="servers-grid"></div>
+        </section>
+
+        <p
+          id="servers-empty"
+          class="dashboard-notice"
+          role="status"
+          hidden
+        >
+          Nenhum servidor encontrado.
+        </p>
+
         <footer class="dashboard-footer">
-          <span>Mabel • Dashboard</span>
+          <span>Mabel • Central da comunidade</span>
           <span>Cada comunidade, suas configurações.</span>
         </footer>
       </div>

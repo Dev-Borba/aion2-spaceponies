@@ -1,44 +1,43 @@
 import { createShugoEmbedEditor } from './embed-editor.js';
+import { initializeWelcomeEditor } from './welcome-editor.js';
+import { initializeDashboardNavigation } from './dashboard-navigation.js';
 
-if (!document.querySelector('link[data-embed-editor]')) {
-  const stylesheet = document.createElement('link');
-
-  stylesheet.rel = 'stylesheet';
-  stylesheet.href = '/embed-editor.css';
-  stylesheet.dataset.embedEditor = 'true';
-
-  document.head.append(stylesheet);
-}
-
-const elements = Object.fromEntries(
-  [
-    'login-status',
-    'account-loading',
-    'account-details',
-    'account-name',
-    'account-username',
-    'account-id',
-    'dashboard-error',
-    'login-retry',
-    'server-title',
-    'guild-name',
-    'guild-access',
-    'settings-status',
-    'settings-error',
-    'alerts-content',
-    'alerts-list',
-  ].map((id) => [id, document.getElementById(id)]),
-);
+const byId = (id) => document.getElementById(id);
 
 let events = [];
 let resources = null;
 let csrfToken = null;
+let sessionExpired = false;
+
+function loadEmbedStyles() {
+  if (document.querySelector('link[data-embed-editor]')) return;
+
+  const stylesheet = document.createElement('link');
+  stylesheet.rel = 'stylesheet';
+  stylesheet.href = '/embed-editor.css';
+  stylesheet.dataset.embedEditor = 'true';
+  document.head.append(stylesheet);
+}
+
+function prepareOverview() {
+  byId('server-title').textContent = 'Boas-vindas à central da Mabel!';
+
+  const description = document.querySelector(
+    '#visao-geral .dashboard-description',
+  );
+
+  if (description) {
+    description.textContent =
+      'A Mabel ajuda você a receber novos membros, personalizar ' +
+      'mensagens e acompanhar os eventos de AION 2. Escolha uma ' +
+      'categoria no menu para configurar este servidor.';
+  }
+
+  byId('dashboard-mode').textContent = 'Central do servidor';
+}
 
 function isDiscordId(value) {
-  return (
-    typeof value === 'string' &&
-    /^\d{17,20}$/.test(value)
-  );
+  return typeof value === 'string' && /^\d{17,20}$/.test(value);
 }
 
 async function requestJson(path, options = {}) {
@@ -58,7 +57,9 @@ async function requestJson(path, options = {}) {
   try {
     data = await response.json();
   } catch {
-    throw new Error('O servidor retornou uma resposta inválida.');
+    const error = new Error('O servidor retornou uma resposta inválida.');
+    error.statusCode = response.status;
+    throw error;
   }
 
   if (!response.ok) {
@@ -75,22 +76,88 @@ async function requestJson(path, options = {}) {
   return data;
 }
 
-function showSessionError(message) {
-  csrfToken = null;
+function errorText(error) {
+  if (['TimeoutError', 'TypeError'].includes(error.name)) {
+    return 'Não foi possível concluir a consulta. Recarregue a página.';
+  }
 
-  elements['login-status'].textContent =
-    'Entre novamente com o Discord.';
-
-  elements['account-loading'].hidden = true;
-  elements['account-details'].hidden = true;
-  elements['dashboard-error'].textContent = message;
-  elements['dashboard-error'].hidden = false;
-  elements['login-retry'].hidden = false;
-  elements['alerts-content'].hidden = true;
-  elements['settings-status'].textContent = 'Sessão indisponível.';
+  return error.message;
 }
 
-function isValidSetting(setting) {
+function showSessionError(message) {
+  sessionExpired = true;
+  csrfToken = null;
+
+  byId('login-status').textContent = 'Entre novamente com o Discord.';
+  byId('account-loading').hidden = true;
+  byId('account-details').hidden = true;
+
+  byId('dashboard-error').textContent = message;
+  byId('dashboard-error').hidden = false;
+  byId('login-retry').hidden = false;
+
+  byId('alerts-content').hidden = true;
+  byId('settings-status').textContent = 'Sessão indisponível.';
+
+  byId('welcome-fields').disabled = true;
+  byId('welcome-content').hidden = true;
+  byId('welcome-status').textContent = 'Sessão indisponível.';
+
+  // O aviso e o botão de login ficam na visão geral.
+  // Mostra essa seção mesmo se a sessão expirar em outro módulo.
+  if (byId('visao-geral').hidden) {
+    document.querySelector(
+      '#dashboard-sidebar a[href="#visao-geral"]',
+    )?.click();
+  }
+}
+
+async function loadAccount() {
+  const { user } = await requestJson('/api/me');
+
+  if (
+    !isDiscordId(user?.id) ||
+    typeof user.username !== 'string' ||
+    typeof user.displayName !== 'string'
+  ) {
+    throw new Error('Não foi possível identificar sua conta Discord.');
+  }
+
+  byId('account-name').textContent = user.displayName;
+  byId('account-username').textContent = user.username;
+  byId('account-id').textContent = user.id;
+  byId('account-loading').hidden = true;
+  byId('account-details').hidden = false;
+  byId('login-status').textContent = `Bem-vindo, ${user.displayName}!`;
+}
+
+function validResources(data, guildId) {
+  return (
+    data?.guild?.id === guildId &&
+    typeof data.guild.name === 'string' &&
+    Array.isArray(data.channels) &&
+    Array.isArray(data.categories) &&
+    Array.isArray(data.roles) &&
+    data.channels.every((channel) =>
+      isDiscordId(channel?.id) &&
+      typeof channel.name === 'string' &&
+      [0, 5].includes(channel.type) &&
+      (channel.parentId === null || isDiscordId(channel.parentId))
+    ) &&
+    data.categories.every((category) =>
+      isDiscordId(category?.id) && typeof category.name === 'string'
+    ) &&
+    data.roles.every((role) =>
+      isDiscordId(role?.id) &&
+      typeof role.name === 'string' &&
+      typeof role.managed === 'boolean' &&
+      typeof role.mentionable === 'boolean' &&
+      typeof role.selectable === 'boolean'
+    )
+  );
+}
+
+function validSetting(setting) {
   return (
     setting &&
     typeof setting.eventId === 'string' &&
@@ -104,39 +171,11 @@ function isValidSetting(setting) {
   );
 }
 
-function validateResources(data, guildId) {
-  return (
-    data?.guild?.id === guildId &&
-    Array.isArray(data.channels) &&
-    Array.isArray(data.categories) &&
-    Array.isArray(data.roles) &&
-    data.channels.every((channel) =>
-      isDiscordId(channel.id) &&
-      typeof channel.name === 'string' &&
-      [0, 5].includes(channel.type) &&
-      (channel.parentId === null || isDiscordId(channel.parentId))
-    ) &&
-    data.categories.every((category) =>
-      isDiscordId(category.id) &&
-      typeof category.name === 'string'
-    ) &&
-    data.roles.every((role) =>
-      isDiscordId(role.id) &&
-      typeof role.name === 'string' &&
-      typeof role.managed === 'boolean' &&
-      typeof role.mentionable === 'boolean' &&
-      typeof role.selectable === 'boolean'
-    )
-  );
-}
-
 function createOption(value, text, disabled = false) {
   const option = document.createElement('option');
-
   option.value = value;
   option.textContent = text;
   option.disabled = disabled;
-
   return option;
 }
 
@@ -151,8 +190,6 @@ function addField(parent, labelText, control, id) {
   control.id = id;
   wrapper.append(label, control);
   parent.append(wrapper);
-
-  return wrapper;
 }
 
 function populateChannels(select, currentId) {
@@ -165,7 +202,7 @@ function populateChannels(select, currentId) {
       (channel) => channel.parentId === category.id,
     );
 
-    if (channels.length === 0) continue;
+    if (!channels.length) continue;
 
     const group = document.createElement('optgroup');
     group.label = category.name;
@@ -178,15 +215,15 @@ function populateChannels(select, currentId) {
     select.append(group);
   }
 
-  const ungrouped = resources.channels.filter(
+  const others = resources.channels.filter(
     (channel) => !groupedIds.has(channel.id),
   );
 
-  if (ungrouped.length > 0) {
+  if (others.length) {
     const group = document.createElement('optgroup');
     group.label = 'Outros canais';
 
-    for (const channel of ungrouped) {
+    for (const channel of others) {
       group.append(createOption(channel.id, `# ${channel.name}`));
     }
 
@@ -207,33 +244,27 @@ function populateChannels(select, currentId) {
   select.value = currentId ?? '';
 }
 
-function populateRoles(select, currentId, guildId) {
+function populateAlertRoles(select, currentId, guildId) {
   select.append(createOption('', 'Sem menção de cargo'));
 
   const available = document.createElement('optgroup');
   available.label = 'Disponíveis para os alertas';
 
-  const notMentionable = document.createElement('optgroup');
-  notMentionable.label = 'Cargos com menções desativadas';
+  const muted = document.createElement('optgroup');
+  muted.label = 'Cargos com menções desativadas';
 
   const restricted = document.createElement('optgroup');
   restricted.label = 'Cargos de integração e padrão';
 
   for (const role of resources.roles) {
-    if (role.id === guildId) {
+    if (role.id === guildId || role.managed) {
       restricted.append(createOption(
         role.id,
-        `${role.name} — não permitido nos alertas`,
-        true,
-      ));
-    } else if (role.managed) {
-      restricted.append(createOption(
-        role.id,
-        `${role.name} — gerenciado pelo Discord ou integração`,
+        `${role.name} — não disponível para alertas`,
         true,
       ));
     } else if (!role.mentionable) {
-      notMentionable.append(createOption(
+      muted.append(createOption(
         role.id,
         `${role.name} — ative as menções no Discord`,
         true,
@@ -243,10 +274,8 @@ function populateRoles(select, currentId, guildId) {
     }
   }
 
-  for (const group of [available, notMentionable, restricted]) {
-    if (group.children.length > 0) {
-      select.append(group);
-    }
+  for (const group of [available, muted, restricted]) {
+    if (group.children.length) select.append(group);
   }
 
   if (
@@ -264,10 +293,10 @@ function populateRoles(select, currentId, guildId) {
 }
 
 function updateCount() {
-  const enabledCount = events.filter((event) => event.enabled).length;
+  const enabled = events.filter((event) => event.enabled).length;
 
-  elements['settings-status'].textContent =
-    `${events.length} eventos • ${enabledCount} alertas ativados`;
+  byId('settings-status').textContent =
+    `${events.length} eventos • ${enabled} alertas ativados`;
 }
 
 function createAlertCard(event, guildId) {
@@ -284,50 +313,33 @@ function createAlertCard(event, guildId) {
   fieldset.className = 'alert-editor-fields';
 
   const legend = document.createElement('legend');
-  legend.textContent = `Configuração: ${event.name}`;
   legend.className = 'alert-editor-legend';
+  legend.textContent = `Configuração: ${event.name}`;
   fieldset.append(legend);
 
   const enabled = document.createElement('input');
   enabled.type = 'checkbox';
   enabled.checked = event.enabled;
 
-  const toggleLabel = document.createElement('label');
-  toggleLabel.className = 'alert-editor-toggle';
-
-  const toggleText = document.createElement('span');
-  toggleText.textContent = 'Ativar alerta';
-
-  toggleLabel.append(enabled, toggleText);
-  fieldset.append(toggleLabel);
+  const toggle = document.createElement('label');
+  toggle.className = 'alert-editor-toggle';
+  toggle.append(enabled, document.createTextNode('Ativar alerta'));
+  fieldset.append(toggle);
 
   const channel = document.createElement('select');
   populateChannels(channel, event.channelId);
-
-  addField(
-    fieldset,
-    'Canal dos avisos',
-    channel,
-    `channel-${event.eventId}`,
-  );
+  addField(fieldset, 'Canal dos avisos', channel, `channel-${event.eventId}`);
 
   const role = document.createElement('select');
-  populateRoles(role, event.roleId, guildId);
-
-  addField(
-    fieldset,
-    'Cargo para mencionar',
-    role,
-    `role-${event.eventId}`,
-  );
+  populateAlertRoles(role, event.roleId, guildId);
+  addField(fieldset, 'Cargo para mencionar', role, `role-${event.eventId}`);
 
   const roleHint = document.createElement('p');
   roleHint.className = 'alert-editor-hint';
   roleHint.id = `role-hint-${event.eventId}`;
   roleHint.textContent =
-    'Todos os cargos são exibidos. Para usar um cargo comum, ' +
-    'ative a opção de permitir menções nas configurações dele no Discord. ' +
-    'Depois recarregue esta página.';
+    'Todos os cargos são exibidos. Para mencionar um cargo comum, ' +
+    'ative as menções nas configurações dele no Discord e recarregue a página.';
 
   role.setAttribute('aria-describedby', roleHint.id);
   fieldset.append(roleHint);
@@ -368,7 +380,7 @@ function createAlertCard(event, guildId) {
   form.addEventListener('submit', async (submitEvent) => {
     submitEvent.preventDefault();
 
-    if (saving || !form.reportValidity()) return;
+    if (saving || sessionExpired || !form.reportValidity()) return;
 
     if (!csrfToken) {
       showSessionError('Entre novamente para alterar os alertas.');
@@ -383,7 +395,7 @@ function createAlertCard(event, guildId) {
       leadMinutes: lead.valueAsNumber,
     };
 
-    if (setting.enabled && setting.channelId === null) {
+    if (setting.enabled && !setting.channelId) {
       status.textContent = 'Escolha um canal para ativar o alerta.';
       status.dataset.state = 'error';
       channel.focus();
@@ -400,17 +412,16 @@ function createAlertCard(event, guildId) {
     try {
       const query = new URLSearchParams({ guild_id: guildId });
 
-      const result = await requestJson(
-        `/api/dashboard/alerts?${query}`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-Token': csrfToken,
-          },
-          body: JSON.stringify(setting),
+      const result = await requestJson(`/api/dashboard/alerts?${query}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
         },
-      );
+        body: JSON.stringify(setting),
+      });
+
+      if (sessionExpired) return;
 
       if (result.saved !== true) {
         throw new Error('O servidor não confirmou o salvamento.');
@@ -428,14 +439,14 @@ function createAlertCard(event, guildId) {
         status.textContent =
           ['TimeoutError', 'TypeError'].includes(error.name)
             ? 'Não foi possível confirmar o salvamento. ' +
-              'Recarregue a página para conferir a configuração antes de tentar novamente.'
+              'Recarregue a página antes de tentar novamente.'
             : error.message;
 
         status.dataset.state = 'error';
       }
     } finally {
       saving = false;
-      fieldset.disabled = false;
+      fieldset.disabled = sessionExpired;
       form.setAttribute('aria-busy', 'false');
       button.textContent = 'Salvar alterações';
     }
@@ -449,76 +460,35 @@ function createAlertCard(event, guildId) {
     eventName: event.name,
     getLeadMinutes: () => lead.valueAsNumber,
     onSessionExpired: () => {
-      showSessionError(
-        'Sua sessão expirou. Entre novamente com o Discord.',
-      );
+      showSessionError('Sua sessão expirou. Entre novamente com o Discord.');
     },
   });
 
   card.append(title, form, embedEditor);
-
   return card;
 }
 
-async function loadAccount() {
-  const data = await requestJson('/api/me');
-  const user = data.user;
-
-  if (
-    !user ||
-    !isDiscordId(user.id) ||
-    typeof user.username !== 'string' ||
-    typeof user.displayName !== 'string'
-  ) {
-    throw new Error('Não foi possível identificar sua conta Discord.');
-  }
-
-  elements['account-name'].textContent = user.displayName;
-  elements['account-username'].textContent = user.username;
-  elements['account-id'].textContent = user.id;
-
-  elements['account-loading'].hidden = true;
-  elements['account-details'].hidden = false;
-  elements['dashboard-error'].hidden = true;
-  elements['login-retry'].hidden = true;
-
-  elements['login-status'].textContent =
-    `Bem-vindo, ${user.displayName}!`;
-}
-
-async function loadServer(guildId) {
+async function loadAlerts(guildId) {
   const query = new URLSearchParams({ guild_id: guildId });
+  const data = await requestJson(`/api/dashboard?${query}`);
 
-  const [data, resourceData] = await Promise.all([
-    requestJson(`/api/dashboard?${query}`),
-    requestJson(`/api/dashboard/resources?${query}`),
-  ]);
+  if (sessionExpired) return;
 
   if (
     data?.guild?.id !== guildId ||
-    typeof data.guild.name !== 'string' ||
     !Array.isArray(data.events) ||
     data.events.length > 25 ||
-    !data.events.every(isValidSetting) ||
+    !data.events.every(validSetting) ||
     new Set(data.events.map((event) => event.eventId)).size !==
       data.events.length ||
     typeof data.csrfToken !== 'string' ||
-    !/^[A-Za-z0-9_-]{43}$/.test(data.csrfToken) ||
-    !validateResources(resourceData, guildId)
+    !/^[A-Za-z0-9_-]{43}$/.test(data.csrfToken)
   ) {
-    throw new Error('As configurações recebidas são inválidas.');
+    throw new Error('As configurações de alertas recebidas são inválidas.');
   }
 
   events = data.events;
-  resources = resourceData;
   csrfToken = data.csrfToken;
-
-  elements['server-title'].textContent = data.guild.name;
-  elements['guild-name'].textContent = data.guild.name;
-  elements['guild-access'].textContent =
-    'Seu acesso de administrador a este servidor foi confirmado.';
-
-  document.title = `${data.guild.name} • Dashboard da Mabel`;
 
   const fragment = document.createDocumentFragment();
 
@@ -526,26 +496,33 @@ async function loadServer(guildId) {
     fragment.append(createAlertCard(event, guildId));
   }
 
-  elements['alerts-list'].replaceChildren(fragment);
-
-  const badge = document.querySelector('.dashboard-badge');
-
-  if (badge) {
-    badge.textContent = 'Edição de alertas';
-  }
-
-  const note = document.querySelector('.dashboard-source-note');
-
-  if (note) {
-    note.textContent =
-      'As configurações do alerta e o modelo de embed possuem ' +
-      'botões de salvamento separados. Cada evento tem sua própria personalização.';
-  }
-
+  byId('alerts-list').replaceChildren(fragment);
+  byId('settings-error').hidden = true;
+  byId('alerts-content').hidden = false;
   updateCount();
+}
 
-  elements['settings-error'].hidden = true;
-  elements['alerts-content'].hidden = false;
+function showModuleError(module, error) {
+  if (sessionExpired) return;
+
+  if (error.statusCode === 401) {
+    showSessionError('Sua sessão expirou. Entre novamente.');
+    return;
+  }
+
+  const isWelcome = module === 'welcome';
+  const box = byId(isWelcome ? 'welcome-error' : 'settings-error');
+
+  box.textContent = errorText(error);
+  box.hidden = false;
+
+  if (isWelcome) {
+    byId('welcome-fields').disabled = true;
+    byId('welcome-status').textContent = 'Boas-vindas indisponíveis.';
+  } else {
+    byId('alerts-content').hidden = true;
+    byId('settings-status').textContent = 'Alertas indisponíveis.';
+  }
 }
 
 async function initialize() {
@@ -554,48 +531,73 @@ async function initialize() {
   )?.[1];
 
   if (!guildId) {
-    elements['account-loading'].hidden = true;
-    elements['login-status'].textContent = 'Endereço inválido.';
-    elements['guild-name'].textContent = 'Servidor não identificado';
-    elements['guild-access'].textContent =
+    byId('account-loading').hidden = true;
+    byId('login-status').textContent = 'Endereço inválido.';
+    byId('guild-name').textContent = 'Servidor não identificado';
+    byId('guild-access').textContent =
       'Use Meus servidores para escolher um servidor.';
-    elements['settings-status'].textContent = '';
+    byId('settings-status').textContent = '';
+    byId('welcome-status').textContent = '';
     return;
   }
 
   try {
     await loadAccount();
-  } catch {
-    showSessionError(
-      'Não foi possível conferir sua sessão. Entre novamente com o Discord.',
-    );
 
-    return;
-  }
+    const query = new URLSearchParams({ guild_id: guildId });
+    resources = await requestJson(`/api/dashboard/resources?${query}`);
 
-  try {
-    await loadServer(guildId);
+    if (!validResources(resources, guildId)) {
+      throw new Error('Os canais ou cargos recebidos são inválidos.');
+    }
   } catch (error) {
     if (error.statusCode === 401) {
       showSessionError('Sua sessão expirou. Entre novamente.');
       return;
     }
 
-    elements['guild-name'].textContent = 'Carregamento não concluído';
-    elements['guild-access'].textContent =
+    byId('account-loading').hidden = true;
+    byId('guild-name').textContent = 'Carregamento não concluído';
+    byId('guild-access').textContent =
       'Volte a Meus servidores ou recarregue a página.';
+    byId('dashboard-error').textContent = errorText(error);
+    byId('dashboard-error').hidden = false;
+    byId('settings-status').textContent = 'Alertas indisponíveis.';
+    byId('welcome-status').textContent = 'Boas-vindas indisponíveis.';
 
-    elements['settings-status'].textContent =
-      'Não foi possível carregar as configurações.';
+    if (byId('visao-geral').hidden) {
+      document.querySelector(
+        '#dashboard-sidebar a[href="#visao-geral"]',
+      )?.click();
+    }
 
-    elements['settings-error'].textContent =
-      error.name === 'TimeoutError'
-        ? 'A consulta demorou demais. Recarregue a página para tentar novamente.'
-        : error.message;
-
-    elements['settings-error'].hidden = false;
-    elements['alerts-content'].hidden = true;
+    return;
   }
+
+  byId('guild-name').textContent = resources.guild.name;
+  byId('guild-access').textContent =
+    'Seu acesso de administrador a este servidor foi confirmado.';
+
+  document.title = `${resources.guild.name} • Dashboard da Mabel`;
+
+  await Promise.all([
+    loadAlerts(guildId).catch((error) => {
+      showModuleError('alerts', error);
+    }),
+
+    initializeWelcomeEditor({
+      guildId,
+      resources,
+      onSessionExpired: () => {
+        showSessionError('Sua sessão expirou. Entre novamente com o Discord.');
+      },
+    }).catch((error) => {
+      showModuleError('welcome', error);
+    }),
+  ]);
 }
 
+initializeDashboardNavigation();
+prepareOverview();
+loadEmbedStyles();
 void initialize();
