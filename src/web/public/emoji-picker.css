@@ -1,0 +1,260 @@
+.mabel-emoji-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  max-width: 100%;
+  padding: 10px 16px;
+  border: 1px solid #425773;
+  border-radius: 10px;
+  background: #111d2e;
+  color: #eef3fc;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mabel-emoji-trigger:hover {
+  border-color: #b6d957;
+  background: #1c2d43;
+}
+
+.mabel-emoji-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mabel-emoji-trigger img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.mabel-emoji-dialog {
+  width: min(580px, calc(100vw - 32px));
+  max-height: min(760px, calc(100dvh - 32px));
+  box-sizing: border-box;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #425773;
+  border-radius: 18px;
+  background: #111d2e;
+  color: #eef3fc;
+  font: inherit;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
+}
+
+.mabel-emoji-dialog::backdrop {
+  background: rgb(3 10 20 / 75%);
+}
+
+.mabel-emoji-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border-bottom: 1px solid #30435d;
+}
+
+.mabel-emoji-heading {
+  margin: 0;
+  color: #eef3fc;
+  font-size: 20px;
+}
+
+.mabel-emoji-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid #425773;
+  border-radius: 10px;
+  background: #19263a;
+  color: #eef3fc;
+  font: inherit;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.mabel-emoji-tools {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.mabel-emoji-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #c4d5eb;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mabel-emoji-search,
+.mabel-emoji-category,
+.mabel-emoji-manual {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #425773;
+  border-radius: 10px;
+  background: #19263a;
+  color: #eef3fc;
+  font: inherit;
+}
+
+.mabel-emoji-search::placeholder,
+.mabel-emoji-manual::placeholder {
+  color: #94a9c5;
+}
+
+.mabel-emoji-status {
+  margin: 0;
+  padding: 0 20px 12px;
+  color: #a9bdd8;
+  font-size: 13px;
+}
+
+.mabel-emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 6px;
+  max-height: 300px;
+  padding: 4px 20px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mabel-emoji-choice {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #eef3fc;
+  font-family:
+    "Segoe UI Emoji",
+    "Apple Color Emoji",
+    "Noto Color Emoji",
+    sans-serif;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mabel-emoji-choice:hover {
+  border-color: #7e9941;
+  background: #25384d;
+}
+
+.mabel-emoji-choice[aria-pressed="true"] {
+  border-color: #b6d957;
+  background: #2b402e;
+}
+
+.mabel-emoji-choice img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.mabel-emoji-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 24px 8px;
+  color: #a9bdd8;
+  text-align: center;
+  font-size: 14px;
+}
+
+.mabel-emoji-more {
+  display: block;
+  margin: 0 auto 16px;
+  padding: 10px 16px;
+  border: 1px solid #425773;
+  border-radius: 10px;
+  background: #19263a;
+  color: #eef3fc;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mabel-emoji-footer {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px 20px;
+  border-top: 1px solid #30435d;
+}
+
+.mabel-emoji-manual-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.mabel-emoji-apply,
+.mabel-emoji-clear {
+  padding: 10px 14px;
+  border: 1px solid #425773;
+  border-radius: 10px;
+  background: #19263a;
+  color: #eef3fc;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mabel-emoji-apply {
+  border-color: #b6d957;
+  background: #b6d957;
+  color: #111d2e;
+  font-weight: 700;
+}
+
+.mabel-emoji-note {
+  margin: 0;
+  color: #a9bdd8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.mabel-emoji-error {
+  margin: 0;
+  color: #ffb4b4;
+  font-size: 13px;
+}
+
+.mabel-emoji-trigger:focus-visible,
+.mabel-emoji-dialog button:focus-visible,
+.mabel-emoji-dialog input:focus-visible,
+.mabel-emoji-dialog select:focus-visible {
+  outline: 2px solid #b6d957;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .mabel-emoji-header,
+  .mabel-emoji-tools,
+  .mabel-emoji-footer {
+    padding: 16px;
+  }
+
+  .mabel-emoji-grid {
+    padding-right: 16px;
+    padding-left: 16px;
+    max-height: 250px;
+  }
+
+  .mabel-emoji-manual-row {
+    flex-direction: column;
+  }
+}

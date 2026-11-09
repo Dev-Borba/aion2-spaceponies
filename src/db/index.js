@@ -16,6 +16,8 @@ export async function connect(url) {
       './shugo-embed-schema.sql',
       './pt-schema.sql',
       './welcome-schema.sql',
+      './ticket-schema.sql',
+      './role-panel-schema.sql',
     ];
 
     const schemas = await Promise.all(
@@ -28,7 +30,8 @@ export async function connect(url) {
 
     await connection.query('BEGIN');
 
-    // Evita duas inicializações alterando o banco ao mesmo tempo.
+    // Evita que o site e o bot executem os schemas
+    // simultaneamente durante a inicialização.
     await connection.query(
       'SELECT pg_advisory_xact_lock(78219201)',
     );
@@ -71,7 +74,9 @@ export async function mutate(
     const result = await connection.query(sql, values);
 
     if (!result.rowCount) {
-      throw new Error('Evento não encontrado neste servidor.');
+      throw new Error(
+        'Evento não encontrado neste servidor.',
+      );
     }
 
     await connection.query(

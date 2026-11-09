@@ -10,25 +10,26 @@
 
   <meta
     name="description"
-    content="Conheça a Mabel: horários, eventos e alertas de AION 2 para sua comunidade no Discord."
+    content="Conheça a Mabel, sua companheira no Discord. Organize sua comunidade e acompanhe os eventos de AION 2."
   >
 
   <meta name="theme-color" content="#091629">
 
-  <title>Mabel — Sua companheira em Atreia</title>
+  <title>Mabel — Sua companheira no Discord</title>
 
+  <link rel="icon" type="image/png" href="/mabel.png">
   <link rel="stylesheet" href="/styles.css">
 </head>
 
-<body>
+<body class="mabel-home">
   <a class="skip-link" href="#conteudo">
     Pular para o conteúdo
   </a>
 
-  <header class="site-header">
-    <div class="container header-content">
+  <header class="site-header home-header">
+    <div class="container header-content home-header-content">
       <a
-        class="brand"
+        class="brand home-brand"
         href="/"
         aria-label="Mabel — Página inicial"
       >
@@ -37,330 +38,152 @@
       </a>
 
       <nav
-        class="navigation"
+        class="navigation home-navigation"
         aria-label="Navegação principal"
       >
-        <a href="#recursos">Recursos</a>
-        <a href="#como-funciona">Como funciona</a>
+        <a href="/" aria-current="page">
+          Início
+        </a>
 
-        <a
-          class="button button-small button-outline"
-          href="#dashboard"
-        >
+        <a href="/recursos">
+          Recursos
+        </a>
+
+        <a href="/comandos">
+          Comandos
+        </a>
+
+        <a href="/como-funciona">
+          Como funciona
+        </a>
+
+        <a href="/dashboard">
           Dashboard
         </a>
       </nav>
+
+      <a
+        class="button button-small button-outline home-login"
+        href="/auth/discord"
+      >
+        Entrar com Discord
+      </a>
     </div>
   </header>
 
   <main id="conteudo">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow">
-            UMA COMPANHEIRA DE OUTRO MUNDO
-          </p>
+    <section
+      class="hero home-hero"
+      aria-labelledby="hero-title"
+    >
+      <div class="home-hero-background" aria-hidden="true">
+        <span class="home-decoration home-decoration-one">
+          ✦
+        </span>
 
-          <h1 id="hero-title">
-            Sua próxima aventura começa
-            <span>na hora certa.</span>
-          </h1>
+        <span class="home-decoration home-decoration-two">
+          ✧
+        </span>
 
-          <p class="hero-description">
-            Dos portais às grandes batalhas, a Mabel ajuda
-            sua comunidade a acompanhar os horários de AION 2.
-            Reúna seu grupo e deixe os lembretes com ela.
-          </p>
+        <span class="home-decoration home-decoration-three">
+          ☾
+        </span>
 
-          <div class="hero-actions">
-            <a
-              class="button button-primary"
-              href="#recursos"
-            >
-              Conhecer a Mabel
-              <span aria-hidden="true">↗</span>
-            </a>
+        <span class="home-decoration home-decoration-four">
+          ✦
+        </span>
 
-            <a
-              class="button button-outline"
-              href="#dashboard"
-            >
-              Conhecer o dashboard
-            </a>
-          </div>
+        <span class="home-decoration home-decoration-five">
+          ✧
+        </span>
 
-          <div class="hero-details">
-            <span>✦ Alertas por evento</span>
-            <span>✦ Região SA</span>
-            <span>✦ Tudo no Discord</span>
-          </div>
-        </div>
+        <span class="home-decoration home-decoration-six">
+          ◌
+        </span>
+      </div>
 
-        <figure class="hero-art">
+      <div class="container hero-grid home-hero-grid">
+        <figure class="hero-art home-hero-art">
+          <div
+            class="home-mascot-glow"
+            aria-hidden="true"
+          ></div>
+
           <img
-            class="hero-mabel"
+            class="hero-mabel home-mascot"
             src="/mabel.png"
             width="1920"
             height="1080"
-            alt="Mabel, uma pônei alienígena verde com antenas douradas, cabelos verde-escuros e detalhes mágicos roxos, acompanhada de pequenas criaturas cósmicas."
+            alt="Mabel, uma pônei alienígena verde com antenas douradas, cabelos verde-escuros e detalhes mágicos roxos."
             fetchpriority="high"
             decoding="async"
           >
 
-          <figcaption class="hero-art-caption">
+          <figcaption class="hero-art-caption home-mascot-caption">
             <span aria-hidden="true">✧</span>
-            Um toque de magia na organização do seu grupo.
+            Sua companheira de outro mundo.
           </figcaption>
         </figure>
-      </div>
-    </section>
 
-    <section class="section" id="recursos">
-      <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">
-            MENOS CORRERIA. MAIS AVENTURA.
+        <div class="hero-copy home-hero-copy">
+          <p class="eyebrow home-eyebrow">
+            UM TOQUE DE MAGIA NO SEU DISCORD
           </p>
 
-          <h2>
-            Seu grupo preparado para o próximo evento.
-          </h2>
-
-          <p>
-            Horários e alertas já fazem parte da Mabel.
-            A administração pelo site é a próxima etapa.
-          </p>
-        </div>
-
-        <div class="feature-grid">
-          <article class="feature-card">
-            <span class="feature-icon" aria-hidden="true">
-              ◷
+          <h1 id="hero-title" class="home-hero-title">
+            <span class="home-greeting">
+              Olá, eu sou a
             </span>
 
-            <h3>Horários à vista</h3>
-
-            <p>
-              Uma mensagem no Discord reúne os próximos
-              eventos e resets, com atualização automática
-              do painel.
-            </p>
-          </article>
-
-          <article class="feature-card">
-            <span class="feature-icon" aria-hidden="true">
-              ✧
+            <span class="home-name">
+              Mabel!
             </span>
+          </h1>
 
-            <h3>Avisos do seu jeito</h3>
-
-            <p>
-              Escolha quais eventos acompanhar, o canal
-              de cada aviso e quantos minutos antes
-              ele deve chegar.
-            </p>
-          </article>
-
-          <article class="feature-card">
-            <span class="feature-icon" aria-hidden="true">
-              ◎
-            </span>
-
-            <h3>Chame seu grupo</h3>
-
-            <p>
-              Configure um cargo para receber as menções
-              dos alertas e reunir quem quer participar.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section
-      class="section section-muted"
-      id="como-funciona"
-    >
-      <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">
-            DO CRONOGRAMA AO DISCORD
+          <p class="hero-description home-hero-description">
+            Uma companheira para sua comunidade.
+            Organize seu grupo, acompanhe os eventos de
+            AION 2 e deixe os lembretes comigo.
           </p>
 
-          <h2>
-            Uma rotina simples para sua comunidade.
-          </h2>
-        </div>
+          <div class="hero-actions home-hero-actions">
+            <a
+              class="button button-primary home-add-button"
+              href="/dashboard"
+            >
+              <span aria-hidden="true">＋</span>
+              Adicionar ao Discord
+            </a>
 
-        <div class="workflow-grid">
-          <ol class="steps">
-            <li>
-              <span class="step-number">01</span>
+            <a
+              class="button button-outline home-about-button"
+              href="/recursos"
+            >
+              <span aria-hidden="true">✦</span>
+              Conhecer a Mabel
+            </a>
 
-              <div>
-                <h3>Escolha os eventos</h3>
-
-                <p>
-                  Ative os avisos que interessam ao seu
-                  grupo pelos comandos da Mabel.
-                </p>
-              </div>
-            </li>
-
-            <li>
-              <span class="step-number">02</span>
-
-              <div>
-                <h3>Defina onde avisar</h3>
-
-                <p>
-                  Selecione os canais, a antecedência e,
-                  se desejar, o cargo a mencionar.
-                </p>
-              </div>
-            </li>
-
-            <li>
-              <span class="step-number">03</span>
-
-              <div>
-                <h3>Prepare sua equipe</h3>
-
-                <p>
-                  Com o bot online, os avisos são enviados
-                  conforme os horários previstos da fonte.
-                </p>
-              </div>
-            </li>
-          </ol>
-
-          <aside
-            class="preview"
-            aria-labelledby="preview-title"
-          >
-            <div class="preview-heading">
-              <span class="preview-label">
-                UMA PRÉVIA NO DISCORD
-              </span>
-
-              <span class="preview-badge">
-                Ilustração
-              </span>
-            </div>
-
-            <div class="discord-message">
-              <div class="mabel-avatar" aria-hidden="true">
-                ✦
-              </div>
-
-              <div class="discord-message-content">
-                <div class="discord-author">
-                  <strong>Mabel</strong>
-                  <span class="app-badge">APP</span>
-                </div>
-
-                <div class="discord-embed">
-                  <p class="embed-author">
-                    Seu grupo • AION 2 SA
-                  </p>
-
-                  <h3 id="preview-title">
-                    🌀 Fenda Espaço-Temporal
-                  </h3>
-
-                  <p class="embed-description">
-                    🔔 Prepare-se! Início previsto
-                    <strong>em 10 minutos.</strong>
-                  </p>
-
-                  <div class="embed-fields">
-                    <div>
-                      <span>Região</span>
-                      <strong>América do Sul</strong>
-                    </div>
-
-                    <div>
-                      <span>Aviso</span>
-                      <strong>10 min antes</strong>
-                    </div>
-                  </div>
-
-                  <p class="embed-footer">
-                    Exemplo visual • Não representa
-                    um evento atual
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="preview-note">
-              <span aria-hidden="true">↳</span>
-              O evento certo, no canal escolhido.
-            </div>
-          </aside>
-        </div>
-
-        <p class="source-note">
-          Os horários usam cronogramas comunitários do
-          Shugo.GG. As previsões não confirmam o início
-          de eventos ao vivo dentro do jogo.
-        </p>
-      </div>
-    </section>
-
-    <section class="section" id="dashboard">
-      <div class="container">
-        <div class="dashboard-callout">
-          <div>
-            <p class="eyebrow">
-              O PRÓXIMO PASSO DA MABEL
-            </p>
-
-            <h2>Seu servidor, em um só painel.</h2>
-
-            <p>
-              Estamos preparando o acesso pelo Discord
-              para administrar eventos, canais, cargos
-              e alertas diretamente pelo navegador.
-            </p>
+            <a
+              class="button home-dashboard-button"
+              href="/dashboard"
+            >
+              <span aria-hidden="true">⚙</span>
+              Painel de controle
+            </a>
           </div>
 
-          <span class="development-badge">
-            Dashboard em desenvolvimento
-          </span>
+          <p class="home-hero-note">
+            Entre com sua conta Discord e escolha o servidor.
+          </p>
+
+          <div class="hero-details home-hero-details">
+            <span>✦ Alertas de eventos</span>
+            <span>✦ Organização de PT</span>
+            <span>✦ Dashboard por servidor</span>
+          </div>
         </div>
       </div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container footer-content">
-      <a
-        class="brand"
-        href="/"
-        aria-label="Mabel — Página inicial"
-      >
-        <span class="brand-icon" aria-hidden="true">✦</span>
-        <span>Mabel<span class="brand-dot">.</span></span>
-      </a>
-
-      <p>
-        Feita para acompanhar sua comunidade em Atreia.
-      </p>
-
-      <a
-        href="https://shugo.gg/"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Fonte dos cronogramas ↗
-      </a>
-    </div>
-
-    <div class="container footer-note">
-      Projeto independente, sem afiliação oficial
-      com a NCSOFT.
-    </div>
-  </footer>
 </body>
 </html>

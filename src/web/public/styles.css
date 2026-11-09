@@ -66,7 +66,7 @@ button:focus-visible {
 
 ::selection {
   background: #68409c;
-  color: white;
+  color: #fff;
 }
 
 h1,
@@ -103,7 +103,7 @@ h3 {
   transform: translateY(0);
 }
 
-/* Cabeçalho */
+/* Cabeçalho compartilhado */
 
 .site-header {
   position: sticky;
@@ -163,7 +163,7 @@ h3 {
   color: var(--accent);
 }
 
-/* Botões */
+/* Botões compartilhados */
 
 .button {
   display: inline-flex;
@@ -190,7 +190,7 @@ h3 {
 .button-primary {
   border-color: #408e71;
   background: var(--green);
-  color: white;
+  color: #fff;
   box-shadow: 0 8px 28px rgb(0 107 83 / 20%);
 }
 
@@ -217,7 +217,7 @@ h3 {
   padding: 9px 18px;
 }
 
-/* Apresentação e imagem */
+/* Apresentação compartilhada */
 
 .hero {
   position: relative;
@@ -468,7 +468,7 @@ h3 {
   font-size: 12px;
 }
 
-/* Prévia ilustrativa do Discord */
+/* Prévia do Discord */
 
 .preview {
   min-width: 0;
@@ -547,7 +547,7 @@ h3 {
   padding: 1px 5px;
   border-radius: 4px;
   background: #5865f2;
-  color: white;
+  color: #fff;
   font-size: 9px;
   font-weight: 700;
   line-height: 1.5;
@@ -618,7 +618,7 @@ h3 {
   color: var(--gold);
 }
 
-/* Futuro dashboard */
+/* Chamada para o dashboard */
 
 .dashboard-callout {
   display: flex;
@@ -685,7 +685,55 @@ h3 {
   font-size: 11px;
 }
 
-/* Tablets */
+/* Seletor de servidores */
+
+#guild-selector {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+#guild-selector label {
+  color: #f3f5fc;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+#guild-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid #a855f7;
+  border-radius: 12px;
+  background-color: #091629;
+  color: #f3f5fc;
+  color-scheme: dark;
+  font: inherit;
+  cursor: pointer;
+}
+
+#guild-select:focus-visible {
+  outline: 3px solid #b5d85b;
+  outline-offset: 3px;
+}
+
+#guild-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#guild-select option {
+  background-color: #091629;
+  color: #f3f5fc;
+}
+
+#alerts-list .feature-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Responsividade compartilhada */
 
 @media (max-width: 1050px) {
   .hero {
@@ -751,8 +799,6 @@ h3 {
     padding: 26px;
   }
 }
-
-/* Celulares */
 
 @media (max-width: 600px) {
   .container {
@@ -887,72 +933,924 @@ h3 {
   }
 }
 
+/* Página inicial da Mabel */
+
+.mabel-home {
+  background: #091629;
+}
+
+.mabel-home .container {
+  width: min(1440px, calc(100% - 64px));
+}
+
+.mabel-home .home-header {
+  background: rgb(7 29 37 / 96%);
+  border-bottom-color: rgb(181 216 91 / 18%);
+}
+
+.mabel-home .home-header-content {
+  min-height: 76px;
+  gap: 30px;
+}
+
+.mabel-home .home-brand {
+  flex-shrink: 0;
+  font-size: 30px;
+}
+
+.mabel-home .home-navigation {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+}
+
+.mabel-home .home-navigation > a {
+  position: relative;
+  padding-block: 8px;
+  color: #dfebe7;
+  font-size: 13px;
+}
+
+.mabel-home .home-navigation > a:hover,
+.mabel-home .home-navigation > a[aria-current="page"] {
+  color: #c8ec7a;
+}
+
+.mabel-home .home-navigation > a::after {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+  height: 2px;
+  background: #b5d85b;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 160ms ease;
+}
+
+.mabel-home .home-navigation > a:hover::after,
+.mabel-home .home-navigation > a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.mabel-home .home-login {
+  flex-shrink: 0;
+  border-color: #4a796c;
+  background: rgb(19 69 54 / 45%);
+  color: #eff8f1;
+}
+
+.mabel-home .home-login:hover {
+  border-color: #b5d85b;
+  background: #18533e;
+}
+
+/* Área principal */
+
+.mabel-home .home-hero {
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - 76px);
+  padding: 74px 0 100px;
+  isolation: isolate;
+  border-bottom: 1px solid #24483e;
+  background:
+    radial-gradient(
+      ellipse at 22% 48%,
+      rgb(70 165 94 / 26%),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 85% 35%,
+      rgb(137 63 188 / 19%),
+      transparent 52%
+    ),
+    linear-gradient(
+      125deg,
+      #08382e 0%,
+      #0b2b35 48%,
+      #1c193b 100%
+    );
+}
+
+.mabel-home .home-hero-background {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.16;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='180' viewBox='0 0 220 180' fill='none' stroke='%23c4e8aa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M27 17l4 11 11 4-11 4-4 11-4-11-11-4 11-4z'/%3E%3Cpath d='M103 22c-12 17 4 35 20 27-23 1-26-16-20-27z'/%3E%3Cpath d='M171 29c-11-17-25 1 0 17 25-16 11-34 0-17z'/%3E%3Ccircle cx='64' cy='94' r='13'/%3E%3Cpath d='M52 99c10-4 21-5 27-2M120 111l5 12 12 5-12 5-5 12-5-12-12-5 12-5zM170 105h25m-12-12v25M30 146h10m-5-5v10'/%3E%3Ccircle cx='194' cy='154' r='3'/%3E%3Ccircle cx='146' cy='76' r='2'/%3E%3C/svg%3E");
+}
+
+.mabel-home .home-hero-grid {
+  position: relative;
+  z-index: 1;
+  grid-template-columns:
+    minmax(0, 1.12fr)
+    minmax(0, 0.88fr);
+  gap: 50px;
+}
+
+.mabel-home .home-decoration {
+  position: absolute;
+  color: #c9e8b2;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.mabel-home .home-decoration-one {
+  top: 10%;
+  left: 7%;
+  font-size: 88px;
+  transform: rotate(-12deg);
+}
+
+.mabel-home .home-decoration-two {
+  top: 17%;
+  right: 10%;
+  font-size: 76px;
+}
+
+.mabel-home .home-decoration-three {
+  bottom: 15%;
+  right: 7%;
+  font-size: 100px;
+  transform: rotate(18deg);
+}
+
+.mabel-home .home-decoration-four {
+  bottom: 12%;
+  left: 43%;
+  font-size: 56px;
+}
+
+.mabel-home .home-decoration-five {
+  top: 40%;
+  left: 52%;
+  font-size: 54px;
+}
+
+.mabel-home .home-decoration-six {
+  bottom: 15%;
+  left: 8%;
+  font-size: 100px;
+}
+
+/* Mascote */
+
+.mabel-home .home-hero-art {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.mabel-home .home-mascot-glow {
+  position: absolute;
+  z-index: -1;
+  inset: 6% 2%;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      ellipse,
+      rgb(165 216 83 / 21%),
+      rgb(117 63 175 / 12%) 48%,
+      transparent 72%
+    );
+  filter: blur(30px);
+  transition: opacity 350ms ease;
+}
+
+.mabel-home .home-mascot {
+  width: 100%;
+  height: auto;
+  max-height: 660px;
+  object-fit: contain;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  transform: translateY(0) scale(1);
+  transform-origin: center bottom;
+  filter: drop-shadow(0 24px 40px rgb(0 0 0 / 22%));
+
+  transition:
+    transform 350ms ease,
+    filter 350ms ease;
+}
+
+.mabel-home .home-mascot-caption {
+  margin-top: 18px;
+  padding: 0;
+  color: #d2e8d6;
+  font-size: 13px;
+}
+
+/* Reação da Mabel ao mouse */
+
+@media (hover: hover) and (pointer: fine) {
+  .mabel-home .home-hero-art:hover .home-mascot {
+    transform: translateY(-8px) scale(1.025);
+
+    filter:
+      drop-shadow(0 24px 40px rgb(0 0 0 / 22%))
+      drop-shadow(0 0 24px rgb(181 216 91 / 35%))
+      drop-shadow(0 0 45px rgb(168 85 247 / 22%));
+  }
+
+  .mabel-home .home-hero-art:hover .home-mascot-glow {
+    opacity: 0.75;
+  }
+}
+
+/* Apresentação à direita */
+
+.mabel-home .home-hero-copy {
+  max-width: 590px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.mabel-home .home-eyebrow {
+  margin-bottom: 24px;
+  color: #d8e8a6;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+}
+
+.mabel-home .home-hero-title {
+  max-width: none;
+  margin-bottom: 22px;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+
+.mabel-home .home-hero-title .home-greeting {
+  display: block;
+  margin-bottom: 12px;
+  color: #f6fff6;
+  font-size: clamp(30px, 3.2vw, 49px);
+  font-weight: 700;
+  letter-spacing: -1.7px;
+}
+
+.mabel-home .home-hero-title .home-name {
+  display: block;
+  color: #c5eb76;
+  font-size: clamp(78px, 8.8vw, 140px);
+  font-weight: 900;
+  letter-spacing: -7px;
+  text-shadow:
+    0 5px 0 rgb(4 39 30 / 50%),
+    0 15px 50px rgb(181 216 91 / 12%);
+}
+
+.mabel-home .home-hero-description {
+  max-width: 470px;
+  margin: 0 auto 32px;
+  color: #d6e4df;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.8;
+}
+
+.mabel-home .home-hero-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 470px;
+  margin-inline: auto;
+}
+
+.mabel-home .home-hero-actions .button {
+  min-height: 54px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.mabel-home .home-add-button {
+  border-color: #c7e983;
+  background: #b5d85b;
+  color: #12231b;
+  box-shadow: 0 10px 28px rgb(181 216 91 / 14%);
+}
+
+.mabel-home .home-add-button span {
+  color: #12231b;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.mabel-home .home-add-button:hover {
+  border-color: #d9f4a1;
+  background: #c9e979;
+}
+
+.mabel-home .home-about-button {
+  border-color: #518973;
+  background: rgb(21 72 56 / 68%);
+  color: #f0fff4;
+}
+
+.mabel-home .home-about-button:hover {
+  border-color: #a1d5a6;
+  background: #205d46;
+}
+
+.mabel-home .home-about-button span {
+  color: #dfedb7;
+}
+
+.mabel-home .home-dashboard-button {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-width: 250px;
+  border-color: #b58ce7;
+  background: #7d3cba;
+  color: #fff;
+  box-shadow: 0 10px 26px rgb(125 60 186 / 20%);
+}
+
+.mabel-home .home-dashboard-button:hover {
+  border-color: #d5b3ff;
+  background: #914bd0;
+}
+
+.mabel-home .home-hero-note {
+  margin: 18px 0 0;
+  color: #b9ccc5;
+  font-size: 12px;
+}
+
+.mabel-home .home-hero-details {
+  justify-content: center;
+  gap: 10px 16px;
+  margin-top: 26px;
+  color: #c7d8d0;
+  font-size: 11px;
+}
+
+.mabel-home .home-scroll {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgb(210 237 204 / 35%);
+  border-radius: 50%;
+  background: rgb(7 26 30 / 25%);
+  color: #efffe7;
+  font-size: 37px;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.mabel-home .home-scroll:hover {
+  border-color: #b5d85b;
+  background: rgb(44 86 52 / 55%);
+}
+
+/* Páginas de conteúdo */
+
+.mabel-home .home-features {
+  background: #091629;
+}
+
+.mabel-home .section-heading {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.mabel-home .section-heading h1,
+.mabel-home .section-heading h2 {
+  text-wrap: balance;
+}
+
+.mabel-home .section-heading h1 {
+  margin-bottom: 18px;
+  font-size: clamp(32px, 4vw, 48px);
+  letter-spacing: -1.4px;
+}
+
+.mabel-home .home-feature-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 22px;
+}
+
+.mabel-home .home-feature-grid .feature-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  grid-column: span 2;
+  min-width: 0;
+  padding: 30px;
+
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.mabel-home .home-feature-grid .feature-card:hover {
+  border-color: #557b5a;
+  transform: translateY(-4px);
+}
+
+.mabel-home .home-feature-grid .feature-card:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+.mabel-home .home-feature-grid .feature-card:nth-child(5) {
+  grid-column: 4 / span 2;
+}
+
+.mabel-home .home-feature-grid .feature-card h2 {
+  margin-bottom: 14px;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+
+.mabel-home .home-feature-grid .feature-card p {
+  line-height: 1.8;
+}
+
+.mabel-home .home-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 24px;
+  color: #c2e780;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mabel-home .home-card-link:hover {
+  color: #e1ffac;
+}
+
+.mabel-home .home-feature-status {
+  align-self: flex-start;
+  margin: 0 0 16px;
+  padding: 5px 10px;
+  border: 1px solid #674982;
+  border-radius: 999px;
+  background: #30213f;
+  color: #dec4fa;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mabel-home .home-upcoming-card {
+  background: #101d31;
+}
+
+.mabel-home .home-upcoming-card .feature-icon {
+  margin-bottom: 16px;
+}
+
+/* Comandos */
+
+.mabel-home .home-commands {
+  background:
+    radial-gradient(
+      ellipse at bottom left,
+      rgb(125 60 186 / 8%),
+      transparent 60%
+    ),
+    #0c192d;
+}
+
+.mabel-home .home-command-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.mabel-home .home-command-card {
+  min-width: 0;
+  padding: 26px;
+  border: 1px solid #344058;
+  border-radius: 18px;
+  background: #111f34;
+}
+
+.mabel-home .home-command-card code {
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 24px;
+  padding: 8px 11px;
+  overflow-wrap: anywhere;
+  border: 1px solid #574374;
+  border-radius: 9px;
+  background: #251d38;
+  color: #e1c5ff;
+  font-family:
+    "Cascadia Code",
+    Consolas,
+    monospace;
+  font-size: 12px;
+}
+
+.mabel-home .home-command-card h2,
+.mabel-home .home-command-card h3 {
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+.mabel-home .home-command-card p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.mabel-home .home-commands .source-note {
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* Etapas */
+
+.mabel-home .home-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  padding-top: 12px;
+}
+
+.mabel-home .home-steps li {
+  min-width: 0;
+  padding: 26px;
+  border: 1px solid #2b3c55;
+  border-radius: 18px;
+  background: #101f35;
+}
+
+.mabel-home .home-steps h2,
+.mabel-home .home-steps h3 {
+  margin: 3px 0 10px;
+  font-size: 19px;
+}
+
+.mabel-home .home-steps .step-number {
+  border-color: #42644c;
+  background: #183b2d;
+  color: #c7e983;
+}
+
+/* Chamada final */
+
+.mabel-home .home-dashboard-section {
+  padding-top: 0;
+}
+
+.mabel-home .home-dashboard-callout {
+  gap: 36px;
+  border-color: #476744;
+  background:
+    radial-gradient(
+      ellipse at right,
+      rgb(168 85 247 / 14%),
+      transparent 65%
+    ),
+    linear-gradient(125deg, #12372e, #142039);
+}
+
+.mabel-home .home-dashboard-callout > div {
+  max-width: 760px;
+}
+
+.mabel-home .home-dashboard-callout > .button {
+  flex-shrink: 0;
+  border-color: #c7e983;
+  background: #b5d85b;
+  color: #14251b;
+}
+
+.mabel-home .home-dashboard-callout > .button span {
+  color: #14251b;
+}
+
+.mabel-home .home-dashboard-callout > .button:hover {
+  background: #c9e979;
+}
+
+.mabel-home .home-footer {
+  background: #07131f;
+}
+
+/* Página inicial: notebooks e tablets */
+
+@media (min-width: 1600px) {
+  .mabel-home .home-hero-grid {
+    gap: 80px;
+  }
+}
+
+@media (max-width: 1150px) {
+  .mabel-home .home-header-content {
+    gap: 20px;
+  }
+
+  .mabel-home .home-navigation {
+    gap: 10px 18px;
+  }
+
+  .mabel-home .home-navigation > a {
+    font-size: 12px;
+  }
+
+  .mabel-home .home-login {
+    padding-inline: 14px;
+    font-size: 12px;
+  }
+
+  .mabel-home .home-hero-grid {
+    gap: 28px;
+  }
+
+  .mabel-home .home-hero-title .home-name {
+    font-size: clamp(78px, 10vw, 118px);
+  }
+
+  .mabel-home .home-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mabel-home .home-feature-grid .feature-card,
+  .mabel-home .home-feature-grid .feature-card:nth-child(4),
+  .mabel-home .home-feature-grid .feature-card:nth-child(5) {
+    grid-column: auto;
+  }
+
+  .mabel-home .home-command-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mabel-home .home-steps {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .mabel-home .home-header-content {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px 20px;
+    padding-block: 14px;
+  }
+
+  .mabel-home .home-navigation {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    gap: 10px 24px;
+  }
+
+  .mabel-home .home-login {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .mabel-home .home-hero {
+    min-height: auto;
+    padding: 52px 0 90px;
+  }
+
+  .mabel-home .home-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+
+  .mabel-home .home-hero-art {
+    width: min(100%, 650px);
+    margin-inline: auto;
+  }
+
+  .mabel-home .home-mascot {
+    max-height: 420px;
+  }
+
+  .mabel-home .home-hero-copy {
+    width: 100%;
+    max-width: 620px;
+  }
+
+  .mabel-home .home-eyebrow {
+    margin-bottom: 20px;
+  }
+
+  .mabel-home .home-hero-title .home-name {
+    font-size: clamp(88px, 15vw, 130px);
+  }
+
+  .mabel-home .home-hero-title .home-greeting {
+    font-size: 38px;
+  }
+
+  .mabel-home .home-hero-description {
+    font-size: 17px;
+  }
+
+  .mabel-home .home-dashboard-callout {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Página inicial: celulares */
+
+@media (max-width: 600px) {
+  .mabel-home .container {
+    width: calc(100% - 32px);
+  }
+
+  .mabel-home .home-header-content {
+    gap: 10px 12px;
+    padding-block: 12px;
+  }
+
+  .mabel-home .home-brand {
+    gap: 8px;
+    font-size: 25px;
+  }
+
+  .mabel-home .home-login {
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .mabel-home .home-navigation {
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  .mabel-home .home-navigation > a {
+    padding-block: 4px;
+    font-size: 11px;
+  }
+
+  .mabel-home .home-navigation a[href="#como-funciona"] {
+    display: none;
+  }
+
+  .mabel-home .home-hero {
+    padding: 36px 0 84px;
+  }
+
+  .mabel-home .home-hero-grid {
+    gap: 30px;
+  }
+
+  .mabel-home .home-mascot {
+    max-height: 300px;
+    border-radius: 16px;
+  }
+
+  .mabel-home .home-mascot-caption {
+    margin-top: 12px;
+    font-size: 11px;
+  }
+
+  .mabel-home .home-eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.6px;
+  }
+
+  .mabel-home .home-hero-title .home-greeting {
+    margin-bottom: 10px;
+    font-size: clamp(28px, 7vw, 36px);
+    letter-spacing: -1px;
+  }
+
+  .mabel-home .home-hero-title .home-name {
+    font-size: clamp(78px, 20vw, 110px);
+    letter-spacing: -5px;
+  }
+
+  .mabel-home .home-hero-description {
+    margin-bottom: 26px;
+    font-size: 15px;
+  }
+
+  .mabel-home .home-hero-actions {
+    grid-template-columns: 1fr;
+    width: 100%;
+    max-width: 380px;
+    gap: 12px;
+  }
+
+  .mabel-home .home-hero-actions .button {
+    width: 100%;
+    min-height: 50px;
+    font-size: 13px;
+  }
+
+  .mabel-home .home-dashboard-button {
+    grid-column: auto;
+    min-width: 0;
+    justify-self: stretch;
+  }
+
+  .mabel-home .home-hero-note {
+    font-size: 11px;
+  }
+
+  .mabel-home .home-hero-details {
+    gap: 8px 12px;
+    font-size: 10px;
+  }
+
+  .mabel-home .home-scroll {
+    bottom: 18px;
+    width: 40px;
+    height: 40px;
+    font-size: 32px;
+  }
+
+  .mabel-home .home-feature-grid,
+  .mabel-home .home-command-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .mabel-home .home-feature-grid .feature-card,
+  .mabel-home .home-command-card {
+    padding: 24px;
+  }
+
+  .mabel-home .home-steps li {
+    padding: 22px;
+    gap: 14px;
+  }
+
+  .mabel-home .home-dashboard-callout {
+    padding: 26px;
+    gap: 26px;
+  }
+
+  .mabel-home .home-dashboard-callout > .button {
+    width: 100%;
+    flex-shrink: 1;
+  }
+}
+
+@media (max-width: 380px) {
+  .mabel-home .home-navigation > a[href="#recursos"] {
+    display: inline;
+  }
+
+  .mabel-home .home-navigation {
+    gap: 8px;
+  }
+
+  .mabel-home .home-navigation > a {
+    font-size: 10px;
+  }
+
+  .mabel-home .home-login {
+    max-width: 140px;
+    white-space: normal;
+  }
+}
+
+/* Preferências de acessibilidade */
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .button {
+  .button,
+  .mabel-home .home-feature-grid .feature-card,
+  .mabel-home .home-navigation > a::after,
+  .mabel-home .home-mascot,
+  .mabel-home .home-mascot-glow {
     transition: none;
   }
 
-  .button:hover {
+  .button:hover,
+  .mabel-home .home-feature-grid .feature-card:hover,
+  .mabel-home .home-mascot,
+  .mabel-home .home-hero-art:hover .home-mascot {
     transform: none;
   }
 }
 
-/* Garante que elementos ocultos pelo JavaScript não apareçam. */
-[hidden] {
-  display: none !important;
-}
-/* Seletor de servidores do dashboard */
-#guild-selector {
-  display: grid;
-  gap: 10px;
-  margin: 20px 0;
-}
+/* Elementos controlados pelo JavaScript */
 
-#guild-selector label {
-  color: #f3f5fc;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-#guild-select {
-  width: 100%;
-  min-width: 0;
-  min-height: 48px;
-  padding: 12px;
-  border: 1px solid #a855f7;
-  border-radius: 12px;
-  background-color: #091629;
-  color: #f3f5fc;
-  color-scheme: dark;
-  font: inherit;
-  cursor: pointer;
-}
-
-#guild-select:focus-visible {
-  outline: 3px solid #b5d85b;
-  outline-offset: 3px;
-}
-
-#guild-select:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-#guild-select option {
-  background-color: #091629;
-  color: #f3f5fc;
-}
-
-#alerts-list .feature-card {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-/* Mantém ocultos os elementos controlados pelo JavaScript. */
 [hidden] {
   display: none !important;
 }
