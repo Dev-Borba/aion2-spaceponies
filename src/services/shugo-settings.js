@@ -1,19 +1,31 @@
 import { mutate } from '../db/index.js';
+
 import {
   shugoEventNames,
   shugoAlertDefaults,
 } from '../config/shugo.js';
+
+function settingsError(message, statusCode = 400) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+}
 
 function validateDiscordId(value, label) {
   if (
     typeof value !== 'string' ||
     !/^\d{17,20}$/.test(value)
   ) {
-    throw new Error(`ID de ${label} inválido.`);
+    throw settingsError(
+      `ID de ${label} inválido.`,
+    );
   }
 }
 
-export async function getShugoAlertSettings(db, guildId) {
+export async function getShugoAlertSettings(
+  db,
+  guildId,
+) {
   validateDiscordId(guildId, 'servidor');
 
   const { rows } = await db.query(
@@ -26,9 +38,14 @@ export async function getShugoAlertSettings(db, guildId) {
   );
 
   const saved = new Map(
-    rows.map((row) => [row.event_id, row]),
+    rows.map((row) => [
+      row.event_id,
+      row,
+    ]),
   );
 
+  // Retorna o catálogo completo, indicando quais
+  // eventos já possuem uma configuração salva.
   return Object.entries(shugoEventNames).map(
     ([eventId, name]) => {
       const row = saved.get(eventId);
@@ -36,11 +53,18 @@ export async function getShugoAlertSettings(db, guildId) {
       return {
         eventId,
         name,
-        enabled: row?.enabled ?? shugoAlertDefaults.enabled,
+        configured: Boolean(row),
+
+        enabled:
+          row?.enabled ??
+          shugoAlertDefaults.enabled,
+
         channelId: row?.channel_id ?? null,
         roleId: row?.role_id ?? null,
+
         leadMinutes:
-          row?.lead_minutes ?? shugoAlertDefaults.leadMinutes,
+          row?.lead_minutes ??
+          shugoAlertDefaults.leadMinutes,
       };
     },
   );
@@ -62,11 +86,15 @@ export async function saveShugoAlertSettings(
   validateDiscordId(actorId, 'usuário');
 
   if (!Object.hasOwn(shugoEventNames, eventId)) {
-    throw new Error('Evento Shugo desconhecido.');
+    throw settingsError(
+      'Evento Shugo desconhecido.',
+    );
   }
 
   if (typeof enabled !== 'boolean') {
-    throw new Error('Escolha se o alerta ficará ativo ou pausado.');
+    throw settingsError(
+      'Escolha se o alerta ficará ativo ou pausado.',
+    );
   }
 
   if (
@@ -74,7 +102,9 @@ export async function saveShugoAlertSettings(
     leadMinutes < 0 ||
     leadMinutes > 120
   ) {
-    throw new Error('Escolha uma antecedência de 0 a 120 minutos.');
+    throw settingsError(
+      'Escolha uma antecedência de 0 a 120 minutos.',
+    );
   }
 
   if (channelId !== null) {
@@ -86,7 +116,9 @@ export async function saveShugoAlertSettings(
   }
 
   if (enabled && channelId === null) {
-    throw new Error('Escolha um canal para ativar o alerta.');
+    throw settingsError(
+      'Escolha um canal para ativar o alerta.',
+    );
   }
 
   const result = await mutate(
@@ -94,7 +126,15 @@ export async function saveShugoAlertSettings(
     guildId,
     actorId,
     'shugo.alert.configure',
-    { eventId, enabled, channelId, roleId, leadMinutes },
+
+    {
+      eventId,
+      enabled,
+      channelId,
+      roleId,
+      leadMinutes,
+    },
+
     `
       INSERT INTO shugo_alert_settings (
         guild_id,
@@ -116,6 +156,7 @@ export async function saveShugoAlertSettings(
 
       RETURNING *
     `,
+
     [
       guildId,
       eventId,
@@ -127,4 +168,61 @@ export async function saveShugoAlertSettings(
   );
 
   return result.rows[0];
+}
+
+export async function deleteShugoAlertSettings(
+  db,
+  {
+    guildId,
+    actorId,
+    eventId,
+  },
+) {
+  validateDiscordId(guildId, 'servidor');
+  validateDiscordId(actorId, 'usuário');
+
+  if (!Object.hasOwn(shugoEventNames, eventId)) {
+    throw settingsError(
+      'Evento Shugo desconhecido.',
+    );
+  }
+
+  try {
+    await mutate(
+      db,
+      guildId,
+      actorId,
+      'shugo.alert.delete',
+      { eventId },
+
+      `
+        DELETE FROM shugo_alert_settings
+        WHERE guild_id = $1
+          AND event_id = $2
+        RETURNING event_id
+      `,
+
+      [
+        guildId,
+        eventId,
+      ],
+    );
+  } catch (error) {
+    if (
+      error.message ===
+      'Evento não encontrado neste servidor.'
+    ) {
+      throw settingsError(
+        'Este alerta não existe mais. Atualize a lista.',
+        404,
+      );
+    }
+
+    throw error;
+  }
+
+  return {
+    eventId,
+    deleted: true,
+  };
 }

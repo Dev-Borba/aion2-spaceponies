@@ -16,6 +16,7 @@ import {
 import {
   getShugoAlertSettings,
   saveShugoAlertSettings,
+  deleteShugoAlertSettings,
 } from '../services/shugo-settings.js';
 
 const MAX_BODY_BYTES = 16_384;
@@ -27,7 +28,12 @@ function apiError(message, statusCode = 400) {
   return error;
 }
 
-function sendJson(request, response, statusCode, data) {
+function sendJson(
+  request,
+  response,
+  statusCode,
+  data,
+) {
   const body = JSON.stringify(data);
 
   response.writeHead(statusCode, {
@@ -37,32 +43,45 @@ function sendJson(request, response, statusCode, data) {
   });
 
   response.end(
-    request.method === 'HEAD' ? undefined : body,
+    request.method === 'HEAD'
+      ? undefined
+      : body,
   );
 }
 
 function getGuildId(url) {
-  const values = url.searchParams.getAll('guild_id');
+  const values =
+    url.searchParams.getAll('guild_id');
 
   if (
     values.length !== 1 ||
     !/^\d{17,20}$/.test(values[0])
   ) {
-    throw apiError('Escolha um servidor válido.');
+    throw apiError(
+      'Escolha um servidor válido.',
+    );
   }
 
   return values[0];
 }
 
-function verifyWriteRequest(request, session, config) {
-  if (request.headers.origin !== config.origin) {
+function verifyWriteRequest(
+  request,
+  session,
+  config,
+) {
+  if (
+    request.headers.origin !== config.origin
+  ) {
     throw apiError(
       'Origem da solicitação inválida. Reabra o dashboard.',
       403,
     );
   }
 
-  const received = request.headers['x-csrf-token'];
+  const received =
+    request.headers['x-csrf-token'];
+
   const expected = session.csrfToken;
 
   if (
@@ -91,10 +110,11 @@ function verifyWriteRequest(request, session, config) {
 }
 
 function readJson(request) {
-  const contentType = request.headers['content-type']
-    ?.split(';')[0]
-    .trim()
-    .toLowerCase();
+  const contentType =
+    request.headers['content-type']
+      ?.split(';')[0]
+      .trim()
+      .toLowerCase();
 
   if (contentType !== 'application/json') {
     request.resume();
@@ -105,9 +125,13 @@ function readJson(request) {
     );
   }
 
-  const encoding = request.headers['content-encoding'];
+  const encoding =
+    request.headers['content-encoding'];
 
-  if (encoding && encoding !== 'identity') {
+  if (
+    encoding &&
+    encoding !== 'identity'
+  ) {
     request.resume();
 
     throw apiError(
@@ -118,6 +142,7 @@ function readJson(request) {
 
   return new Promise((resolve, reject) => {
     const chunks = [];
+
     let totalBytes = 0;
     let settled = false;
     let timer;
@@ -150,7 +175,10 @@ function readJson(request) {
 
       if (totalBytes > MAX_BODY_BYTES) {
         finish(
-          apiError('Os dados enviados são muito grandes.', 413),
+          apiError(
+            'Os dados enviados são muito grandes.',
+            413,
+          ),
         );
 
         return;
@@ -164,10 +192,16 @@ function readJson(request) {
 
       try {
         value = JSON.parse(
-          Buffer.concat(chunks).toString('utf8'),
+          Buffer.concat(chunks)
+            .toString('utf8'),
         );
       } catch {
-        finish(apiError('O JSON enviado é inválido.'));
+        finish(
+          apiError(
+            'O JSON enviado é inválido.',
+          ),
+        );
+
         return;
       }
 
@@ -176,7 +210,12 @@ function readJson(request) {
         typeof value !== 'object' ||
         Array.isArray(value)
       ) {
-        finish(apiError('Configuração inválida.'));
+        finish(
+          apiError(
+            'Configuração inválida.',
+          ),
+        );
+
         return;
       }
 
@@ -184,11 +223,19 @@ function readJson(request) {
     }
 
     function onError() {
-      finish(apiError('Falha ao receber os dados.'));
+      finish(
+        apiError(
+          'Falha ao receber os dados.',
+        ),
+      );
     }
 
     function onAborted() {
-      finish(apiError('O envio dos dados foi interrompido.'));
+      finish(
+        apiError(
+          'O envio dos dados foi interrompido.',
+        ),
+      );
     }
 
     request.on('data', onData);
@@ -198,7 +245,10 @@ function readJson(request) {
 
     timer = setTimeout(() => {
       finish(
-        apiError('O envio dos dados demorou demais.', 408),
+        apiError(
+          'O envio dos dados demorou demais.',
+          408,
+        ),
       );
     }, BODY_TIMEOUT_MS);
 
@@ -206,9 +256,16 @@ function readJson(request) {
   });
 }
 
-export function createDashboardApi({ config, auth, db }) {
-  const botApi = createDiscordBotApi(config);
-  const alertValidator = createDashboardAlertValidator(config);
+export function createDashboardApi({
+  config,
+  auth,
+  db,
+}) {
+  const botApi =
+    createDiscordBotApi(config);
+
+  const alertValidator =
+    createDashboardAlertValidator(config);
 
   const supportedPaths = new Set([
     '/api/guilds',
@@ -217,19 +274,28 @@ export function createDashboardApi({ config, auth, db }) {
     '/api/dashboard/alerts',
   ]);
 
-  async function handle(request, response, url) {
+  async function handle(
+    request,
+    response,
+    url,
+  ) {
     if (!supportedPaths.has(url.pathname)) {
       return false;
     }
 
     const isWrite =
-      url.pathname === '/api/dashboard/alerts';
+      url.pathname ===
+      '/api/dashboard/alerts';
 
     const allowedMethods = isWrite
-      ? ['POST']
+      ? ['POST', 'DELETE']
       : ['GET', 'HEAD'];
 
-    if (!allowedMethods.includes(request.method)) {
+    if (
+      !allowedMethods.includes(
+        request.method,
+      )
+    ) {
       response.setHeader(
         'Allow',
         allowedMethods.join(', '),
@@ -237,33 +303,51 @@ export function createDashboardApi({ config, auth, db }) {
 
       request.resume();
 
-      sendJson(request, response, 405, {
-        error: 'Método não permitido.',
-      });
+      sendJson(
+        request,
+        response,
+        405,
+        {
+          error: 'Método não permitido.',
+        },
+      );
 
       return true;
     }
 
-    const session = auth.getSession(request);
+    const session =
+      auth.getSession(request);
 
     if (!session) {
       request.resume();
 
-      sendJson(request, response, 401, {
-        error: 'Entre com sua conta Discord para continuar.',
-      });
+      sendJson(
+        request,
+        response,
+        401,
+        {
+          error:
+            'Entre com sua conta Discord para continuar.',
+        },
+      );
 
       return true;
     }
 
     try {
       if (url.pathname === '/api/guilds') {
-        const guilds = await listDashboardGuilds(
-          session,
-          botApi,
-        );
+        const guilds =
+          await listDashboardGuilds(
+            session,
+            botApi,
+          );
 
-        sendJson(request, response, 200, { guilds });
+        sendJson(
+          request,
+          response,
+          200,
+          { guilds },
+        );
 
         return true;
       }
@@ -273,85 +357,168 @@ export function createDashboardApi({ config, auth, db }) {
       let setting;
 
       if (isWrite) {
-        verifyWriteRequest(request, session, config);
+        verifyWriteRequest(
+          request,
+          session,
+          config,
+        );
+
         setting = await readJson(request);
 
-        const acceptedFields = new Set([
-          'eventId',
-          'enabled',
-          'channelId',
-          'roleId',
-          'leadMinutes',
-        ]);
+        const acceptedFields =
+          request.method === 'DELETE'
+            ? ['eventId']
+            : [
+                'eventId',
+                'enabled',
+                'channelId',
+                'roleId',
+                'leadMinutes',
+              ];
 
         if (
+          Object.keys(setting).length !==
+            acceptedFields.length ||
+          acceptedFields.some(
+            (key) =>
+              !Object.hasOwn(setting, key),
+          ) ||
           Object.keys(setting).some(
-            (key) => !acceptedFields.has(key),
+            (key) =>
+              !acceptedFields.includes(key),
           )
         ) {
           throw apiError(
-            'A configuração contém campos não reconhecidos.',
+            'Envie somente os campos completos desta operação.',
           );
         }
       }
 
-      // Revalida o acesso para cada consulta ou alteração.
-      const guild = await requireGuildAccess(
-        session,
-        guildId,
-        botApi,
-      );
+      // Confere o acesso ao servidor em cada operação.
+      const guild =
+        await requireGuildAccess(
+          session,
+          guildId,
+          botApi,
+        );
+
+      if (
+        isWrite &&
+        request.method === 'DELETE'
+      ) {
+        // Confere a permissão sem depender do canal
+        // ou cargo anterior, que pode ter sido removido.
+        await alertValidator.validate({
+          guildId: guild.id,
+          actorId: session.user.id,
+
+          setting: {
+            eventId: setting.eventId,
+            enabled: false,
+            channelId: null,
+            roleId: null,
+            leadMinutes: 0,
+          },
+        });
+
+        const result =
+          await deleteShugoAlertSettings(
+            db,
+            {
+              guildId: guild.id,
+              actorId: session.user.id,
+              eventId: setting.eventId,
+            },
+          );
+
+        sendJson(
+          request,
+          response,
+          200,
+          result,
+        );
+
+        return true;
+      }
 
       if (isWrite) {
-        // A identidade vem da sessão, nunca do formulário.
+        // A identidade vem da sessão.
         const actorId = session.user.id;
 
-        const validated = await alertValidator.validate({
-          guildId: guild.id,
-          actorId,
-          setting,
-        });
+        const validated =
+          await alertValidator.validate({
+            guildId: guild.id,
+            actorId,
+            setting,
+          });
 
-        await saveShugoAlertSettings(db, {
-          guildId: guild.id,
-          actorId,
-          ...validated,
-        });
+        await saveShugoAlertSettings(
+          db,
+          {
+            guildId: guild.id,
+            actorId,
+            ...validated,
+          },
+        );
 
-        sendJson(request, response, 200, {
-          saved: true,
-          event: validated,
-        });
+        sendJson(
+          request,
+          response,
+          200,
+          {
+            saved: true,
+
+            event: {
+              ...validated,
+              configured: true,
+            },
+          },
+        );
 
         return true;
       }
 
-      if (url.pathname === '/api/dashboard/resources') {
-        const [channelData, roles] = await Promise.all([
-          botApi.listChannels(guild.id),
-          botApi.listRoles(guild.id),
-        ]);
+      if (
+        url.pathname ===
+        '/api/dashboard/resources'
+      ) {
+        const [channelData, roles] =
+          await Promise.all([
+            botApi.listChannels(guild.id),
+            botApi.listRoles(guild.id),
+          ]);
 
-        sendJson(request, response, 200, {
+        sendJson(
+          request,
+          response,
+          200,
+          {
+            guild,
+            channels: channelData.channels,
+            categories: channelData.categories,
+            roles,
+          },
+        );
+
+        return true;
+      }
+
+      const events =
+        await getShugoAlertSettings(
+          db,
+          guild.id,
+        );
+
+      sendJson(
+        request,
+        response,
+        200,
+        {
           guild,
-          channels: channelData.channels,
-          categories: channelData.categories,
-          roles,
-        });
-
-        return true;
-      }
-
-      const events = await getShugoAlertSettings(
-        db,
-        guild.id,
+          events,
+          csrfToken: session.csrfToken,
+        },
       );
-
-      sendJson(request, response, 200, {
-        guild,
-        events,
-        csrfToken: session.csrfToken,
-      });
 
       return true;
     } catch (error) {
@@ -359,6 +526,7 @@ export function createDashboardApi({ config, auth, db }) {
         400,
         401,
         403,
+        404,
         408,
         413,
         415,
@@ -366,25 +534,37 @@ export function createDashboardApi({ config, auth, db }) {
         503,
       ];
 
-      const statusCode = expectedStatusCodes.includes(
-        error.statusCode,
-      )
-        ? error.statusCode
-        : 500;
+      const statusCode =
+        expectedStatusCodes.includes(
+          error.statusCode,
+        )
+          ? error.statusCode
+          : 500;
 
       if (statusCode === 500) {
-        console.error('API do dashboard:', error.name);
+        console.error(
+          'API do dashboard:',
+          error.name,
+        );
       }
 
       request.resume();
 
-      if (!response.destroyed && !response.writableEnded) {
-        sendJson(request, response, statusCode, {
-          error:
-            statusCode === 500
-              ? 'Não foi possível concluir a solicitação.'
-              : error.message,
-        });
+      if (
+        !response.destroyed &&
+        !response.writableEnded
+      ) {
+        sendJson(
+          request,
+          response,
+          statusCode,
+          {
+            error:
+              statusCode === 500
+                ? 'Não foi possível concluir a solicitação.'
+                : error.message,
+          },
+        );
       }
 
       return true;

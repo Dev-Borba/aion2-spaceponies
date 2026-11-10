@@ -3,6 +3,7 @@ import { REST, Routes } from 'discord.js';
 
 import { requireGuildAccess } from './guild-access.js';
 import { createDiscordBotApi } from './discord-bot-api.js';
+
 import {
   createDashboardWelcomeValidator,
 } from './dashboard-welcome-validation.js';
@@ -10,6 +11,10 @@ import {
 import {
   getWelcomeSettings,
   saveWelcomeSettings,
+  deleteWelcomeSettings,
+  welcomeDefaults,
+  welcomeModuleFields,
+  validateWelcomeModuleSettings,
 } from '../services/welcome-settings.js';
 
 const PATH = '/api/dashboard/welcome';
@@ -23,7 +28,10 @@ function fail(message, statusCode = 400) {
 }
 
 function isId(value) {
-  return typeof value === 'string' && /^\d{17,20}$/.test(value);
+  return (
+    typeof value === 'string' &&
+    /^\d{17,20}$/.test(value)
+  );
 }
 
 function getGuildId(url) {
@@ -45,7 +53,9 @@ function sendJson(request, response, status, data) {
     'Cache-Control': 'no-store',
   });
 
-  response.end(request.method === 'HEAD' ? undefined : body);
+  response.end(
+    request.method === 'HEAD' ? undefined : body,
+  );
 }
 
 function verifyWrite(request, session, config) {
@@ -61,15 +71,23 @@ function verifyWrite(request, session, config) {
     typeof expected !== 'string' ||
     !TOKEN_PATTERN.test(received) ||
     !TOKEN_PATTERN.test(expected) ||
-    !timingSafeEqual(Buffer.from(received), Buffer.from(expected))
+    !timingSafeEqual(
+      Buffer.from(received),
+      Buffer.from(expected),
+    )
   ) {
-    fail('Sua autorização expirou. Recarregue a página.', 403);
+    fail(
+      'Sua autorização expirou. Recarregue a página.',
+      403,
+    );
   }
 }
 
 async function readBody(request) {
   const type = request.headers['content-type']
-    ?.split(';')[0].trim().toLowerCase();
+    ?.split(';')[0]
+    .trim()
+    .toLowerCase();
 
   if (type !== 'application/json') {
     fail('Envie os dados no formato JSON.', 415);
@@ -81,20 +99,31 @@ async function readBody(request) {
     fail('Formato de envio não aceito.', 415);
   }
 
-  if (Number(request.headers['content-length']) > MAX_BODY_BYTES) {
-    fail('A configuração enviada é muito grande.', 413);
+  if (
+    Number(request.headers['content-length']) >
+    MAX_BODY_BYTES
+  ) {
+    fail(
+      'A configuração enviada é muito grande.',
+      413,
+    );
   }
 
   const chunks = [];
   let bytes = 0;
 
-  // Mantém a conexão disponível para responder com 413
-  // caso o limite seja ultrapassado durante a leitura.
-  for await (const chunk of request.iterator({ destroyOnReturn: false })) {
+  for await (
+    const chunk of request.iterator({
+      destroyOnReturn: false,
+    })
+  ) {
     bytes += chunk.length;
 
     if (bytes > MAX_BODY_BYTES) {
-      fail('A configuração enviada é muito grande.', 413);
+      fail(
+        'A configuração enviada é muito grande.',
+        413,
+      );
     }
 
     chunks.push(chunk);
@@ -103,7 +132,9 @@ async function readBody(request) {
   let body;
 
   try {
-    body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    body = JSON.parse(
+      Buffer.concat(chunks).toString('utf8'),
+    );
   } catch {
     fail('O JSON enviado é inválido.');
   }
@@ -112,14 +143,44 @@ async function readBody(request) {
     !body ||
     typeof body !== 'object' ||
     Array.isArray(body) ||
-    Object.keys(body).length !== 2 ||
-    !Object.hasOwn(body, 'settings') ||
     !Object.hasOwn(body, 'expectedRevision') ||
     !Number.isSafeInteger(body.expectedRevision) ||
     body.expectedRevision < 0 ||
     body.expectedRevision >= 2147483647
   ) {
-    fail('Configuração ou versão inválida. Recarregue a página.');
+    fail(
+      'Configuração ou versão inválida. Recarregue a página.',
+    );
+  }
+
+  const fields =
+    request.method === 'DELETE'
+      ? ['module', 'expectedRevision']
+      : [
+          'module',
+          'action',
+          'settings',
+          'expectedRevision',
+        ];
+
+  if (
+    Object.keys(body).length !== fields.length ||
+    fields.some(
+      (key) => !Object.hasOwn(body, key),
+    ) ||
+    Object.keys(body).some(
+      (key) => !fields.includes(key),
+    ) ||
+    !['welcome', 'autorole'].includes(body.module)
+  ) {
+    fail('Categoria ou campos da configuração inválidos.');
+  }
+
+  if (
+    request.method === 'POST' &&
+    !['create', 'update'].includes(body.action)
+  ) {
+    fail('Escolha criar ou editar a configuração.');
   }
 
   return body;
@@ -129,22 +190,37 @@ function avatarUrl(guildId, member) {
   const user = member.user;
   const hashPattern = /^(?:a_)?[a-f0-9]{32}$/i;
 
-  if (typeof member.avatar === 'string' && hashPattern.test(member.avatar)) {
-    return `https://cdn.discordapp.com/guilds/${guildId}` +
-      `/users/${user.id}/avatars/${member.avatar}.png?size=256`;
+  if (
+    typeof member.avatar === 'string' &&
+    hashPattern.test(member.avatar)
+  ) {
+    return (
+      `https://cdn.discordapp.com/guilds/${guildId}` +
+      `/users/${user.id}/avatars/${member.avatar}.png?size=256`
+    );
   }
 
-  if (typeof user.avatar === 'string' && hashPattern.test(user.avatar)) {
-    return `https://cdn.discordapp.com/avatars/${user.id}` +
-      `/${user.avatar}.png?size=256`;
+  if (
+    typeof user.avatar === 'string' &&
+    hashPattern.test(user.avatar)
+  ) {
+    return (
+      `https://cdn.discordapp.com/avatars/${user.id}` +
+      `/${user.avatar}.png?size=256`
+    );
   }
 
   return null;
 }
 
-export function createDashboardWelcomeApi({ config, auth, db }) {
+export function createDashboardWelcomeApi({
+  config,
+  auth,
+  db,
+}) {
   const botApi = createDiscordBotApi(config);
-  const validator = createDashboardWelcomeValidator(config);
+  const validator =
+    createDashboardWelcomeValidator(config);
 
   const rest = new REST({
     version: '10',
@@ -159,34 +235,54 @@ export function createDashboardWelcomeApi({ config, auth, db }) {
     try {
       [info, member] = await Promise.all([
         rest.get(Routes.guild(guild.id), {
-          query: new URLSearchParams({ with_counts: 'true' }),
+          query: new URLSearchParams({
+            with_counts: 'true',
+          }),
         }),
-        rest.get(Routes.guildMember(guild.id, userId)),
+
+        rest.get(
+          Routes.guildMember(guild.id, userId),
+        ),
       ]);
     } catch (error) {
       if ([403, 404].includes(error.status)) {
-        fail('A Mabel não conseguiu consultar este servidor ou membro.', 403);
+        fail(
+          'A Mabel não conseguiu consultar este servidor ou membro.',
+          403,
+        );
       }
 
-      fail('Não foi possível carregar os dados da prévia do Discord.', 503);
+      fail(
+        'Não foi possível carregar os dados da prévia do Discord.',
+        503,
+      );
     }
 
     if (
       info?.id !== guild.id ||
       member?.user?.id !== userId ||
       typeof member.user.username !== 'string' ||
-      !Number.isSafeInteger(info.approximate_member_count) ||
+      !Number.isSafeInteger(
+        info.approximate_member_count,
+      ) ||
       info.approximate_member_count < 0
     ) {
-      fail('O Discord retornou dados inválidos para a prévia.', 502);
+      fail(
+        'O Discord retornou dados inválidos para a prévia.',
+        502,
+      );
     }
 
     return {
       guildId: guild.id,
       guildName: guild.name,
       memberId: userId,
+
       memberName:
-        member.nick || member.user.global_name || member.user.username,
+        member.nick ||
+        member.user.global_name ||
+        member.user.username,
+
       username: member.user.username,
       memberCount: info.approximate_member_count,
       avatarUrl: avatarUrl(guild.id, member),
@@ -197,20 +293,34 @@ export function createDashboardWelcomeApi({ config, auth, db }) {
     if (url.pathname !== PATH) return false;
 
     try {
-      if (!['GET', 'HEAD', 'POST'].includes(request.method)) {
-        response.setHeader('Allow', 'GET, HEAD, POST');
+      if (
+        !['GET', 'HEAD', 'POST', 'DELETE'].includes(
+          request.method,
+        )
+      ) {
+        response.setHeader(
+          'Allow',
+          'GET, HEAD, POST, DELETE',
+        );
+
         fail('Método não permitido.', 405);
       }
 
       const session = auth.getSession(request);
 
       if (!session || !isId(session.user?.id)) {
-        fail('Entre com sua conta Discord para continuar.', 401);
+        fail(
+          'Entre com sua conta Discord para continuar.',
+          401,
+        );
       }
 
       const guildId = getGuildId(url);
       const actorId = session.user.id;
-      const isWrite = request.method === 'POST';
+
+      const isWrite = ['POST', 'DELETE'].includes(
+        request.method,
+      );
 
       let input;
 
@@ -219,36 +329,87 @@ export function createDashboardWelcomeApi({ config, auth, db }) {
         input = await readBody(request);
       }
 
-      // O acesso é revalidado para o servidor solicitado,
-      // inclusive quando a pessoa apenas abre o formulário.
-      const guild = await requireGuildAccess(session, guildId, botApi);
+      const guild = await requireGuildAccess(
+        session,
+        guildId,
+        botApi,
+      );
 
-      if (isWrite) {
-        const settings = await validator.validate({
+      if (request.method === 'DELETE') {
+        // Confere a permissão administrativa sem depender
+        // do canal ou cargo que será removido da configuração.
+        await validator.validate({
           guildId: guild.id,
           actorId,
-          settings: input.settings,
+          settings: { ...welcomeDefaults },
         });
 
-        const saved = await saveWelcomeSettings(db, {
+        const saved = await deleteWelcomeSettings(db, {
           guildId: guild.id,
           actorId,
-          settings,
+          module: input.module,
           expectedRevision: input.expectedRevision,
         });
 
         sendJson(request, response, 200, {
-          saved: true,
+          deleted: true,
+          module: input.module,
           settings: saved,
         });
 
         return true;
       }
 
-      const [settings, previewContext] = await Promise.all([
-        getWelcomeSettings(db, guild.id),
-        getPreviewContext(guild, actorId),
-      ]);
+      if (request.method === 'POST') {
+        const selected =
+          validateWelcomeModuleSettings(
+            input.module,
+            input.settings,
+            guild.id,
+          );
+
+        // Valida somente a categoria enviada.
+        // O serviço preserva a outra dentro da transação.
+        const checked = await validator.validate({
+          guildId: guild.id,
+          actorId,
+
+          settings: {
+            ...welcomeDefaults,
+            ...selected,
+          },
+        });
+
+        const settings = Object.fromEntries(
+          welcomeModuleFields[input.module].map(
+            (key) => [key, checked[key]],
+          ),
+        );
+
+        const saved = await saveWelcomeSettings(db, {
+          guildId: guild.id,
+          actorId,
+          module: input.module,
+          action: input.action,
+          settings,
+          expectedRevision: input.expectedRevision,
+        });
+
+        sendJson(request, response, 200, {
+          saved: true,
+          module: input.module,
+          action: input.action,
+          settings: saved,
+        });
+
+        return true;
+      }
+
+      const [settings, previewContext] =
+        await Promise.all([
+          getWelcomeSettings(db, guild.id),
+          getPreviewContext(guild, actorId),
+        ]);
 
       sendJson(request, response, 200, {
         guild,
@@ -260,20 +421,37 @@ export function createDashboardWelcomeApi({ config, auth, db }) {
       request.resume();
 
       const status = [
-        400, 401, 403, 405, 408, 409, 413, 415, 502, 503,
+        400,
+        401,
+        403,
+        404,
+        405,
+        408,
+        409,
+        413,
+        415,
+        502,
+        503,
       ].includes(error.statusCode)
         ? error.statusCode
         : 500;
 
       if (status === 500) {
-        console.error('API de boas-vindas:', error.name);
+        console.error(
+          'API de boas-vindas:',
+          error.name,
+        );
       }
 
-      if (!response.destroyed && !response.writableEnded) {
+      if (
+        !response.destroyed &&
+        !response.writableEnded
+      ) {
         sendJson(request, response, status, {
-          error: status === 500
-            ? 'Não foi possível concluir a solicitação.'
-            : error.message,
+          error:
+            status === 500
+              ? 'Não foi possível concluir a solicitação.'
+              : error.message,
         });
       }
     }

@@ -69,7 +69,6 @@ CREATE TABLE IF NOT EXISTS welcome_settings (
     CHECK (updated_by ~ '^[0-9]{17,20}$'),
 
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
   CONSTRAINT welcome_channel_required
@@ -105,3 +104,64 @@ CREATE TABLE IF NOT EXISTS welcome_settings (
       <= 6000
     )
 );
+
+-- Cada módulo possui seu próprio estado de criação.
+-- Uma configuração pode existir e continuar desativada.
+--
+-- A migração reconhece configurações antigas pelos
+-- destinos escolhidos, pela ativação ou pela personalização.
+-- Valores padrão, sozinhos, não representam uma criação.
+--
+-- A identificação dos dados antigos acontece somente
+-- quando cada coluna é adicionada pela primeira vez.
+
+DO $migration$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_attribute
+    WHERE attrelid = 'welcome_settings'::regclass
+      AND attname = 'welcome_created'
+      AND NOT attisdropped
+  ) THEN
+    ALTER TABLE welcome_settings
+      ADD COLUMN welcome_created BOOLEAN
+        NOT NULL DEFAULT FALSE;
+
+    UPDATE welcome_settings
+    SET welcome_created = TRUE
+    WHERE
+      enabled
+      OR channel_id IS NOT NULL
+      OR message_content IS DISTINCT FROM '👋 {membro}'
+      OR embed_enabled IS DISTINCT FROM TRUE
+      OR embed_color IS DISTINCT FROM 25600
+      OR embed_title IS DISTINCT FROM
+        'Bem-vindo(a) ao {servidor}!'
+      OR embed_description IS DISTINCT FROM
+        'Olá, {membro}! Que bom ter você por aqui. Confira as regras e aproveite a comunidade.'
+      OR embed_footer IS DISTINCT FROM ''
+      OR image_url IS NOT NULL
+      OR thumbnail_url IS NOT NULL
+      OR show_member_avatar IS DISTINCT FROM TRUE;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_attribute
+    WHERE attrelid = 'welcome_settings'::regclass
+      AND attname = 'autorole_created'
+      AND NOT attisdropped
+  ) THEN
+    ALTER TABLE welcome_settings
+      ADD COLUMN autorole_created BOOLEAN
+        NOT NULL DEFAULT FALSE;
+
+    UPDATE welcome_settings
+    SET autorole_created = TRUE
+    WHERE
+      autorole_enabled
+      OR autorole_id IS NOT NULL;
+  END IF;
+END;
+$migration$;

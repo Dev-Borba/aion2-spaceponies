@@ -34,18 +34,57 @@ export const welcomeDefaults = Object.freeze({
 
 const SETTING_FIELDS = Object.keys(welcomeDefaults);
 
+export const welcomeModuleFields = Object.freeze({
+  welcome: Object.freeze(
+    SETTING_FIELDS.filter(
+      (key) =>
+        !['autoroleEnabled', 'autoroleId'].includes(key),
+    ),
+  ),
+
+  autorole: Object.freeze([
+    'autoroleEnabled',
+    'autoroleId',
+  ]),
+});
+
+function moduleFields(module) {
+  if (!Object.hasOwn(welcomeModuleFields, module)) {
+    throw welcomeError(
+      'Escolha Boas-vindas ou Cargo automático.',
+    );
+  }
+
+  return welcomeModuleFields[module];
+}
+
+function validateRevision(value) {
+  if (
+    !Number.isSafeInteger(value) ||
+    value < 0 ||
+    value >= 2147483647
+  ) {
+    throw welcomeError(
+      'Versão da configuração inválida. Recarregue a página.',
+    );
+  }
+}
+
 function validateText(value, label, maximum) {
   if (typeof value !== 'string') {
-    throw welcomeError(`${label}: informe um texto válido.`);
+    throw welcomeError(
+      `${label}: informe um texto válido.`,
+    );
   }
 
   const normalized = value.replace(/\r\n?/g, '\n');
 
   if (normalized.includes('\u0000')) {
-    throw welcomeError(`${label}: o texto contém caracteres inválidos.`);
+    throw welcomeError(
+      `${label}: o texto contém caracteres inválidos.`,
+    );
   }
 
-  // O Discord conta os limites de texto em unidades UTF-16.
   if (normalized.length > maximum) {
     throw welcomeError(
       `${label}: use no máximo ${maximum} caracteres.`,
@@ -59,7 +98,9 @@ function validateImageUrl(value, label) {
   if (value === null || value === '') return null;
 
   if (typeof value !== 'string') {
-    throw welcomeError(`${label}: informe uma URL válida.`);
+    throw welcomeError(
+      `${label}: informe uma URL válida.`,
+    );
   }
 
   const trimmed = value.trim();
@@ -75,7 +116,9 @@ function validateImageUrl(value, label) {
   try {
     url = new URL(trimmed);
   } catch {
-    throw welcomeError(`${label}: informe uma URL válida.`);
+    throw welcomeError(
+      `${label}: informe uma URL válida.`,
+    );
   }
 
   if (
@@ -92,14 +135,18 @@ function validateImageUrl(value, label) {
   return trimmed;
 }
 
-export function validateWelcomeSettings(settings, guildId) {
+export function validateWelcomeSettings(
+  settings,
+  guildId,
+) {
   validateDiscordId(guildId, 'servidor');
 
   if (
     !settings ||
     typeof settings !== 'object' ||
     Array.isArray(settings) ||
-    Object.keys(settings).length !== SETTING_FIELDS.length ||
+    Object.keys(settings).length !==
+      SETTING_FIELDS.length ||
     SETTING_FIELDS.some(
       (field) => !Object.hasOwn(settings, field),
     ) ||
@@ -120,7 +167,7 @@ export function validateWelcomeSettings(settings, guildId) {
   ]) {
     if (typeof settings[field] !== 'boolean') {
       throw welcomeError(
-        'Escolha quais opções de boas-vindas ficarão ativas.',
+        'Escolha quais opções da configuração ficarão ativas.',
       );
     }
   }
@@ -130,7 +177,9 @@ export function validateWelcomeSettings(settings, guildId) {
     settings.embedColor < 0 ||
     settings.embedColor > 0xffffff
   ) {
-    throw welcomeError('Escolha uma cor válida para o embed.');
+    throw welcomeError(
+      'Escolha uma cor válida para o embed.',
+    );
   }
 
   if (settings.channelId !== null) {
@@ -219,7 +268,8 @@ export function validateWelcomeSettings(settings, guildId) {
     );
   }
 
-  const hasMessage = validated.messageContent.trim().length > 0;
+  const hasMessage =
+    validated.messageContent.trim().length > 0;
 
   const hasEmbed =
     validated.embedEnabled &&
@@ -228,7 +278,11 @@ export function validateWelcomeSettings(settings, guildId) {
       validated.embedDescription.trim().length > 0
     );
 
-  if (validated.enabled && !hasMessage && !hasEmbed) {
+  if (
+    validated.enabled &&
+    !hasMessage &&
+    !hasEmbed
+  ) {
     throw welcomeError(
       'Escreva uma mensagem ou preencha o título ou a descrição do embed.',
     );
@@ -237,10 +291,63 @@ export function validateWelcomeSettings(settings, guildId) {
   return validated;
 }
 
+export function validateWelcomeModuleSettings(
+  module,
+  settings,
+  guildId,
+) {
+  const fields = moduleFields(module);
+
+  if (
+    !settings ||
+    typeof settings !== 'object' ||
+    Array.isArray(settings) ||
+    Object.keys(settings).length !== fields.length ||
+    fields.some(
+      (key) => !Object.hasOwn(settings, key),
+    ) ||
+    Object.keys(settings).some(
+      (key) => !fields.includes(key),
+    )
+  ) {
+    throw welcomeError(
+      'Envie somente os campos completos da categoria selecionada.',
+    );
+  }
+
+  const validated = validateWelcomeSettings(
+    {
+      ...welcomeDefaults,
+      ...settings,
+    },
+    guildId,
+  );
+
+  return Object.fromEntries(
+    fields.map((key) => [key, validated[key]]),
+  );
+}
+
+function emptySettings(guildId) {
+  return {
+    guildId,
+    revision: 0,
+    ...welcomeDefaults,
+    welcomeCreated: false,
+    autoroleCreated: false,
+    updatedBy: null,
+    updatedAt: null,
+  };
+}
+
 function publicSettings(row) {
   return {
     guildId: row.guild_id,
     revision: row.revision,
+
+    welcomeCreated: row.welcome_created,
+    autoroleCreated: row.autorole_created,
+
     enabled: row.enabled,
     channelId: row.channel_id,
     messageContent: row.message_content,
@@ -252,14 +359,19 @@ function publicSettings(row) {
     imageUrl: row.image_url,
     thumbnailUrl: row.thumbnail_url,
     showMemberAvatar: row.show_member_avatar,
+
     autoroleEnabled: row.autorole_enabled,
     autoroleId: row.autorole_id,
+
     updatedBy: row.updated_by,
     updatedAt: row.updated_at,
   };
 }
 
-export async function getWelcomeSettings(db, guildId) {
+export async function getWelcomeSettings(
+  db,
+  guildId,
+) {
   validateDiscordId(guildId, 'servidor');
 
   const { rows } = await db.query(
@@ -271,53 +383,53 @@ export async function getWelcomeSettings(db, guildId) {
     [guildId],
   );
 
-  if (rows.length === 0) {
-    return {
-      guildId,
-      revision: 0,
-      ...welcomeDefaults,
-      updatedBy: null,
-      updatedAt: null,
-    };
-  }
-
-  return publicSettings(rows[0]);
+  return rows[0]
+    ? publicSettings(rows[0])
+    : emptySettings(guildId);
 }
 
-export async function saveWelcomeSettings(
+async function mutateModule(
   db,
   {
     guildId,
     actorId,
+    module,
+    action,
     settings,
     expectedRevision,
   },
 ) {
   validateDiscordId(guildId, 'servidor');
   validateDiscordId(actorId, 'usuário');
+  validateRevision(expectedRevision);
 
-  if (
-    !Number.isInteger(expectedRevision) ||
-    expectedRevision < 0 ||
-    expectedRevision >= 2147483647
-  ) {
+  const fields = moduleFields(module);
+
+  if (!['create', 'update', 'delete'].includes(action)) {
     throw welcomeError(
-      'Versão da configuração inválida. Recarregue a página.',
+      'Ação de configuração inválida.',
     );
   }
 
-  const validated = validateWelcomeSettings(
-    settings,
-    guildId,
-  );
+  const changes =
+    action === 'delete'
+      ? Object.fromEntries(
+          fields.map((key) => [
+            key,
+            welcomeDefaults[key],
+          ]),
+        )
+      : validateWelcomeModuleSettings(
+          module,
+          settings,
+          guildId,
+        );
 
   const connection = await db.connect();
 
   try {
     await connection.query('BEGIN');
 
-    // Serializa a primeira criação e as atualizações
-    // da configuração deste servidor.
     await connection.query(
       `
         SELECT pg_advisory_xact_lock(
@@ -327,9 +439,9 @@ export async function saveWelcomeSettings(
       [`mabel:welcome:${guildId}`],
     );
 
-    const current = await connection.query(
+    const { rows } = await connection.query(
       `
-        SELECT revision
+        SELECT *
         FROM welcome_settings
         WHERE guild_id = $1
         FOR UPDATE
@@ -337,16 +449,44 @@ export async function saveWelcomeSettings(
       [guildId],
     );
 
-    const currentRevision = current.rows[0]?.revision ?? 0;
+    const current = rows[0]
+      ? publicSettings(rows[0])
+      : emptySettings(guildId);
 
-    if (currentRevision !== expectedRevision) {
+    if (current.revision !== expectedRevision) {
       throw welcomeError(
-        'Esta configuração foi alterada em outra sessão. ' +
-        'Recarregue a página antes de salvar novamente.',
+        'Esta configuração foi alterada em outra sessão. Recarregue a página.',
         409,
       );
     }
 
+    const flag =
+      module === 'welcome'
+        ? 'welcomeCreated'
+        : 'autoroleCreated';
+
+    if (action === 'create' && current[flag]) {
+      throw welcomeError(
+        'Esta categoria permite somente uma configuração por servidor.',
+        409,
+      );
+    }
+
+    if (action !== 'create' && !current[flag]) {
+      throw welcomeError(
+        'A configuração não existe mais. Atualize a página.',
+        404,
+      );
+    }
+
+    const data = {
+      ...current,
+      ...changes,
+      [flag]: action !== 'delete',
+    };
+
+    // Mantém a linha e avança a revisão mesmo ao excluir.
+    // Assim, uma sessão antiga não sobrescreve uma recriação.
     const result = await connection.query(
       `
         INSERT INTO welcome_settings (
@@ -365,15 +505,15 @@ export async function saveWelcomeSettings(
           autorole_enabled,
           autorole_id,
           updated_by,
-          revision
+          revision,
+          welcome_created,
+          autorole_created
         )
         VALUES (
-          $1, $2, $3, $4,
-          $5, $6, $7, $8,
-          $9, $10, $11, $12,
-          $13, $14, $15, $16
+          $1, $2, $3, $4, $5, $6,
+          $7, $8, $9, $10, $11, $12,
+          $13, $14, $15, $16, $17, $18
         )
-
         ON CONFLICT (guild_id)
         DO UPDATE SET
           enabled = EXCLUDED.enabled,
@@ -391,27 +531,30 @@ export async function saveWelcomeSettings(
           autorole_id = EXCLUDED.autorole_id,
           updated_by = EXCLUDED.updated_by,
           revision = EXCLUDED.revision,
+          welcome_created = EXCLUDED.welcome_created,
+          autorole_created = EXCLUDED.autorole_created,
           updated_at = NOW()
-
         RETURNING *
       `,
       [
         guildId,
-        validated.enabled,
-        validated.channelId,
-        validated.messageContent,
-        validated.embedEnabled,
-        validated.embedColor,
-        validated.embedTitle,
-        validated.embedDescription,
-        validated.embedFooter,
-        validated.imageUrl,
-        validated.thumbnailUrl,
-        validated.showMemberAvatar,
-        validated.autoroleEnabled,
-        validated.autoroleId,
+        data.enabled,
+        data.channelId,
+        data.messageContent,
+        data.embedEnabled,
+        data.embedColor,
+        data.embedTitle,
+        data.embedDescription,
+        data.embedFooter,
+        data.imageUrl,
+        data.thumbnailUrl,
+        data.showMemberAvatar,
+        data.autoroleEnabled,
+        data.autoroleId,
         actorId,
-        currentRevision + 1,
+        current.revision + 1,
+        data.welcomeCreated,
+        data.autoroleCreated,
       ],
     );
 
@@ -428,10 +571,12 @@ export async function saveWelcomeSettings(
       [
         guildId,
         actorId,
-        'welcome.settings.configure',
+        `${module}.settings.${action}`,
         JSON.stringify({
-          revision: currentRevision + 1,
-          settings: validated,
+          module,
+          revision: current.revision + 1,
+          created: action !== 'delete',
+          settings: changes,
         }),
       ],
     );
@@ -445,4 +590,49 @@ export async function saveWelcomeSettings(
   } finally {
     connection.release();
   }
+}
+
+export async function saveWelcomeSettings(
+  db,
+  {
+    guildId,
+    actorId,
+    module,
+    action,
+    settings,
+    expectedRevision,
+  },
+) {
+  if (!['create', 'update'].includes(action)) {
+    throw welcomeError(
+      'Escolha criar ou editar a configuração.',
+    );
+  }
+
+  return mutateModule(db, {
+    guildId,
+    actorId,
+    module,
+    action,
+    settings,
+    expectedRevision,
+  });
+}
+
+export async function deleteWelcomeSettings(
+  db,
+  {
+    guildId,
+    actorId,
+    module,
+    expectedRevision,
+  },
+) {
+  return mutateModule(db, {
+    guildId,
+    actorId,
+    module,
+    action: 'delete',
+    expectedRevision,
+  });
 }
