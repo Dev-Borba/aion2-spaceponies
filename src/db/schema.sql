@@ -1,24 +1,104 @@
 CREATE TABLE IF NOT EXISTS guild_config (
- guild_id text PRIMARY KEY, channel_id text, role_id text,
- lead_minutes integer NOT NULL DEFAULT 10 CHECK(lead_minutes BETWEEN 0 AND 120), enabled boolean NOT NULL DEFAULT false
+  guild_id TEXT PRIMARY KEY,
+  channel_id TEXT,
+  role_id TEXT,
+
+  lead_minutes INTEGER NOT NULL DEFAULT 10
+    CHECK (
+      lead_minutes BETWEEN 0 AND 120
+    ),
+
+  enabled BOOLEAN NOT NULL DEFAULT FALSE
 );
+
 CREATE TABLE IF NOT EXISTS events (
- id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, guild_id text NOT NULL,
- name text NOT NULL CHECK(length(name) BETWEEN 1 AND 100),
- category text NOT NULL CHECK(category IN ('worldboss','abismo','shugo','outro')),
- weekdays integer[] NOT NULL, local_time text NOT NULL,
- timezone text NOT NULL DEFAULT 'America/Sao_Paulo', region text NOT NULL DEFAULT 'SA' CHECK(region='SA'),
- source text, evidence text, verified_by text, verified_at timestamptz, valid_until timestamptz,
- enabled boolean NOT NULL DEFAULT false, created_by text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+  guild_id TEXT NOT NULL,
+
+  name TEXT NOT NULL
+    CHECK (
+      length(name) BETWEEN 1 AND 100
+    ),
+
+  category TEXT NOT NULL
+    CHECK (
+      category IN (
+        'worldboss',
+        'abismo',
+        'shugo',
+        'outro'
+      )
+    ),
+
+  weekdays INTEGER[] NOT NULL,
+  local_time TEXT NOT NULL,
+
+  timezone TEXT NOT NULL DEFAULT
+    'America/Sao_Paulo',
+
+  region TEXT NOT NULL DEFAULT 'SA'
+    CHECK (
+      region = 'SA'
+    ),
+
+  source TEXT,
+  evidence TEXT,
+  verified_by TEXT,
+  verified_at TIMESTAMPTZ,
+  valid_until TIMESTAMPTZ,
+
+  enabled BOOLEAN NOT NULL DEFAULT FALSE,
+
+  created_by TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX IF NOT EXISTS events_guild ON events(guild_id);
+
+CREATE INDEX IF NOT EXISTS events_guild
+  ON events (guild_id);
+
 CREATE TABLE IF NOT EXISTS deliveries (
- event_id bigint REFERENCES events(id) ON DELETE CASCADE, occurrence timestamptz NOT NULL,
- lead_minutes integer NOT NULL, state text NOT NULL CHECK(state IN ('claimed','sent','failed','uncertain')),
- claimed_at timestamptz NOT NULL DEFAULT now(), message_id text, error text,
- PRIMARY KEY(event_id,occurrence,lead_minutes)
+  event_id BIGINT
+    REFERENCES events (id)
+    ON DELETE CASCADE,
+
+  occurrence TIMESTAMPTZ NOT NULL,
+  lead_minutes INTEGER NOT NULL,
+
+  state TEXT NOT NULL
+    CHECK (
+      state IN (
+        'claimed',
+        'sent',
+        'failed',
+        'uncertain'
+      )
+    ),
+
+  claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+  message_id TEXT,
+  error TEXT,
+
+  PRIMARY KEY (
+    event_id,
+    occurrence,
+    lead_minutes
+  )
 );
+
 CREATE TABLE IF NOT EXISTS audit (
- id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, guild_id text NOT NULL, actor text NOT NULL,
- action text NOT NULL, detail jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+  guild_id TEXT NOT NULL,
+  actor TEXT NOT NULL,
+  action TEXT NOT NULL,
+  detail JSONB NOT NULL,
+
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Consulta do histórico por servidor,
+-- com os registros mais recentes primeiro.
+CREATE INDEX IF NOT EXISTS audit_guild_id_idx
+  ON audit (guild_id, id DESC);

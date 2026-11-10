@@ -3,6 +3,14 @@ import { initializeWelcomeEditor } from './welcome-editor.js';
 import { initializeDashboardNavigation } from './dashboard-navigation.js';
 import { initializeTicketPanels } from './ticket-panels.js';
 import { initializeRolePanels } from './role-panels.js';
+import { initializeAnnouncements } from './announcements.js';
+import { initializeAuditLogs } from './audit-logs.js';
+import { initializeModeration } from './moderation.js';
+
+import {
+  initializeEventLogs,
+  mountEventLogs,
+} from './event-logs.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -11,15 +19,15 @@ let resources = null;
 let csrfToken = null;
 let sessionExpired = false;
 let alertView = null;
+let moderationView = null;
 
 function loadEmbedStyles() {
-  if (
-    document.querySelector('link[data-embed-editor]')
-  ) {
+  if (document.querySelector('link[data-embed-editor]')) {
     return;
   }
 
   const stylesheet = document.createElement('link');
+
   stylesheet.rel = 'stylesheet';
   stylesheet.href = '/embed-editor.css';
   stylesheet.dataset.embedEditor = 'true';
@@ -28,6 +36,44 @@ function loadEmbedStyles() {
 }
 
 function prepareOverview() {
+  for (const [hash, text] of [
+    ['mensagens', 'Anúncios'],
+    ['registros', 'Registros'],
+    ['moderacao', 'Moderação'],
+  ]) {
+    const link = document.querySelector(
+      `#dashboard-sidebar a[href="#${hash}"]`,
+    );
+
+    if (!link) continue;
+
+    const icon = link.querySelector(
+      '[aria-hidden="true"]',
+    );
+
+    if (icon) {
+      link.replaceChildren(
+        icon,
+        document.createTextNode(` ${text}`),
+      );
+    } else {
+      link.textContent = text;
+    }
+  }
+
+  document
+    .querySelector('#moderacao .dashboard-badge')
+    ?.remove();
+
+  const moderationDescription = document.querySelector(
+    '#moderacao .dashboard-description',
+  );
+
+  if (moderationDescription) {
+    moderationDescription.textContent =
+      'Carregando as regras de moderação…';
+  }
+
   byId('server-title').textContent =
     'Boas-vindas à central da Mabel!';
 
@@ -85,6 +131,7 @@ async function requestJson(path, options = {}) {
     );
 
     error.statusCode = response.status;
+
     throw error;
   }
 
@@ -92,9 +139,7 @@ async function requestJson(path, options = {}) {
 }
 
 function errorText(error) {
-  if (
-    ['TimeoutError', 'TypeError'].includes(error.name)
-  ) {
+  if (['TimeoutError', 'TypeError'].includes(error.name)) {
     return (
       'Não foi possível concluir a consulta. ' +
       'Recarregue a página.'
@@ -111,13 +156,16 @@ function showPanelNotice(
   message,
 ) {
   const section = byId(sectionId);
+
   if (!section) return;
 
   const title = document.createElement('h2');
+
   title.id = titleId;
   title.textContent = titleText;
 
   const notice = document.createElement('p');
+
   notice.className =
     'dashboard-notice dashboard-notice-error';
 
@@ -145,6 +193,42 @@ function showRoleNotice(message) {
   );
 }
 
+function showAnnouncementNotice(message) {
+  showPanelNotice(
+    'mensagens',
+    'messages-title',
+    'Anúncios',
+    message,
+  );
+}
+
+function showAuditNotice(message) {
+  showPanelNotice(
+    'registros',
+    'logs-title',
+    'Registros',
+    message,
+  );
+}
+
+function showEventLogNotice(message) {
+  showPanelNotice(
+    'logs-servidor',
+    'event-logs-title',
+    'Logs do servidor',
+    message,
+  );
+}
+
+function showModerationNotice(message) {
+  showPanelNotice(
+    'moderacao',
+    'moderation-title',
+    'Moderação',
+    message,
+  );
+}
+
 function showSessionError(message) {
   sessionExpired = true;
   csrfToken = null;
@@ -160,14 +244,17 @@ function showSessionError(message) {
   byId('login-retry').hidden = false;
 
   alertView?.disable();
+  moderationView?.disable();
 
   byId('alerts-content').hidden = true;
+
   byId('settings-status').textContent =
     'Sessão indisponível.';
 
   for (const prefix of ['welcome', 'autorole']) {
     byId(`${prefix}-fields`).disabled = true;
     byId(`${prefix}-content`).hidden = true;
+
     byId(`${prefix}-status`).textContent =
       'Sessão indisponível.';
   }
@@ -178,6 +265,22 @@ function showSessionError(message) {
 
   showRoleNotice(
     'Entre novamente para consultar ou criar painéis de cargos.',
+  );
+
+  showAnnouncementNotice(
+    'Entre novamente para consultar ou criar anúncios.',
+  );
+
+  showAuditNotice(
+    'Entre novamente para consultar os registros.',
+  );
+
+  showEventLogNotice(
+    'Entre novamente para consultar ou configurar os logs do servidor.',
+  );
+
+  showModerationNotice(
+    'Entre novamente para consultar ou configurar as regras de moderação.',
   );
 
   openOverview();
@@ -253,16 +356,13 @@ function validSetting(setting) {
     typeof setting.name === 'string' &&
     typeof setting.enabled === 'boolean' &&
     typeof setting.configured === 'boolean' &&
-
     Number.isInteger(setting.leadMinutes) &&
     setting.leadMinutes >= 0 &&
     setting.leadMinutes <= 120 &&
-
     (
       setting.channelId === null ||
       isDiscordId(setting.channelId)
     ) &&
-
     (
       setting.roleId === null ||
       isDiscordId(setting.roleId)
@@ -272,20 +372,23 @@ function validSetting(setting) {
 
 function createOption(value, text, disabled = false) {
   const option = document.createElement('option');
+
   option.value = value;
   option.textContent = text;
   option.disabled = disabled;
+
   return option;
 }
 
 function addField(parent, labelText, control, id) {
   const wrapper = document.createElement('div');
+
   wrapper.className = 'alert-editor-field';
 
   const label = document.createElement('label');
+
   label.htmlFor = id;
   label.textContent = labelText;
-
   control.id = id;
 
   wrapper.append(label, control);
@@ -301,6 +404,7 @@ function populateChannels(select, currentId) {
 
   for (const category of resources.categories) {
     const group = document.createElement('optgroup');
+
     group.label = category.name;
     groups.set(category.id, group);
   }
@@ -405,6 +509,7 @@ function populateAlertRoles(select, currentId, guildId) {
 
 function ui(tag, className = '', text) {
   const item = document.createElement(tag);
+
   item.className = className;
 
   if (text !== undefined) {
@@ -419,7 +524,9 @@ function uiButton(
   className = 'button button-outline',
 ) {
   const item = ui('button', className, text);
+
   item.type = 'button';
+
   return item;
 }
 
@@ -457,12 +564,14 @@ function createAlertCard(event, guildId, view) {
   fieldset.className = 'alert-editor-fields';
 
   const legend = document.createElement('legend');
+
   legend.className = 'alert-editor-legend';
   legend.textContent = `Configuração: ${event.name}`;
 
   fieldset.append(legend);
 
   const enabled = document.createElement('input');
+
   enabled.type = 'checkbox';
   enabled.checked = event.enabled;
 
@@ -497,6 +606,7 @@ function createAlertCard(event, guildId, view) {
   );
 
   const roleHint = document.createElement('p');
+
   roleHint.className = 'alert-editor-hint';
   roleHint.id = `role-hint-${event.eventId}`;
 
@@ -508,6 +618,7 @@ function createAlertCard(event, guildId, view) {
   fieldset.append(roleHint);
 
   const lead = document.createElement('input');
+
   lead.type = 'number';
   lead.min = '0';
   lead.max = '120';
@@ -523,11 +634,13 @@ function createAlertCard(event, guildId, view) {
   );
 
   const hint = document.createElement('p');
+
   hint.className = 'alert-editor-hint';
   hint.textContent =
     'Use 0 para avisar no horário do evento.';
 
   const button = document.createElement('button');
+
   button.type = 'submit';
   button.className = 'button button-primary';
   button.textContent = 'Salvar alterações';
@@ -535,6 +648,7 @@ function createAlertCard(event, guildId, view) {
   fieldset.append(hint, button);
 
   const status = document.createElement('p');
+
   status.className = 'alert-editor-status';
   status.setAttribute('role', 'status');
 
@@ -592,27 +706,23 @@ function createAlertCard(event, guildId, view) {
     embedEditor.addEventListener('input', changed);
     embedEditor.addEventListener('change', changed);
 
-    embedEditor.addEventListener(
-      'click',
-      (clickEvent) => {
-        if (
-          clickEvent.target.closest(
-            '.embed-editor-variable, .embed-editor-remove',
-          )
-        ) {
-          changed();
-        }
+    embedEditor.addEventListener('click', (clickEvent) => {
+      if (
+        clickEvent.target.closest(
+          '.embed-editor-variable, .embed-editor-remove',
+        )
+      ) {
+        changed();
+      }
 
-        if (
-          clickEvent.target
-            .closest('button')
-            ?.textContent.trim() ===
-          '+ Adicionar campo'
-        ) {
-          changed();
-        }
-      },
-    );
+      if (
+        clickEvent.target
+          .closest('button')
+          ?.textContent.trim() === '+ Adicionar campo'
+      ) {
+        changed();
+      }
+    });
 
     const observer = new MutationObserver(() => {
       if (
@@ -634,134 +744,128 @@ function createAlertCard(event, guildId, view) {
     card._embedObserver = observer;
   }
 
-  form.addEventListener(
-    'submit',
-    async (submitEvent) => {
-      submitEvent.preventDefault();
+  form.addEventListener('submit', async (submitEvent) => {
+    submitEvent.preventDefault();
+
+    if (
+      isBusy() ||
+      view.busy ||
+      view.locked ||
+      sessionExpired ||
+      !form.reportValidity()
+    ) {
+      return;
+    }
+
+    if (!csrfToken) {
+      onSessionExpired();
+      return;
+    }
+
+    const setting = readSetting();
+
+    if (setting.enabled && !setting.channelId) {
+      status.textContent =
+        'Escolha um canal para ativar o alerta.';
+
+      status.dataset.state = 'error';
+      channel.focus();
+      return;
+    }
+
+    saving = true;
+    view.busy = true;
+    fieldset.disabled = true;
+
+    form.setAttribute('aria-busy', 'true');
+
+    button.textContent = 'Salvando…';
+
+    status.textContent =
+      'Conferindo permissões e salvando…';
+
+    status.dataset.state = 'loading';
+
+    try {
+      const query = new URLSearchParams({
+        guild_id: guildId,
+      });
+
+      const result = await requestJson(
+        `/api/dashboard/alerts?${query}`,
+        {
+          method: 'POST',
+
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken,
+          },
+
+          body: JSON.stringify(setting),
+        },
+      );
+
+      if (sessionExpired) return;
 
       if (
-        isBusy() ||
-        view.busy ||
-        view.locked ||
-        sessionExpired ||
-        !form.reportValidity()
+        result.saved !== true ||
+        result.event?.eventId !== event.eventId ||
+        result.event.configured !== true ||
+        Object.entries(setting).some(
+          ([key, value]) => result.event[key] !== value,
+        )
       ) {
-        return;
-      }
-
-      if (!csrfToken) {
-        onSessionExpired();
-        return;
-      }
-
-      const setting = readSetting();
-
-      if (setting.enabled && !setting.channelId) {
-        status.textContent =
-          'Escolha um canal para ativar o alerta.';
-
-        status.dataset.state = 'error';
-        channel.focus();
-        return;
-      }
-
-      saving = true;
-      view.busy = true;
-      fieldset.disabled = true;
-
-      form.setAttribute('aria-busy', 'true');
-
-      button.textContent = 'Salvando…';
-
-      status.textContent =
-        'Conferindo permissões e salvando…';
-
-      status.dataset.state = 'loading';
-
-      try {
-        const query = new URLSearchParams({
-          guild_id: guildId,
-        });
-
-        const result = await requestJson(
-          `/api/dashboard/alerts?${query}`,
-          {
-            method: 'POST',
-
-            headers: {
-              'Content-Type': 'application/json',
-              'X-CSRF-Token': csrfToken,
-            },
-
-            body: JSON.stringify(setting),
-          },
+        throw new Error(
+          'O servidor não confirmou o salvamento.',
         );
+      }
 
-        if (sessionExpired) return;
+      Object.assign(
+        event,
+        setting,
+        { configured: true },
+      );
 
+      uncertain = false;
+
+      installEmbedEditor();
+      view.render();
+      updateCount();
+
+      status.textContent = 'Configuração salva!';
+      status.dataset.state = 'success';
+    } catch (error) {
+      if (error.statusCode === 401) {
+        onSessionExpired();
+      } else {
         if (
-          result.saved !== true ||
-          result.event?.eventId !== event.eventId ||
-          result.event.configured !== true ||
-          Object.entries(setting).some(
-            ([key, value]) =>
-              result.event[key] !== value,
+          ![400, 403, 413, 415].includes(
+            error.statusCode,
           )
         ) {
-          throw new Error(
-            'O servidor não confirmou o salvamento.',
-          );
+          uncertain = true;
+          view.locked = true;
         }
 
-        Object.assign(
-          event,
-          setting,
-          { configured: true },
-        );
+        status.textContent =
+          ['TimeoutError', 'TypeError'].includes(error.name)
+            ? 'Não foi possível confirmar o salvamento. ' +
+              'Recarregue a página antes de tentar novamente.'
+            : error.message;
 
-        uncertain = false;
-
-        installEmbedEditor();
-        view.render();
-        updateCount();
-
-        status.textContent = 'Configuração salva!';
-        status.dataset.state = 'success';
-      } catch (error) {
-        if (error.statusCode === 401) {
-          onSessionExpired();
-        } else {
-          if (
-            ![400, 403, 413, 415].includes(
-              error.statusCode,
-            )
-          ) {
-            uncertain = true;
-            view.locked = true;
-          }
-
-          status.textContent =
-            ['TimeoutError', 'TypeError'].includes(
-              error.name,
-            )
-              ? 'Não foi possível confirmar o salvamento. ' +
-                'Recarregue a página antes de tentar novamente.'
-              : error.message;
-
-          status.dataset.state = 'error';
-        }
-      } finally {
-        saving = false;
-        view.busy = false;
-
-        fieldset.disabled =
-          sessionExpired || view.locked;
-
-        form.removeAttribute('aria-busy');
-        button.textContent = 'Salvar alterações';
+        status.dataset.state = 'error';
       }
-    },
-  );
+    } finally {
+      saving = false;
+      view.busy = false;
+
+      fieldset.disabled =
+        sessionExpired || view.locked;
+
+      form.removeAttribute('aria-busy');
+      button.textContent = 'Salvar alterações';
+    }
+  });
 
   form.append(fieldset, status);
 
@@ -791,10 +895,7 @@ function createAlertCard(event, guildId, view) {
     disable() {
       fieldset.disabled = true;
 
-      for (
-        const item of
-        card.querySelectorAll('fieldset')
-      ) {
+      for (const item of card.querySelectorAll('fieldset')) {
         item.disabled = true;
       }
     },
@@ -812,10 +913,7 @@ function createAlertView(guildId) {
   host.classList.remove('feature-grid');
   host.replaceChildren();
 
-  const root = ui(
-    'section',
-    'mabel-panel-list',
-  );
+  const root = ui('section', 'mabel-panel-list');
 
   root.setAttribute(
     'aria-label',
@@ -850,7 +948,6 @@ function createAlertView(guildId) {
     'Digite o evento, canal ou cargo…';
 
   label.htmlFor = search.id;
-
   searchField.append(label, search);
 
   const count = ui(
@@ -892,13 +989,7 @@ function createAlertView(guildId) {
   );
 
   footer.append(refresh);
-
-  root.append(
-    toolbar,
-    create,
-    items,
-    footer,
-  );
+  root.append(toolbar, create, items, footer);
 
   const picker = ui(
     'article',
@@ -950,18 +1041,14 @@ function createAlertView(guildId) {
 
   const cancel = uiButton('Voltar para a lista');
 
-  pickerFields.append(
-    hint,
-    next,
-    cancel,
-  );
-
+  pickerFields.append(hint, next, cancel);
   pickerForm.append(pickerFields);
   picker.append(pickerTitle, pickerForm);
 
   host.append(root, picker);
 
   const editors = new Map();
+
   let active = null;
 
   const view = {
@@ -1033,7 +1120,6 @@ function createAlertView(guildId) {
 
     render();
 
-    // Os formulários permanecem na página.
     // Voltar à lista preserva os rascunhos desta aba.
     if (!create.hidden) {
       create.focus();
@@ -1071,6 +1157,7 @@ function createAlertView(guildId) {
     if (!available.length) return;
 
     picker.hidden = false;
+
     render();
     select.focus();
   }
@@ -1158,24 +1245,21 @@ function createAlertView(guildId) {
 
     trigger.tabIndex = name.disabled ? -1 : 0;
 
-    trigger.addEventListener(
-      'click',
-      (clickEvent) => {
-        if (name.disabled) {
-          clickEvent.preventDefault();
-          return;
-        }
+    trigger.addEventListener('click', (clickEvent) => {
+      if (name.disabled) {
+        clickEvent.preventDefault();
+        return;
+      }
 
-        for (
-          const other of
-          items.querySelectorAll('details[open]')
-        ) {
-          if (other !== menu) {
-            other.open = false;
-          }
+      for (
+        const other of
+        items.querySelectorAll('details[open]')
+      ) {
+        if (other !== menu) {
+          other.open = false;
         }
-      },
-    );
+      }
+    });
 
     const actions = ui(
       'div',
@@ -1210,21 +1294,20 @@ function createAlertView(guildId) {
     actions.append(edit, remove);
     menu.append(trigger, actions);
 
-    menu.addEventListener(
-      'keydown',
-      (keyEvent) => {
-        if (
-          keyEvent.key === 'Escape' &&
-          menu.open
-        ) {
-          keyEvent.preventDefault();
-          menu.open = false;
-          trigger.focus();
-        }
-      },
-    );
+    menu.addEventListener('keydown', (keyEvent) => {
+      if (
+        keyEvent.key === 'Escape' &&
+        menu.open
+      ) {
+        keyEvent.preventDefault();
+
+        menu.open = false;
+        trigger.focus();
+      }
+    });
 
     article.append(info, menu);
+
     return article;
   }
 
@@ -1259,7 +1342,6 @@ function createAlertView(guildId) {
       (event) => !event.configured,
     );
 
-    // Permite conferir operações sem resposta confirmada.
     refresh.disabled =
       view.busy || sessionExpired;
 
@@ -1292,8 +1374,7 @@ function createAlertView(guildId) {
       ? `${filtered.length} de ${saved.length} alertas`
       : `${saved.length} alerta(s) criado(s)`;
 
-    const fragment =
-      document.createDocumentFragment();
+    const fragment = document.createDocumentFragment();
 
     for (const event of filtered) {
       fragment.append(row(event));
@@ -1462,24 +1543,21 @@ function createAlertView(guildId) {
   create.addEventListener('click', openPicker);
   cancel.addEventListener('click', closeEditor);
 
-  pickerForm.addEventListener(
-    'submit',
-    (submitEvent) => {
-      submitEvent.preventDefault();
+  pickerForm.addEventListener('submit', (submitEvent) => {
+    submitEvent.preventDefault();
 
-      if (!pickerForm.reportValidity()) return;
+    if (!pickerForm.reportValidity()) return;
 
-      const event = events.find(
-        (item) =>
-          item.eventId === select.value &&
-          !item.configured,
-      );
+    const event = events.find(
+      (item) =>
+        item.eventId === select.value &&
+        !item.configured,
+    );
 
-      if (event) {
-        openEditor(event);
-      }
-    },
-  );
+    if (event) {
+      openEditor(event);
+    }
+  });
 
   search.addEventListener('input', render);
 
@@ -1487,44 +1565,37 @@ function createAlertView(guildId) {
     void refreshList();
   });
 
-  document.addEventListener(
-    'click',
-    (clickEvent) => {
-      if (
-        !(clickEvent.target instanceof Node)
-      ) {
-        return;
-      }
+  document.addEventListener('click', (clickEvent) => {
+    if (!(clickEvent.target instanceof Node)) {
+      return;
+    }
 
-      for (
-        const menu of
-        items.querySelectorAll('details[open]')
-      ) {
-        if (!menu.contains(clickEvent.target)) {
-          menu.open = false;
-        }
+    for (
+      const menu of
+      items.querySelectorAll('details[open]')
+    ) {
+      if (!menu.contains(clickEvent.target)) {
+        menu.open = false;
       }
-    },
-  );
+    }
+  });
 
-  window.addEventListener(
-    'beforeunload',
-    (unloadEvent) => {
-      if (
-        !anyBusy() &&
-        ![...editors.values()].some(
-          (editor) => editor.hasUnsaved(),
-        )
-      ) {
-        return;
-      }
+  window.addEventListener('beforeunload', (unloadEvent) => {
+    if (
+      !anyBusy() &&
+      ![...editors.values()].some(
+        (editor) => editor.hasUnsaved(),
+      )
+    ) {
+      return;
+    }
 
-      unloadEvent.preventDefault();
-      unloadEvent.returnValue = '';
-    },
-  );
+    unloadEvent.preventDefault();
+    unloadEvent.returnValue = '';
+  });
 
   render();
+
   return view;
 }
 
@@ -1572,6 +1643,62 @@ async function loadAlerts(guildId) {
   byId('alerts-content').hidden = false;
 }
 
+async function loadAnnouncements(guildId) {
+  await initializeAnnouncements({
+    guildId,
+    onSessionExpired,
+  });
+
+  if (sessionExpired) {
+    showAnnouncementNotice(
+      'Entre novamente para consultar ou criar anúncios.',
+    );
+  }
+}
+
+async function loadAuditLogs(guildId) {
+  await initializeAuditLogs({
+    guildId,
+    onSessionExpired,
+  });
+
+  if (sessionExpired) {
+    showAuditNotice(
+      'Entre novamente para consultar os registros.',
+    );
+  }
+}
+
+async function loadEventLogs(guildId) {
+  await initializeEventLogs({
+    guildId,
+    onSessionExpired,
+  });
+
+  if (sessionExpired) {
+    showEventLogNotice(
+      'Entre novamente para consultar ou configurar os logs do servidor.',
+    );
+  }
+}
+
+async function loadModeration(guildId) {
+  if (sessionExpired) return;
+
+  moderationView = await initializeModeration({
+    guildId,
+    onSessionExpired,
+  });
+
+  if (sessionExpired) {
+    moderationView?.disable();
+
+    showModerationNotice(
+      'Entre novamente para consultar ou configurar as regras de moderação.',
+    );
+  }
+}
+
 function showModuleError(module, error) {
   if (sessionExpired) return;
 
@@ -1582,6 +1709,12 @@ function showModuleError(module, error) {
 
   const message = errorText(error);
 
+  if (module === 'moderation') {
+    moderationView?.disable();
+    showModerationNotice(message);
+    return;
+  }
+
   if (module === 'tickets') {
     showTicketNotice(message);
     return;
@@ -1589,6 +1722,21 @@ function showModuleError(module, error) {
 
   if (module === 'roles') {
     showRoleNotice(message);
+    return;
+  }
+
+  if (module === 'announcements') {
+    showAnnouncementNotice(message);
+    return;
+  }
+
+  if (module === 'logs') {
+    showAuditNotice(message);
+    return;
+  }
+
+  if (module === 'eventlogs') {
+    showEventLogNotice(message);
     return;
   }
 
@@ -1676,6 +1824,10 @@ async function initialize() {
       'welcome',
       'tickets',
       'roles',
+      'announcements',
+      'logs',
+      'eventlogs',
+      'moderation',
     ]) {
       showModuleError(module, error);
     }
@@ -1696,6 +1848,10 @@ async function initialize() {
     `${resources.guild.name} • Dashboard da Mabel`;
 
   await Promise.all([
+    loadModeration(guildId).catch((error) => {
+      showModuleError('moderation', error);
+    }),
+
     loadAlerts(guildId).catch((error) => {
       showModuleError('alerts', error);
     }),
@@ -1715,6 +1871,18 @@ async function initialize() {
       showModuleError('tickets', error);
     }),
 
+    loadEventLogs(guildId).catch((error) => {
+      showModuleError('eventlogs', error);
+    }),
+
+    loadAuditLogs(guildId).catch((error) => {
+      showModuleError('logs', error);
+    }),
+
+    loadAnnouncements(guildId).catch((error) => {
+      showModuleError('announcements', error);
+    }),
+
     initializeRolePanels({
       guildId,
       onSessionExpired,
@@ -1724,7 +1892,11 @@ async function initialize() {
   ]);
 }
 
+// A seção de logs precisa existir antes da navegação.
+mountEventLogs();
+
 initializeDashboardNavigation();
 prepareOverview();
 loadEmbedStyles();
+
 void initialize();

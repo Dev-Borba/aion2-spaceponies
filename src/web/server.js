@@ -5,11 +5,16 @@ import { connect } from '../db/index.js';
 import { loadWebConfig } from './config.js';
 import { createAuth } from './auth.js';
 import { createDiscordInstall } from './discord-install.js';
+
 import { createDashboardApi } from './dashboard-api.js';
 import { createDashboardEmbedApi } from './dashboard-embed-api.js';
 import { createDashboardWelcomeApi } from './dashboard-welcome-api.js';
 import { createDashboardTicketApi } from './dashboard-ticket-api.js';
 import { createDashboardRolePanelApi } from './dashboard-role-panel-api.js';
+import { createDashboardAnnouncementApi } from './dashboard-announcement-api.js';
+import { createDashboardAuditApi } from './dashboard-audit-api.js';
+import { createDashboardEventLogApi } from './dashboard-event-log-api.js';
+import { createDashboardModerationApi } from './dashboard-moderation-api.js';
 
 const config = loadWebConfig();
 const auth = createAuth(config);
@@ -50,7 +55,34 @@ const dashboardRolePanelApi = createDashboardRolePanelApi({
   db,
 });
 
-const publicDirectory = new URL('./public/', import.meta.url);
+const dashboardAnnouncementApi = createDashboardAnnouncementApi({
+  config,
+  auth,
+  db,
+});
+
+const dashboardAuditApi = createDashboardAuditApi({
+  config,
+  auth,
+  db,
+});
+
+const dashboardEventLogApi = createDashboardEventLogApi({
+  config,
+  auth,
+  db,
+});
+
+const dashboardModerationApi = createDashboardModerationApi({
+  config,
+  auth,
+  db,
+});
+
+const publicDirectory = new URL(
+  './public/',
+  import.meta.url,
+);
 
 const HTML = 'text/html; charset=utf-8';
 const CSS = 'text/css; charset=utf-8';
@@ -166,6 +198,46 @@ const routes = new Map([
     contentType: JS,
   }],
 
+  ['/announcements.js', {
+    file: 'announcements.js',
+    contentType: JS,
+  }],
+
+  ['/announcements.css', {
+    file: 'announcements.css',
+    contentType: CSS,
+  }],
+
+  ['/audit-logs.js', {
+    file: 'audit-logs.js',
+    contentType: JS,
+  }],
+
+  ['/audit-logs.css', {
+    file: 'audit-logs.css',
+    contentType: CSS,
+  }],
+
+  ['/event-logs.js', {
+    file: 'event-logs.js',
+    contentType: JS,
+  }],
+
+  ['/event-logs.css', {
+    file: 'event-logs.css',
+    contentType: CSS,
+  }],
+
+  ['/moderation.js', {
+    file: 'moderation.js',
+    contentType: JS,
+  }],
+
+  ['/moderation.css', {
+    file: 'moderation.css',
+    contentType: CSS,
+  }],
+
   ['/panel-list.js', {
     file: 'panel-list.js',
     contentType: JS,
@@ -266,7 +338,10 @@ async function handleRequest(request, response) {
   let url;
 
   try {
-    url = new URL(request.url, config.origin);
+    url = new URL(
+      request.url,
+      config.origin,
+    );
   } catch {
     respond(
       request,
@@ -282,63 +357,43 @@ async function handleRequest(request, response) {
     return;
   }
 
-  if (
-    await discordInstall.handle(
-      request,
-      response,
-      url,
-    )
-  ) {
+  if (await discordInstall.handle(request, response, url)) {
     return;
   }
 
-  if (
-    await dashboardEmbedApi.handle(
-      request,
-      response,
-      url,
-    )
-  ) {
+  if (await dashboardEmbedApi.handle(request, response, url)) {
     return;
   }
 
-  if (
-    await dashboardWelcomeApi.handle(
-      request,
-      response,
-      url,
-    )
-  ) {
+  if (await dashboardWelcomeApi.handle(request, response, url)) {
     return;
   }
 
-  if (
-    await dashboardTicketApi.handle(
-      request,
-      response,
-      url,
-    )
-  ) {
+  if (await dashboardTicketApi.handle(request, response, url)) {
     return;
   }
 
-  if (
-    await dashboardRolePanelApi.handle(
-      request,
-      response,
-      url,
-    )
-  ) {
+  if (await dashboardRolePanelApi.handle(request, response, url)) {
     return;
   }
 
-  if (
-    await dashboardApi.handle(
-      request,
-      response,
-      url,
-    )
-  ) {
+  if (await dashboardAnnouncementApi.handle(request, response, url)) {
+    return;
+  }
+
+  if (await dashboardAuditApi.handle(request, response, url)) {
+    return;
+  }
+
+  if (await dashboardEventLogApi.handle(request, response, url)) {
+    return;
+  }
+
+  if (await dashboardModerationApi.handle(request, response, url)) {
+    return;
+  }
+
+  if (await dashboardApi.handle(request, response, url)) {
     return;
   }
 
@@ -364,8 +419,7 @@ async function handleRequest(request, response) {
         response,
         401,
         JSON.stringify({
-          error:
-            'Entre com sua conta Discord para continuar.',
+          error: 'Entre com sua conta Discord para continuar.',
         }),
         JSON_TYPE,
       );
@@ -389,8 +443,9 @@ async function handleRequest(request, response) {
   let route = routes.get(url.pathname);
 
   if (
-    /^\/dashboard\/servers\/\d{17,20}\/?$/
-      .test(url.pathname)
+    /^\/dashboard\/servers\/\d{17,20}\/?$/.test(
+      url.pathname,
+    )
   ) {
     route = {
       file: 'server.html',
@@ -454,7 +509,10 @@ async function handleRequest(request, response) {
 
 const server = createServer((request, response) => {
   void handleRequest(request, response).catch((error) => {
-    console.error('Servidor web:', error.name);
+    console.error(
+      'Servidor web:',
+      error.name,
+    );
 
     if (response.headersSent) {
       response.destroy();

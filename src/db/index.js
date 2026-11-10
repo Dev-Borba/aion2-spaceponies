@@ -18,6 +18,9 @@ export async function connect(url) {
       './welcome-schema.sql',
       './ticket-schema.sql',
       './role-panel-schema.sql',
+      './announcement-schema.sql',
+      './event-log-schema.sql',
+      './moderation-schema.sql',
     ];
 
     const schemas = await Promise.all(
@@ -30,8 +33,7 @@ export async function connect(url) {
 
     await connection.query('BEGIN');
 
-    // Evita que o site e o bot executem os schemas
-    // simultaneamente durante a inicialização.
+    // Serializa as atualizações do schema entre o site e o bot.
     await connection.query(
       'SELECT pg_advisory_xact_lock(78219201)',
     );
@@ -44,11 +46,13 @@ export async function connect(url) {
   } catch (error) {
     if (connection) {
       await connection.query('ROLLBACK').catch(() => {});
+
       connection.release(true);
       connection = null;
     }
 
     await db.end().catch(() => {});
+
     throw error;
   } finally {
     connection?.release();
@@ -102,6 +106,7 @@ export async function mutate(
     return result;
   } catch (error) {
     await connection.query('ROLLBACK').catch(() => {});
+
     throw error;
   } finally {
     connection.release();

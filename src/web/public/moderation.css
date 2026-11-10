@@ -1,0 +1,351 @@
+/* Visibilidade */
+
+#moderacao [hidden] {
+  display: none !important;
+}
+
+/* Mensagens */
+
+#moderacao .moderation-status {
+  margin: 24px 0;
+  color: #eef3fc;
+  line-height: 1.6;
+}
+
+#moderacao .moderation-note,
+#moderacao .moderation-help {
+  margin: 0;
+  color: #9eb0ca;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+#moderacao .moderation-note {
+  margin-top: 20px;
+}
+
+/* Lista compartilhada */
+
+#moderacao .mabel-panel-list__badge[data-state="active"] {
+  border-color: #60744a;
+  background: #293c28;
+  color: #c9e78a;
+}
+
+#moderacao .mabel-panel-list__badge[data-state="inactive"] {
+  border-color: #52627b;
+  background: #243148;
+  color: #d1daea;
+}
+
+#moderacao .mabel-panel-list__menu[open] {
+  z-index: 25;
+}
+
+#moderacao .mabel-panel-list__menu-trigger[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Estrutura do editor */
+
+#moderacao .moderation-editor {
+  margin-top: 24px;
+}
+
+#moderacao .moderation-form {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+#moderacao .moderation-editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
+  align-items: start;
+  gap: 24px;
+  min-width: 0;
+}
+
+#moderacao .moderation-fields {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+#moderacao .moderation-card {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 24px;
+  border: 1px solid #30435d;
+  border-radius: 16px;
+  background: #1c293c;
+}
+
+#moderacao .moderation-card h3 {
+  margin: 0;
+  color: #eef3fc;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* Campos */
+
+#moderacao .moderation-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+#moderacao .moderation-field > label {
+  color: #d6e2f2;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+#moderacao .moderation-field input[type="text"],
+#moderacao .moderation-field input[type="number"],
+#moderacao .moderation-field input[type="search"],
+#moderacao .moderation-field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #425773;
+  border-radius: 10px;
+  background: #162334;
+  color: #eef3fc;
+  font: inherit;
+  line-height: 1.5;
+}
+
+#moderacao .moderation-field input::placeholder {
+  color: #879bb7;
+  opacity: 1;
+}
+
+#moderacao .moderation-field select option {
+  background: #162334;
+  color: #eef3fc;
+}
+
+#moderacao .moderation-field input:focus-visible,
+#moderacao .moderation-field select:focus-visible {
+  outline: 2px solid #b5d85b;
+  outline-offset: 3px;
+  border-color: #b5d85b;
+}
+
+#moderacao .moderation-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Ativação da regra */
+
+#moderacao .moderation-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #eef3fc;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+#moderacao .moderation-toggle input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #b5d85b;
+}
+
+#moderacao .moderation-toggle input:focus-visible {
+  outline: 2px solid #b5d85b;
+  outline-offset: 4px;
+}
+
+/* Exceções por canal e cargo */
+
+#moderacao .moderation-exemptions {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+#moderacao .moderation-exemptions-title {
+  margin: 0;
+  color: #d6e2f2;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+#moderacao .moderation-checklist {
+  display: grid;
+  gap: 4px;
+  max-height: 240px;
+  min-width: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid #354b65;
+  border-radius: 10px;
+  background: #162334;
+  scrollbar-width: thin;
+}
+
+#moderacao .moderation-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 8px;
+  border-radius: 6px;
+  color: #d6e2f2;
+  font-size: 14px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+#moderacao .moderation-check:hover {
+  background: #24334a;
+}
+
+#moderacao .moderation-check input {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin: 3px 0 0;
+  accent-color: #b5d85b;
+}
+
+#moderacao .moderation-check span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#moderacao .moderation-check input:focus-visible {
+  outline: 2px solid #b5d85b;
+  outline-offset: 3px;
+}
+
+#moderacao .moderation-checklist-empty {
+  margin: 0;
+  padding: 12px;
+  color: #9eb0ca;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Resumo da configuração */
+
+#moderacao .moderation-preview {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 24px;
+  border: 1px solid #30435d;
+  border-radius: 16px;
+  background: #1c293c;
+}
+
+#moderacao .moderation-preview-label {
+  margin: 0;
+  color: #9eb0ca;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#moderacao .moderation-preview h3 {
+  margin: 0;
+  color: #eef3fc;
+  font-size: 18px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#moderacao .moderation-preview dl {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+#moderacao .moderation-preview dl > div {
+  display: grid;
+  gap: 5px;
+}
+
+#moderacao .moderation-preview dt {
+  color: #9eb0ca;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#moderacao .moderation-preview dd {
+  margin: 0;
+  color: #eef3fc;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* Ações */
+
+#moderacao .moderation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+#moderacao .moderation-actions > button {
+  min-height: 44px;
+}
+
+#moderacao button:disabled,
+#moderacao input:disabled,
+#moderacao select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Responsividade */
+
+@media (max-width: 1000px) {
+  #moderacao .moderation-editor-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  #moderacao .moderation-card,
+  #moderacao .moderation-preview {
+    padding: 18px;
+  }
+
+  #moderacao .moderation-field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #moderacao .moderation-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #moderacao .moderation-actions > button {
+    width: 100%;
+  }
+}

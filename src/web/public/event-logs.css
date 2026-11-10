@@ -1,0 +1,689 @@
+/* Visibilidade */
+
+#logs-servidor [hidden] {
+  display: none !important;
+}
+
+/* Cabeçalho */
+
+#logs-servidor > h2 {
+  margin-bottom: 16px;
+}
+
+#logs-servidor > h2 + p {
+  color: #a5b8cf;
+  line-height: 1.7;
+}
+
+#logs-servidor .event-log-save-status {
+  margin: 24px 0;
+  color: #edf3fb;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Estrutura */
+
+#logs-servidor .event-log-module {
+  min-width: 0;
+}
+
+#logs-servidor .event-log-module > div:not(.event-log-editor) {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+#logs-servidor .event-log-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+#logs-servidor .event-log-field > label {
+  color: #a9bfd7;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Campos */
+
+#logs-servidor .event-log-field input[type="search"],
+#logs-servidor .event-log-field input[type="text"],
+#logs-servidor .event-log-field select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #354b65;
+  border-radius: 10px;
+  background: #192637;
+  color: #edf3fb;
+  font: inherit;
+  line-height: 1.5;
+}
+
+#logs-servidor .event-log-field input::placeholder {
+  color: #829bb8;
+  opacity: 1;
+}
+
+#logs-servidor .event-log-field input:focus-visible,
+#logs-servidor .event-log-field select:focus-visible {
+  outline: 2px solid #b4d957;
+  outline-offset: 3px;
+  border-color: #b4d957;
+}
+
+#logs-servidor .event-log-field select option {
+  background: #192637;
+  color: #edf3fb;
+}
+
+#logs-servidor input:disabled,
+#logs-servidor select:disabled,
+#logs-servidor button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Textos auxiliares */
+
+#logs-servidor .event-log-help {
+  margin: 0;
+  color: #91aaca;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#logs-servidor .event-log-note {
+  margin: 8px 0 0;
+  color: #91aaca;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* Criar configuração */
+
+#logs-servidor button.mabel-panel-list__create {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 13px 18px;
+  border: 1px dashed #647c3f;
+  border-radius: 12px;
+  background: transparent;
+  color: #b4d957;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+#logs-servidor button.mabel-panel-list__create:hover:not(:disabled) {
+  border-color: #b4d957;
+  background: rgb(180 217 87 / 7%);
+}
+
+#logs-servidor button.mabel-panel-list__create:focus-visible {
+  outline: 2px solid #b4d957;
+  outline-offset: 3px;
+}
+
+/* Lista de configurações */
+
+#logs-servidor .mabel-panel-list__items {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+#logs-servidor .mabel-panel-list__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 62px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #344a64;
+  border-radius: 12px;
+  background: #1c293c;
+}
+
+#logs-servidor .mabel-panel-list__content {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+#logs-servidor .mabel-panel-list__content > strong {
+  color: #edf3fb;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#logs-servidor .mabel-panel-list__content > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#logs-servidor .mabel-panel-list__badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 3px 7px;
+  border: 1px solid #53647e;
+  border-radius: 4px;
+  background: #27354b;
+  color: #c6d6eb;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+#logs-servidor .mabel-panel-list__empty {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 24px 18px;
+  border: 1px solid #344a64;
+  border-radius: 12px;
+  color: #91aaca;
+  text-align: center;
+  line-height: 1.7;
+}
+
+/* Menu de ações */
+
+#logs-servidor .mabel-panel-list__menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+#logs-servidor .mabel-panel-list__menu[open] {
+  z-index: 25;
+}
+
+#logs-servidor .mabel-panel-list__menu > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #c4d6ec;
+  font-size: 24px;
+  line-height: 1;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+#logs-servidor .mabel-panel-list__menu > summary::marker {
+  content: "";
+}
+
+#logs-servidor .mabel-panel-list__menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+#logs-servidor .mabel-panel-list__menu > summary:hover,
+#logs-servidor .mabel-panel-list__menu[open] > summary {
+  border-color: #425975;
+  background: #26374d;
+}
+
+#logs-servidor .mabel-panel-list__menu > summary:focus-visible {
+  outline: 2px solid #b4d957;
+  outline-offset: 2px;
+}
+
+#logs-servidor .mabel-panel-list__menu > summary[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Compatibilidade com o menu da interface anterior */
+
+#logs-servidor .mabel-panel-list__menu > button {
+  position: absolute;
+  right: 0;
+  z-index: 26;
+  display: block;
+  box-sizing: border-box;
+  width: 210px;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid #425975;
+  border-radius: 0;
+  background: #203047;
+  color: #edf3fb;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+#logs-servidor .mabel-panel-list__menu > button:nth-of-type(1) {
+  top: calc(100% + 6px);
+  border-radius: 8px 8px 0 0;
+}
+
+#logs-servidor .mabel-panel-list__menu > button:nth-of-type(2) {
+  top: calc(100% + 49px);
+  border-radius: 0 0 8px 8px;
+  color: #ffaaaa;
+  box-shadow: 0 12px 24px rgb(0 0 0 / 22%);
+}
+
+#logs-servidor .mabel-panel-list__menu > button:hover:not(:disabled) {
+  background: #2b405c;
+}
+
+#logs-servidor .mabel-panel-list__menu > button:focus-visible {
+  z-index: 27;
+  outline: 2px solid #b4d957;
+  outline-offset: -3px;
+}
+
+#logs-servidor .event-log-module > div:not(.event-log-editor) > button:not(.mabel-panel-list__create) {
+  justify-self: start;
+  min-height: 44px;
+  margin: 4px 0 0;
+}
+
+/* Editor */
+
+#logs-servidor .event-log-editor {
+  margin-top: 24px;
+}
+
+#logs-servidor .event-log-form,
+#logs-servidor .event-log-fields {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+#logs-servidor .event-log-fields fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#logs-servidor .event-log-legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#logs-servidor .event-log-channel-block {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid #344a64;
+  border-radius: 14px;
+  background: #1c293c;
+}
+
+#logs-servidor .event-log-channel-block h3 {
+  margin: 0;
+  color: #edf3fb;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* Busca e resumo dos eventos */
+
+#logs-servidor .event-log-catalog-tools {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+#logs-servidor .event-log-catalog-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#logs-servidor .event-log-catalog-actions > button {
+  min-height: 40px;
+}
+
+#logs-servidor .event-log-catalog-count {
+  margin: 0;
+  color: #a9bfd7;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#logs-servidor .event-log-catalog-empty {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid #344a64;
+  border-radius: 12px;
+  color: #91aaca;
+  text-align: center;
+  line-height: 1.7;
+}
+
+/* Categorias recolhíveis */
+
+#logs-servidor .event-log-categories {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+#logs-servidor .event-log-category {
+  min-width: 0;
+  border: 1px solid #344a64;
+  border-radius: 12px;
+  background: #1c293c;
+}
+
+#logs-servidor .event-log-category > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  color: #edf3fb;
+  list-style: none;
+  cursor: pointer;
+}
+
+#logs-servidor .event-log-category > summary::marker {
+  content: "";
+}
+
+#logs-servidor .event-log-category > summary::-webkit-details-marker {
+  display: none;
+}
+
+#logs-servidor .event-log-category > summary::after {
+  flex: 0 0 auto;
+  color: #b4d957;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  content: "+";
+}
+
+#logs-servidor .event-log-category[open] > summary::after {
+  content: "−";
+}
+
+#logs-servidor .event-log-category > summary:hover {
+  background: #223249;
+}
+
+#logs-servidor .event-log-category > summary:focus-visible {
+  outline: 2px solid #b4d957;
+  outline-offset: 3px;
+}
+
+#logs-servidor .event-log-category[open] > summary {
+  border-bottom: 1px solid #344a64;
+  border-radius: 12px 12px 0 0;
+}
+
+#logs-servidor .event-log-category-heading {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+#logs-servidor .event-log-category-name {
+  color: #edf3fb;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+#logs-servidor .event-log-category-count {
+  color: #91aaca;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+#logs-servidor .event-log-category-body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+}
+
+/* Eventos */
+
+#logs-servidor .event-log-events {
+  display: grid;
+  gap: 18px;
+}
+
+#logs-servidor .event-log-event {
+  min-width: 0;
+  border: 1px solid #344a64;
+  border-radius: 12px;
+  background: #1c293c;
+}
+
+#logs-servidor .event-log-category-body .event-log-event {
+  background: #172436;
+}
+
+#logs-servidor .event-log-event__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+}
+
+#logs-servidor .event-log-event__heading {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+#logs-servidor .event-log-event__title {
+  margin: 0;
+  color: #edf3fb;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+#logs-servidor .event-log-event__description {
+  margin: 0;
+  color: #a5b8cf;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#logs-servidor .event-log-event__body {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border-top: 1px solid #304259;
+}
+
+#logs-servidor .event-log-event__destination {
+  margin: 0;
+  color: #91aaca;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Interruptores */
+
+#logs-servidor .event-log-switch {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 26px;
+  cursor: pointer;
+}
+
+#logs-servidor .event-log-switch__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#logs-servidor .event-log-switch__track {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #52657e;
+  border-radius: 999px;
+  background: #40516a;
+}
+
+#logs-servidor .event-log-switch__track::before {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  content: "";
+  transition: transform 150ms ease;
+}
+
+#logs-servidor .event-log-switch__input:checked + .event-log-switch__track {
+  border-color: #b4d957;
+  background: #91b943;
+}
+
+#logs-servidor .event-log-switch__input:checked + .event-log-switch__track::before {
+  transform: translateX(20px);
+}
+
+#logs-servidor .event-log-switch__input:focus-visible + .event-log-switch__track {
+  outline: 2px solid #b4d957;
+  outline-offset: 3px;
+}
+
+#logs-servidor .event-log-switch__input:disabled {
+  cursor: not-allowed;
+}
+
+#logs-servidor .event-log-switch__input:disabled + .event-log-switch__track {
+  opacity: 0.55;
+}
+
+/* Ações do editor */
+
+#logs-servidor .event-log-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+#logs-servidor .event-log-actions > button {
+  min-height: 44px;
+}
+
+/* Celular */
+
+@media (max-width: 600px) {
+  #logs-servidor .mabel-panel-list__item {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  #logs-servidor .mabel-panel-list__content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  #logs-servidor .mabel-panel-list__menu > button {
+    width: 190px;
+  }
+
+  #logs-servidor .event-log-channel-block {
+    padding: 16px;
+  }
+
+  #logs-servidor .event-log-event__header {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  #logs-servidor .event-log-event__body {
+    padding: 16px;
+  }
+
+  #logs-servidor .event-log-category > summary {
+    padding: 16px;
+  }
+
+  #logs-servidor .event-log-category-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #logs-servidor .event-log-category-body {
+    padding: 12px;
+  }
+
+  #logs-servidor .event-log-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #logs-servidor .event-log-actions > button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #logs-servidor .event-log-switch__track::before {
+    transition: none;
+  }
+}
