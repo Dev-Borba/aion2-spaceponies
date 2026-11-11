@@ -15,6 +15,8 @@ import { createDashboardAnnouncementApi } from './dashboard-announcement-api.js'
 import { createDashboardAuditApi } from './dashboard-audit-api.js';
 import { createDashboardEventLogApi } from './dashboard-event-log-api.js';
 import { createDashboardModerationApi } from './dashboard-moderation-api.js';
+import { createDashboardModerationCaseApi } from './dashboard-moderation-case-api.js';
+import { createDashboardLeaveApi } from './dashboard-leave-api.js';
 
 const config = loadWebConfig();
 const auth = createAuth(config);
@@ -79,6 +81,18 @@ const dashboardModerationApi = createDashboardModerationApi({
   db,
 });
 
+const dashboardModerationCaseApi = createDashboardModerationCaseApi({
+  config,
+  auth,
+  db,
+});
+
+const dashboardLeaveApi = createDashboardLeaveApi({
+  config,
+  auth,
+  db,
+});
+
 const publicDirectory = new URL(
   './public/',
   import.meta.url,
@@ -128,6 +142,11 @@ const routes = new Map([
 
   ['/styles.css', {
     file: 'styles.css',
+    contentType: CSS,
+  }],
+
+  ['/theme.css', {
+    file: 'theme.css',
     contentType: CSS,
   }],
 
@@ -238,6 +257,26 @@ const routes = new Map([
     contentType: CSS,
   }],
 
+  ['/moderation-cases.js', {
+    file: 'moderation-cases.js',
+    contentType: JS,
+  }],
+
+  ['/moderation-cases.css', {
+    file: 'moderation-cases.css',
+    contentType: CSS,
+  }],
+
+  ['/leave.js', {
+    file: 'leave.js',
+    contentType: JS,
+  }],
+
+  ['/leave.css', {
+    file: 'leave.css',
+    contentType: CSS,
+  }],
+
   ['/panel-list.js', {
     file: 'panel-list.js',
     contentType: JS,
@@ -282,7 +321,9 @@ function respond(
   });
 
   response.end(
-    request.method === 'HEAD' ? undefined : body,
+    request.method === 'HEAD'
+      ? undefined
+      : body,
   );
 }
 
@@ -332,7 +373,35 @@ function applySecurityHeaders(response) {
   );
 }
 
-async function handleRequest(request, response) {
+// Aplica a identidade visual nas páginas HTML.
+// O CSS entra no cabeçalho para carregar antes
+// da apresentação do conteúdo.
+function applyTheme(content) {
+  let html = content.toString('utf8');
+
+  html = html.replace(
+    /<meta\b(?=[^>]*\bname\s*=\s*["']theme-color["'])[^>]*>/gi,
+    '<meta name="theme-color" content="#0b1020">',
+  );
+
+  const alreadyLinked =
+    /<link\b[^>]*\bhref\s*=\s*["']\/theme\.css(?:\?[^"']*)?["']/i
+      .test(html);
+
+  if (!alreadyLinked) {
+    html = html.replace(
+      /<\/head\s*>/i,
+      '  <link rel="stylesheet" href="/theme.css">\n</head>',
+    );
+  }
+
+  return html;
+}
+
+async function handleRequest(
+  request,
+  response,
+) {
   applySecurityHeaders(response);
 
   let url;
@@ -353,52 +422,145 @@ async function handleRequest(request, response) {
     return;
   }
 
-  if (await auth.handle(request, response, url)) {
+  if (
+    await auth.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
     return;
   }
 
-  if (await discordInstall.handle(request, response, url)) {
+  if (
+    await discordInstall.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
     return;
   }
 
-  if (await dashboardEmbedApi.handle(request, response, url)) {
+  if (
+    await dashboardEmbedApi.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
     return;
   }
 
-  if (await dashboardWelcomeApi.handle(request, response, url)) {
+  if (
+    await dashboardWelcomeApi.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
     return;
   }
 
-  if (await dashboardTicketApi.handle(request, response, url)) {
+  if (
+    await dashboardTicketApi.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
     return;
   }
 
-  if (await dashboardRolePanelApi.handle(request, response, url)) {
+  if (
+    await dashboardRolePanelApi.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
     return;
   }
 
-  if (await dashboardAnnouncementApi.handle(request, response, url)) {
+  if (
+    await dashboardAnnouncementApi.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
     return;
   }
 
-  if (await dashboardAuditApi.handle(request, response, url)) {
+  if (
+    await dashboardAuditApi.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
     return;
   }
 
-  if (await dashboardEventLogApi.handle(request, response, url)) {
+  if (
+    await dashboardEventLogApi.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
     return;
   }
 
-  if (await dashboardModerationApi.handle(request, response, url)) {
+  if (
+    await dashboardLeaveApi.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
     return;
   }
 
-  if (await dashboardApi.handle(request, response, url)) {
+  if (
+    await dashboardModerationCaseApi.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
     return;
   }
 
-  if (!['GET', 'HEAD'].includes(request.method)) {
-    response.setHeader('Allow', 'GET, HEAD');
+  if (
+    await dashboardModerationApi.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
+    return;
+  }
+
+  if (
+    await dashboardApi.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
+    return;
+  }
+
+  if (
+    !['GET', 'HEAD'].includes(
+      request.method,
+    )
+  ) {
+    response.setHeader(
+      'Allow',
+      'GET, HEAD',
+    );
 
     respond(
       request,
@@ -411,7 +573,9 @@ async function handleRequest(request, response) {
   }
 
   if (url.pathname === '/api/me') {
-    const session = auth.getSession(request);
+    const session = auth.getSession(
+      request,
+    );
 
     if (!session) {
       respond(
@@ -419,7 +583,8 @@ async function handleRequest(request, response) {
         response,
         401,
         JSON.stringify({
-          error: 'Entre com sua conta Discord para continuar.',
+          error:
+            'Entre com sua conta Discord para continuar.',
         }),
         JSON_TYPE,
       );
@@ -440,7 +605,9 @@ async function handleRequest(request, response) {
     return;
   }
 
-  let route = routes.get(url.pathname);
+  let route = routes.get(
+    url.pathname,
+  );
 
   if (
     /^\/dashboard\/servers\/\d{17,20}\/?$/.test(
@@ -469,7 +636,11 @@ async function handleRequest(request, response) {
     route.protected &&
     !auth.getSession(request)
   ) {
-    redirect(response, '/auth/discord');
+    redirect(
+      response,
+      '/auth/discord',
+    );
+
     return;
   }
 
@@ -482,7 +653,9 @@ async function handleRequest(request, response) {
   let content;
 
   try {
-    content = await readFile(fileUrl);
+    content = await readFile(
+      fileUrl,
+    );
   } catch (error) {
     if (error.code === 'ENOENT') {
       respond(
@@ -498,6 +671,10 @@ async function handleRequest(request, response) {
     throw error;
   }
 
+  if (route.contentType === HTML) {
+    content = applyTheme(content);
+  }
+
   respond(
     request,
     response,
@@ -507,26 +684,31 @@ async function handleRequest(request, response) {
   );
 }
 
-const server = createServer((request, response) => {
-  void handleRequest(request, response).catch((error) => {
-    console.error(
-      'Servidor web:',
-      error.name,
-    );
-
-    if (response.headersSent) {
-      response.destroy();
-      return;
-    }
-
-    respond(
+const server = createServer(
+  (request, response) => {
+    void handleRequest(
       request,
       response,
-      500,
-      'Não foi possível concluir a solicitação.',
-    );
-  });
-});
+    ).catch((error) => {
+      console.error(
+        'Servidor web:',
+        error.name,
+      );
+
+      if (response.headersSent) {
+        response.destroy();
+        return;
+      }
+
+      respond(
+        request,
+        response,
+        500,
+        'Não foi possível concluir a solicitação.',
+      );
+    });
+  },
+);
 
 server.requestTimeout = 15_000;
 server.headersTimeout = 10_000;
@@ -546,11 +728,15 @@ server.on('error', (error) => {
   });
 });
 
-server.listen(config.port, '0.0.0.0', () => {
-  console.log(
-    `Mabel • Site e dashboard: ${config.origin}`,
-  );
-});
+server.listen(
+  config.port,
+  '0.0.0.0',
+  () => {
+    console.log(
+      `Mabel • Site e dashboard: ${config.origin}`,
+    );
+  },
+);
 
 let stopping = false;
 
@@ -559,7 +745,9 @@ function stop() {
 
   stopping = true;
 
-  console.log('Encerrando o servidor web...');
+  console.log(
+    'Encerrando o servidor web...',
+  );
 
   server.close(() => {
     void db.end().catch(() => {

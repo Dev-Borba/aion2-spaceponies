@@ -12,15 +12,27 @@ import { handle } from './commands/handler.js';
 import { handleShugo } from './commands/shugo-handler.js';
 import { handlePt } from './commands/pt-handler.js';
 
+import {
+  handleModerationCases,
+} from './commands/moderation-case-handler.js';
+
 import { tick } from './services/alerts.js';
 import { startShugoJobs } from './services/shugo-jobs.js';
+
+// Mantido desativado até a etapa de integração com o Discord.
+const MODERATION_CASE_COMMANDS_ENABLED = false;
 
 const cfg = config();
 const db = await connect(cfg.databaseUrl);
 
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds],
-  allowedMentions: { parse: [] },
+  intents: [
+    GatewayIntentBits.Guilds,
+  ],
+
+  allowedMentions: {
+    parse: [],
+  },
 });
 
 const activeInteractions = new Set();
@@ -36,7 +48,10 @@ async function runPoll() {
     // O Shugo utiliza seu próprio agendador.
     await tick(db, client, cfg.guildId);
   } catch (error) {
-    console.error('Agendador manual:', error.name);
+    console.error(
+      'Agendador manual:',
+      error.name,
+    );
   }
 }
 
@@ -56,6 +71,7 @@ client.once(Events.ClientReady, () => {
   );
 
   poll();
+
   timer = setInterval(poll, 15_000);
 
   stopShugoJobs = startShugoJobs({
@@ -67,20 +83,56 @@ client.once(Events.ClientReady, () => {
 async function processInteraction(interaction) {
   try {
     // A PT recebe comandos e botões.
-    const ptHandled = await handlePt(interaction, db);
+    const ptHandled = await handlePt(
+      interaction,
+      db,
+    );
 
     if (ptHandled) return;
 
     // Os outros handlers recebem apenas comandos de barra.
     if (!interaction.isChatInputCommand()) return;
 
+    if (
+      ['advertir', 'casos'].includes(
+        interaction.commandName,
+      )
+    ) {
+      if (!MODERATION_CASE_COMMANDS_ENABLED) {
+        await interaction.reply({
+          content:
+            'Os comandos de advertências e casos ' +
+            'ainda estão em preparação.',
+
+          flags: MessageFlags.Ephemeral,
+
+          allowedMentions: {
+            parse: [],
+          },
+        });
+
+        return;
+      }
+
+      await handleModerationCases(
+        interaction,
+        db,
+      );
+
+      return;
+    }
+
     if (interaction.commandName === 'shugo') {
       if (!interaction.inGuild()) {
         await interaction.reply({
           content:
             'Use este comando dentro de um servidor Discord.',
+
           flags: MessageFlags.Ephemeral,
-          allowedMentions: { parse: [] },
+
+          allowedMentions: {
+            parse: [],
+          },
         });
 
         return;
@@ -100,9 +152,16 @@ async function processInteraction(interaction) {
     }
 
     // Preserva os comandos manuais existentes.
-    await handle(interaction, db, cfg.guildId);
+    await handle(
+      interaction,
+      db,
+      cfg.guildId,
+    );
   } catch (error) {
-    console.error('Interação:', error.name);
+    console.error(
+      'Interação:',
+      error.name,
+    );
 
     if (!interaction.isRepliable()) return;
 
@@ -118,18 +177,27 @@ async function processInteraction(interaction) {
         : 'Não consegui concluir. Verifique a configuração e os logs.';
 
     try {
-      if (interaction.deferred || interaction.replied) {
+      if (
+        interaction.deferred ||
+        interaction.replied
+      ) {
         await interaction.editReply({
           content: message,
           embeds: [],
           components: [],
-          allowedMentions: { parse: [] },
+
+          allowedMentions: {
+            parse: [],
+          },
         });
       } else {
         await interaction.reply({
           content: message,
           flags: MessageFlags.Ephemeral,
-          allowedMentions: { parse: [] },
+
+          allowedMentions: {
+            parse: [],
+          },
         });
       }
     } catch {
@@ -140,40 +208,50 @@ async function processInteraction(interaction) {
   }
 }
 
-client.on(Events.InteractionCreate, (interaction) => {
-  if (stopping) return;
+client.on(
+  Events.InteractionCreate,
+  (interaction) => {
+    if (stopping) return;
 
-  const task = processInteraction(interaction);
+    const task = processInteraction(interaction);
 
-  activeInteractions.add(task);
+    activeInteractions.add(task);
 
-  void task.then(
-    () => {
-      activeInteractions.delete(task);
-    },
-    (error) => {
-      activeInteractions.delete(task);
+    void task.then(
+      () => {
+        activeInteractions.delete(task);
+      },
+      (error) => {
+        activeInteractions.delete(task);
 
-      console.error(
-        'Falha inesperada na interação:',
-        error.name,
-      );
-    },
-  );
-});
+        console.error(
+          'Falha inesperada na interação:',
+          error.name,
+        );
+      },
+    );
+  },
+);
 
 client.on(Events.Error, (error) => {
-  console.error('Discord:', error.name);
+  console.error(
+    'Discord:',
+    error.name,
+  );
 });
 
 async function stop(exitCode = 0) {
   if (stopping) return;
 
   stopping = true;
+
   clearInterval(timer);
 
   const shutdownTimeout = setTimeout(() => {
-    console.error('Encerramento excedeu o tempo limite.');
+    console.error(
+      'Encerramento excedeu o tempo limite.',
+    );
+
     process.exit(1);
   }, 8_000);
 
@@ -187,14 +265,20 @@ async function stop(exitCode = 0) {
     ]);
 
     client.destroy();
+
     await db.end();
   } catch (error) {
-    console.error('Encerramento:', error.name);
+    console.error(
+      'Encerramento:',
+      error.name,
+    );
 
     client.destroy();
+
     exitCode = 1;
   } finally {
     clearTimeout(shutdownTimeout);
+
     process.exit(exitCode);
   }
 }
@@ -210,6 +294,10 @@ process.once('SIGTERM', () => {
 try {
   await client.login(cfg.token);
 } catch (error) {
-  console.error('Login do Discord:', error.name);
+  console.error(
+    'Login do Discord:',
+    error.name,
+  );
+
   await stop(1);
 }

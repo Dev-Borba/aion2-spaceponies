@@ -21,11 +21,16 @@ export async function connect(url) {
       './announcement-schema.sql',
       './event-log-schema.sql',
       './moderation-schema.sql',
+      './moderation-case-schema.sql',
+      './leave-schema.sql',
     ];
 
     const schemas = await Promise.all(
       schemaFiles.map((file) =>
-        readFile(new URL(file, import.meta.url), 'utf8'),
+        readFile(
+          new URL(file, import.meta.url),
+          'utf8',
+        ),
       ),
     );
 
@@ -33,7 +38,8 @@ export async function connect(url) {
 
     await connection.query('BEGIN');
 
-    // Serializa as atualizações do schema entre o site e o bot.
+    // Evita que o site e o bot alterem
+    // a estrutura do banco ao mesmo tempo.
     await connection.query(
       'SELECT pg_advisory_xact_lock(78219201)',
     );
@@ -45,7 +51,9 @@ export async function connect(url) {
     await connection.query('COMMIT');
   } catch (error) {
     if (connection) {
-      await connection.query('ROLLBACK').catch(() => {});
+      await connection
+        .query('ROLLBACK')
+        .catch(() => {});
 
       connection.release(true);
       connection = null;
@@ -75,7 +83,10 @@ export async function mutate(
   try {
     await connection.query('BEGIN');
 
-    const result = await connection.query(sql, values);
+    const result = await connection.query(
+      sql,
+      values,
+    );
 
     if (!result.rowCount) {
       throw new Error(
@@ -105,7 +116,9 @@ export async function mutate(
 
     return result;
   } catch (error) {
-    await connection.query('ROLLBACK').catch(() => {});
+    await connection
+      .query('ROLLBACK')
+      .catch(() => {});
 
     throw error;
   } finally {

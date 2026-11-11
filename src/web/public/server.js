@@ -8,9 +8,19 @@ import { initializeAuditLogs } from './audit-logs.js';
 import { initializeModeration } from './moderation.js';
 
 import {
+  initializeModerationCases,
+  mountModerationCases,
+} from './moderation-cases.js';
+
+import {
   initializeEventLogs,
   mountEventLogs,
 } from './event-logs.js';
+
+import {
+  initializeLeaveEditor,
+  mountLeave,
+} from './leave.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -18,8 +28,11 @@ let events = [];
 let resources = null;
 let csrfToken = null;
 let sessionExpired = false;
+
 let alertView = null;
 let moderationView = null;
+let moderationCaseView = null;
+let leaveView = null;
 
 function loadEmbedStyles() {
   if (document.querySelector('link[data-embed-editor]')) {
@@ -229,6 +242,24 @@ function showModerationNotice(message) {
   );
 }
 
+function showModerationCaseNotice(message) {
+  showPanelNotice(
+    'casos-moderacao',
+    'moderation-cases-title',
+    'Advertências e casos',
+    message,
+  );
+}
+
+function showLeaveNotice(message) {
+  showPanelNotice(
+    'mensagens-saida',
+    'leave-title',
+    'Mensagens de saída',
+    message,
+  );
+}
+
 function showSessionError(message) {
   sessionExpired = true;
   csrfToken = null;
@@ -245,6 +276,8 @@ function showSessionError(message) {
 
   alertView?.disable();
   moderationView?.disable();
+  moderationCaseView?.disable();
+  leaveView?.disable();
 
   byId('alerts-content').hidden = true;
 
@@ -281,6 +314,14 @@ function showSessionError(message) {
 
   showModerationNotice(
     'Entre novamente para consultar ou configurar as regras de moderação.',
+  );
+
+  showModerationCaseNotice(
+    'Entre novamente para consultar ou preparar casos de moderação.',
+  );
+
+  showLeaveNotice(
+    'Entre novamente para consultar ou configurar as mensagens de saída.',
   );
 
   openOverview();
@@ -1699,6 +1740,40 @@ async function loadModeration(guildId) {
   }
 }
 
+async function loadModerationCases(guildId) {
+  if (sessionExpired) return;
+
+  moderationCaseView = await initializeModerationCases({
+    guildId,
+    onSessionExpired,
+  });
+
+  if (sessionExpired) {
+    moderationCaseView?.disable();
+
+    showModerationCaseNotice(
+      'Entre novamente para consultar ou preparar casos de moderação.',
+    );
+  }
+}
+
+async function loadLeave(guildId) {
+  if (sessionExpired) return;
+
+  leaveView = await initializeLeaveEditor({
+    guildId,
+    onSessionExpired,
+  });
+
+  if (sessionExpired) {
+    leaveView?.disable();
+
+    showLeaveNotice(
+      'Entre novamente para consultar ou configurar as mensagens de saída.',
+    );
+  }
+}
+
 function showModuleError(module, error) {
   if (sessionExpired) return;
 
@@ -1708,6 +1783,18 @@ function showModuleError(module, error) {
   }
 
   const message = errorText(error);
+
+  if (module === 'leave') {
+    leaveView?.disable();
+    showLeaveNotice(message);
+    return;
+  }
+
+  if (module === 'moderationcases') {
+    moderationCaseView?.disable();
+    showModerationCaseNotice(message);
+    return;
+  }
 
   if (module === 'moderation') {
     moderationView?.disable();
@@ -1828,6 +1915,8 @@ async function initialize() {
       'logs',
       'eventlogs',
       'moderation',
+      'moderationcases',
+      'leave',
     ]) {
       showModuleError(module, error);
     }
@@ -1848,6 +1937,14 @@ async function initialize() {
     `${resources.guild.name} • Dashboard da Mabel`;
 
   await Promise.all([
+    loadLeave(guildId).catch((error) => {
+      showModuleError('leave', error);
+    }),
+
+    loadModerationCases(guildId).catch((error) => {
+      showModuleError('moderationcases', error);
+    }),
+
     loadModeration(guildId).catch((error) => {
       showModuleError('moderation', error);
     }),
@@ -1892,8 +1989,10 @@ async function initialize() {
   ]);
 }
 
-// A seção de logs precisa existir antes da navegação.
+// As seções dinâmicas precisam existir antes da navegação.
 mountEventLogs();
+mountModerationCases();
+mountLeave();
 
 initializeDashboardNavigation();
 prepareOverview();

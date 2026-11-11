@@ -6,10 +6,11 @@ const PREFIXES = Object.freeze({
   tickets: ['ticket.panel.'],
   roles: ['role.panel.'],
   welcome: ['welcome.'],
+  leave: ['leave.'],
   autorole: ['autorole.'],
   alerts: ['shugo.alert.', 'shugo.embed.'],
   eventlogs: ['eventlog.'],
-  moderation: ['moderation.rule.'],
+  moderation: ['moderation.'],
 });
 
 export const auditModules = Object.freeze([
@@ -32,6 +33,10 @@ export const auditModules = Object.freeze([
   {
     id: 'welcome',
     name: 'Boas-vindas',
+  },
+  {
+    id: 'leave',
+    name: 'Mensagens de saída',
   },
   {
     id: 'autorole',
@@ -100,6 +105,15 @@ const LABELS = Object.freeze({
   'welcome.settings.configure':
     'Configurações de entrada alteradas',
 
+  'leave.settings.create':
+    'Configuração de mensagem de saída criada',
+
+  'leave.settings.update':
+    'Configuração de mensagem de saída editada',
+
+  'leave.settings.delete':
+    'Configuração de mensagem de saída excluída',
+
   'autorole.settings.create':
     'Configuração de cargo automático criada',
 
@@ -126,6 +140,21 @@ const LABELS = Object.freeze({
 
   'eventlog.settings.delete':
     'Configuração de logs do servidor excluída',
+
+  'moderation.case.create':
+    'Rascunho de caso de moderação criado',
+
+  'moderation.case.update':
+    'Rascunho de caso de moderação editado',
+
+  'moderation.case.delete':
+    'Rascunho de caso de moderação excluído',
+
+  'moderation.case.apply':
+    'Advertência registrada',
+
+  'moderation.case.revoke':
+    'Advertência revogada',
 
   'moderation.rule.create':
     'Regra de moderação criada',
@@ -161,7 +190,9 @@ function validateCursor(before) {
     !/^[1-9]\d{0,18}$/.test(before) ||
     BigInt(before) > MAX_ID
   ) {
-    fail('Paginação inválida. Atualize os registros.');
+    fail(
+      'Paginação inválida. Atualize os registros.',
+    );
   }
 }
 
@@ -253,8 +284,8 @@ export async function listAuditLogs(
     );
   }
 
-  // A consulta sempre fica restrita ao servidor escolhido.
-  // Os valores dos filtros usam parâmetros SQL.
+  // A consulta fica restrita ao servidor escolhido.
+  // Os filtros usam valores parametrizados.
   const { rows } = await db.query(
     `
       SELECT
@@ -272,7 +303,10 @@ export async function listAuditLogs(
     values,
   );
 
-  const page = rows.slice(0, PAGE_SIZE);
+  const page = rows.slice(
+    0,
+    PAGE_SIZE,
+  );
 
   return {
     logs: page.map(publicLog),
