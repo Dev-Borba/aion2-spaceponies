@@ -11,6 +11,7 @@ import { createDashboardEmbedApi } from './dashboard-embed-api.js';
 import { createDashboardWelcomeApi } from './dashboard-welcome-api.js';
 import { createDashboardTicketApi } from './dashboard-ticket-api.js';
 import { createDashboardRolePanelApi } from './dashboard-role-panel-api.js';
+import { createDashboardAutoResponseApi } from './dashboard-auto-response-api.js';
 import { createDashboardAnnouncementApi } from './dashboard-announcement-api.js';
 import { createDashboardAuditApi } from './dashboard-audit-api.js';
 import { createDashboardEventLogApi } from './dashboard-event-log-api.js';
@@ -52,6 +53,12 @@ const dashboardTicketApi = createDashboardTicketApi({
 });
 
 const dashboardRolePanelApi = createDashboardRolePanelApi({
+  config,
+  auth,
+  db,
+});
+
+const dashboardAutoResponseApi = createDashboardAutoResponseApi({
   config,
   auth,
   db,
@@ -479,6 +486,10 @@ async function handleRequest(
       url,
     )
   ) {
+    return;
+  }
+
+  if (await dashboardAutoResponseApi.handle(request, response, url)) {
     return;
   }
 

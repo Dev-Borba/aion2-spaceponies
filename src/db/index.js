@@ -23,6 +23,7 @@ export async function connect(url) {
       './moderation-schema.sql',
       './moderation-case-schema.sql',
       './leave-schema.sql',
+      './auto-response-schema.sql',
     ];
 
     const schemas = await Promise.all(
