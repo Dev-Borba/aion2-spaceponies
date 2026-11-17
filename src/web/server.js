@@ -224,6 +224,16 @@ const routes = new Map([
     contentType: JS,
   }],
 
+  ['/auto-response-view.js', {
+    file: 'auto-response-view.js',
+    contentType: JS,
+  }],
+
+  ['/auto-responses.js', {
+    file: 'auto-responses.js',
+    contentType: JS,
+  }],
+
   ['/announcements.js', {
     file: 'announcements.js',
     contentType: JS,
@@ -489,7 +499,13 @@ async function handleRequest(
     return;
   }
 
-  if (await dashboardAutoResponseApi.handle(request, response, url)) {
+  if (
+    await dashboardAutoResponseApi.handle(
+      request,
+      response,
+      url,
+    )
+  ) {
     return;
   }
 

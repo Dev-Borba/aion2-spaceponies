@@ -3,6 +3,7 @@ const MAX_ID = 9223372036854775807n;
 
 const PREFIXES = Object.freeze({
   announcements: ['announcement.'],
+  autoresponses: ['autoresponse.'],
   tickets: ['ticket.panel.'],
   roles: ['role.panel.'],
   welcome: ['welcome.'],
@@ -21,6 +22,10 @@ export const auditModules = Object.freeze([
   {
     id: 'announcements',
     name: 'Anúncios',
+  },
+  {
+    id: 'autoresponses',
+    name: 'Respostas automáticas',
   },
   {
     id: 'tickets',
@@ -68,6 +73,15 @@ const LABELS = Object.freeze({
 
   'announcement.delete':
     'Rascunho de anúncio excluído',
+
+  'autoresponse.create':
+    'Resposta automática criada',
+
+  'autoresponse.update':
+    'Resposta automática editada',
+
+  'autoresponse.delete':
+    'Resposta automática excluída',
 
   'ticket.panel.create':
     'Painel de tickets criado',
