@@ -12,7 +12,7 @@ import {
   createAutoResponse,
   updateAutoResponse,
   deleteAutoResponse,
-} from '../services/auto-responses.js';
+} from '../modules/discord/auto-responses/auto-responses.js';
 
 const PATH = '/api/dashboard/auto-responses';
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;

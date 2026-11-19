@@ -1,0 +1,25 @@
+.atreia-link {
+  display:inline-flex; align-items:center; min-height:44px; padding:0 1.2rem;
+  border-radius:12px; background:#cee450; color:#142019; font-weight:750;
+  text-decoration:none;
+}
+.atreia-link:hover { background:#e0ef84; }
+.atreia-link:focus-visible,.atreia-main a:focus-visible {
+  outline:3px solid #ffd466; outline-offset:4px;
+}
+body.atreia-page {
+  margin:0; min-height:100vh; color:#f4f5ff; font-family:system-ui,sans-serif;
+  background:radial-gradient(ellipse at top left,#13463d,transparent 58%),
+    linear-gradient(128deg,#101925 25%,#272039);
+}
+.atreia-main { width:min(850px,90%); margin:auto; padding:2rem 0 4rem; }
+.atreia-main nav a { color:#deed91; }
+.atreia-main header { margin:3rem 0 2rem; }
+.atreia-main h1 { margin:.4rem 0; font-size:clamp(2.4rem,6vw,4rem); }
+.atreia-label { color:#ffd466; font-size:.8rem; letter-spacing:.12em; font-weight:700; }
+.atreia-card { padding:1.5rem; border:1px solid #426258; border-radius:18px; background:#192936; }
+#remaining { color:#cee450; font-size:1.3rem; font-variant-numeric:tabular-nums; }
+#list { list-style:none; padding:0; }
+#list li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.4rem 1rem;
+  padding:.85rem 0; border-bottom:1px solid #40475a; }
+#updated { color:#bcc4d4; font-size:.9rem; }

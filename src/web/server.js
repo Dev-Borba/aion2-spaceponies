@@ -1,3 +1,4 @@
+import { readAgenda } from './aion2/agenda.js';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
@@ -112,215 +113,219 @@ const TEXT = 'text/plain; charset=utf-8';
 const JSON_TYPE = 'application/json; charset=utf-8';
 
 const routes = new Map([
+  ['/aion2/central.css', { file: 'aion2/central.css', contentType: CSS }],
+  ['/aion2/central.js', { file: 'aion2/central.js', contentType: JS }],
+  ['/aion2/agenda',  { file: 'aion2/agenda/index.html', contentType: HTML }],
+  ['/aion2/agenda/', { file: 'aion2/agenda/index.html', contentType: HTML }],
+  ['/aion2/agenda.css', { file: 'aion2/agenda/agenda.css', contentType: CSS }],
+  ['/aion2/agenda.js',  { file: 'aion2/agenda/agenda.js', contentType: JS }],
+  ['/aion2', { file: 'aion2/index.html', contentType: HTML }],
+  ['/aion2/', { file: 'aion2/index.html', contentType: HTML }],
   ['/', {
-    file: 'index.html',
+    file: 'site/index.html',
     contentType: HTML,
   }],
 
   ['/recursos', {
-    file: 'recursos.html',
+    file: 'site/recursos.html',
     contentType: HTML,
   }],
 
   ['/recursos/', {
-    file: 'recursos.html',
+    file: 'site/recursos.html',
     contentType: HTML,
   }],
 
   ['/comandos', {
-    file: 'comandos.html',
+    file: 'site/comandos.html',
     contentType: HTML,
   }],
 
   ['/comandos/', {
-    file: 'comandos.html',
+    file: 'site/comandos.html',
     contentType: HTML,
   }],
 
   ['/como-funciona', {
-    file: 'como-funciona.html',
+    file: 'site/como-funciona.html',
     contentType: HTML,
   }],
 
   ['/como-funciona/', {
-    file: 'como-funciona.html',
+    file: 'site/como-funciona.html',
     contentType: HTML,
   }],
 
   ['/styles.css', {
-    file: 'styles.css',
+    file: 'shared/styles/styles.css',
     contentType: CSS,
   }],
 
   ['/theme.css', {
-    file: 'theme.css',
+    file: 'shared/styles/theme.css',
     contentType: CSS,
   }],
 
   ['/dashboard.css', {
-    file: 'dashboard.css',
+    file: 'admin/dashboard.css',
     contentType: CSS,
   }],
 
-  ['/app.js', {
-    file: 'app.js',
-    contentType: JS,
-  }],
 
   ['/mabel.png', {
-    file: 'mabel.png',
+    file: 'shared/images/mabel.png',
     contentType: 'image/png',
   }],
 
   ['/dashboard', {
-    file: 'dashboard.html',
+    file: 'admin/dashboard.html',
     contentType: HTML,
     protected: true,
   }],
 
   ['/dashboard/', {
-    file: 'dashboard.html',
+    file: 'admin/dashboard.html',
     contentType: HTML,
     protected: true,
   }],
 
   ['/dashboard.js', {
-    file: 'dashboard.js',
+    file: 'admin/dashboard.js',
     contentType: JS,
   }],
 
   ['/servers.js', {
-    file: 'servers.js',
+    file: 'admin/servers.js',
     contentType: JS,
   }],
 
   ['/server.js', {
-    file: 'server.js',
+    file: 'admin/server.js',
     contentType: JS,
   }],
 
   ['/embed-editor.js', {
-    file: 'embed-editor.js',
+    file: 'aion2/shugo/embed-editor.js',
     contentType: JS,
   }],
 
   ['/embed-editor.css', {
-    file: 'embed-editor.css',
+    file: 'aion2/shugo/embed-editor.css',
     contentType: CSS,
   }],
 
   ['/welcome-editor.js', {
-    file: 'welcome-editor.js',
+    file: 'admin/welcome/welcome-editor.js',
     contentType: JS,
   }],
 
   ['/ticket-panels.js', {
-    file: 'ticket-panels.js',
+    file: 'admin/tickets/ticket-panels.js',
     contentType: JS,
   }],
 
   ['/role-panels.js', {
-    file: 'role-panels.js',
+    file: 'admin/roles/role-panels.js',
     contentType: JS,
   }],
 
   ['/auto-response-view.js', {
-    file: 'auto-response-view.js',
+    file: 'admin/auto-responses/auto-response-view.js',
     contentType: JS,
   }],
 
   ['/auto-responses.js', {
-    file: 'auto-responses.js',
+    file: 'admin/auto-responses/auto-responses.js',
     contentType: JS,
   }],
 
   ['/announcements.js', {
-    file: 'announcements.js',
+    file: 'admin/announcements/announcements.js',
     contentType: JS,
   }],
 
   ['/announcements.css', {
-    file: 'announcements.css',
+    file: 'admin/announcements/announcements.css',
     contentType: CSS,
   }],
 
   ['/audit-logs.js', {
-    file: 'audit-logs.js',
+    file: 'admin/audit/audit-logs.js',
     contentType: JS,
   }],
 
   ['/audit-logs.css', {
-    file: 'audit-logs.css',
+    file: 'admin/audit/audit-logs.css',
     contentType: CSS,
   }],
 
   ['/event-logs.js', {
-    file: 'event-logs.js',
+    file: 'admin/event-logs/event-logs.js',
     contentType: JS,
   }],
 
   ['/event-logs.css', {
-    file: 'event-logs.css',
+    file: 'admin/event-logs/event-logs.css',
     contentType: CSS,
   }],
 
   ['/moderation.js', {
-    file: 'moderation.js',
+    file: 'admin/moderation/moderation.js',
     contentType: JS,
   }],
 
   ['/moderation.css', {
-    file: 'moderation.css',
+    file: 'admin/moderation/moderation.css',
     contentType: CSS,
   }],
 
   ['/moderation-cases.js', {
-    file: 'moderation-cases.js',
+    file: 'admin/moderation/moderation-cases.js',
     contentType: JS,
   }],
 
   ['/moderation-cases.css', {
-    file: 'moderation-cases.css',
+    file: 'admin/moderation/moderation-cases.css',
     contentType: CSS,
   }],
 
   ['/leave.js', {
-    file: 'leave.js',
+    file: 'admin/leave/leave.js',
     contentType: JS,
   }],
 
   ['/leave.css', {
-    file: 'leave.css',
+    file: 'admin/leave/leave.css',
     contentType: CSS,
   }],
 
   ['/panel-list.js', {
-    file: 'panel-list.js',
+    file: 'shared/panel-list/panel-list.js',
     contentType: JS,
   }],
 
   ['/panel-list.css', {
-    file: 'panel-list.css',
+    file: 'shared/panel-list/panel-list.css',
     contentType: CSS,
   }],
 
   ['/dashboard-navigation.js', {
-    file: 'dashboard-navigation.js',
+    file: 'admin/dashboard-navigation.js',
     contentType: JS,
   }],
 
   ['/emoji-test.txt', {
-    file: 'emoji-test.txt',
+    file: 'shared/emoji/emoji-test.txt',
     contentType: TEXT,
   }],
 
   ['/emoji-picker.js', {
-    file: 'emoji-picker.js',
+    file: 'shared/emoji/emoji-picker.js',
     contentType: JS,
   }],
 
   ['/emoji-picker.css', {
-    file: 'emoji-picker.css',
+    file: 'shared/emoji/emoji-picker.css',
     contentType: CSS,
   }],
 ]);
@@ -599,6 +604,18 @@ async function handleRequest(
     return;
   }
 
+  if (url.pathname === '/api/aion2/agenda') {
+    try {
+      const agenda = await readAgenda(db);
+      respond(request, response, 200, JSON.stringify(agenda), JSON_TYPE);
+    } catch (error) {
+      console.error('Agenda de Atreia:', error.code ?? error.name);
+      respond(request, response, 503,
+        JSON.stringify({ error: 'Agenda temporariamente indisponível.' }), JSON_TYPE);
+    }
+    return;
+  }
+
   if (url.pathname === '/api/me') {
     const session = auth.getSession(
       request,
@@ -642,7 +659,7 @@ async function handleRequest(
     )
   ) {
     route = {
-      file: 'server.html',
+      file: 'admin/server.html',
       contentType: HTML,
       protected: true,
     };

@@ -7,7 +7,7 @@ import {
 
 import {
   validateWelcomeSettings,
-} from '../services/welcome-settings.js';
+} from '../modules/discord/welcome/welcome-settings.js';
 
 function fail(message, statusCode = 400) {
   const error = new Error(message);

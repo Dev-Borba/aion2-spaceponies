@@ -15,7 +15,7 @@ import {
 
 import {
   welcomeDefaults,
-} from '../services/welcome-settings.js';
+} from '../modules/discord/welcome/welcome-settings.js';
 
 import {
   leaveDefaults,
@@ -23,7 +23,7 @@ import {
   getLeaveSettings,
   saveLeaveSettings,
   deleteLeaveSettings,
-} from '../services/leave-settings.js';
+} from '../modules/discord/leave/leave-settings.js';
 
 const PATH = '/api/dashboard/leave';
 const MAX_BODY_BYTES = 65_536;

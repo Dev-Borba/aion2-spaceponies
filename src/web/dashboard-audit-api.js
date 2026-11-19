@@ -9,7 +9,7 @@ import {
 import {
   auditModules,
   listAuditLogs,
-} from '../services/audit-logs.js';
+} from '../modules/discord/audit/audit-logs.js';
 
 const PATH = '/api/dashboard/logs';
 

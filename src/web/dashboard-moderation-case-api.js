@@ -13,7 +13,7 @@ import {
   createModerationCase,
   updateModerationCase,
   deleteModerationCase,
-} from '../services/moderation-cases.js';
+} from '../modules/discord/moderation/moderation-cases.js';
 
 const PATH = '/api/dashboard/moderation-cases';
 

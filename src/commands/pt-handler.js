@@ -8,7 +8,7 @@ import { DateTime } from 'luxon';
 import {
   ptFunctions,
   savePtSettings,
-} from '../services/pt-settings.js';
+} from '../modules/aion2/parties/pt-settings.js';
 
 import {
   attachPtMessage,
@@ -16,22 +16,22 @@ import {
   getPtParty,
   ptError,
   validatePtId,
-} from '../services/pt-parties.js';
+} from '../modules/aion2/parties/pt-parties.js';
 
 import {
   cancelPtParty,
   joinPtParty,
   leavePtParty,
-} from '../services/pt-members.js';
+} from '../modules/aion2/parties/pt-members.js';
 
 import {
   createPtMessagePayload,
-} from '../services/pt-embeds.js';
+} from '../modules/aion2/parties/pt-embeds.js';
 
 import {
   preparePtChannel,
   refreshPtPanel,
-} from '../services/pt-panel.js';
+} from '../modules/aion2/parties/pt-panel.js';
 
 const NO_MENTIONS = {
   parse: [],

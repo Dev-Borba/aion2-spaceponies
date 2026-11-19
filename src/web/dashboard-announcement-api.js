@@ -17,7 +17,7 @@ import {
   updateAnnouncement,
   duplicateAnnouncement,
   deleteAnnouncement,
-} from '../services/announcements.js';
+} from '../modules/discord/announcements/announcements.js';
 
 const PATH = '/api/dashboard/announcements';
 

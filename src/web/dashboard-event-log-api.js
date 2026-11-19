@@ -17,7 +17,7 @@ import {
   createEventLogConfig,
   updateEventLogConfig,
   deleteEventLogConfig,
-} from '../services/event-logs.js';
+} from '../modules/discord/event-logs/event-logs.js';
 
 const PATH = '/api/dashboard/event-logs';
 

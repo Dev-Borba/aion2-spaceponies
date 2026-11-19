@@ -4,12 +4,12 @@ import {
 } from 'discord.js';
 
 import { DateTime } from 'luxon';
-import { parseRule } from '../services/schedule.js';
-import { agenda, buttons, status } from '../services/panel.js';
+import { parseRule } from '../modules/aion2/events/schedule.js';
+import { agenda, buttons, status } from '../modules/aion2/events/panel.js';
 import {
   eventsEmbed,
   resultEmbed,
-} from '../services/embeds.js';
+} from '../shared/discord/embeds.js';
 import { mutate } from '../db/index.js';
 
 export async function handle(interaction, db, guildId) {

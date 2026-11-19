@@ -11,7 +11,7 @@ import {
   getTicketPanel,
   listTicketPanels,
   updateTicketPanel,
-} from '../services/ticket-panels.js';
+} from '../modules/discord/tickets/ticket-panels.js';
 
 const BASE_PATH = '/api/dashboard/tickets';
 const EMOJIS_PATH = `${BASE_PATH}/emojis`;

@@ -16,10 +16,14 @@ import {
   handleModerationCases,
 } from './commands/moderation-case-handler.js';
 
-import { tick } from './services/alerts.js';
-import { startShugoJobs } from './services/shugo-jobs.js';
+import {
+  createAutoResponseHandler,
+} from './modules/discord/auto-responses/auto-response-runtime.js';
 
-// Mantido desativado até a etapa de integração com o Discord.
+import { tick } from './modules/aion2/events/alerts.js';
+import { startShugoJobs } from './modules/aion2/shugo/shugo-jobs.js';
+
+// Mantido desativado até sua etapa de integração.
 const MODERATION_CASE_COMMANDS_ENABLED = false;
 
 const cfg = config();
@@ -28,6 +32,8 @@ const db = await connect(cfg.databaseUrl);
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent,
   ],
 
   allowedMentions: {
@@ -36,6 +42,11 @@ const client = new Client({
 });
 
 const activeInteractions = new Set();
+const activeMessages = new Set();
+
+const handleAutoResponse = createAutoResponseHandler({
+  db,
+});
 
 let timer;
 let currentPoll;
@@ -90,7 +101,7 @@ async function processInteraction(interaction) {
 
     if (ptHandled) return;
 
-    // Os outros handlers recebem apenas comandos de barra.
+    // Os outros handlers recebem comandos de barra.
     if (!interaction.isChatInputCommand()) return;
 
     if (
@@ -233,6 +244,31 @@ client.on(
   },
 );
 
+client.on(
+  Events.MessageCreate,
+  (message) => {
+    if (stopping || !client.isReady()) return;
+
+    // Limita o trabalho simultâneo em picos de mensagens.
+    if (activeMessages.size >= 50) return;
+
+    const task = handleAutoResponse(message).catch(
+      (error) => {
+        console.error(
+          'Resposta automática:',
+          error.code ?? error.name,
+        );
+      },
+    );
+
+    activeMessages.add(task);
+
+    void task.then(() => {
+      activeMessages.delete(task);
+    });
+  },
+);
+
 client.on(Events.Error, (error) => {
   console.error(
     'Discord:',
@@ -262,6 +298,7 @@ async function stop(exitCode = 0) {
       currentPoll,
       stopShugoJobs?.(),
       ...activeInteractions,
+      ...activeMessages,
     ]);
 
     client.destroy();

@@ -10,13 +10,13 @@ import {
   updateRolePanel,
   duplicateRolePanel,
   deleteRolePanel,
-} from '../services/role-panels.js';
+} from '../modules/discord/roles/role-panels.js';
 
 import {
   validateRolePanelDatabaseId,
   validateRolePanelRevision,
   validateRolePanelDraft,
-} from '../services/role-panel-validation.js';
+} from '../modules/discord/roles/role-panel-validation.js';
 
 const BASE_PATH = '/api/dashboard/role-panels';
 

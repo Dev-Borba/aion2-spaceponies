@@ -6,11 +6,11 @@ import { createDiscordBotApi } from './discord-bot-api.js';
 import {
   getShugoEmbedTemplate,
   saveShugoEmbedTemplate,
-} from '../services/shugo-embed-templates.js';
+} from '../modules/aion2/shugo/shugo-embed-templates.js';
 
 import {
   createShugoEmbedPreview,
-} from '../services/shugo-embed-renderer.js';
+} from '../modules/aion2/shugo/shugo-embed-renderer.js';
 
 const MAX_BODY_BYTES = 65_536;
 

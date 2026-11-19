@@ -15,7 +15,7 @@ import {
   welcomeDefaults,
   welcomeModuleFields,
   validateWelcomeModuleSettings,
-} from '../services/welcome-settings.js';
+} from '../modules/discord/welcome/welcome-settings.js';
 
 const PATH = '/api/dashboard/welcome';
 const MAX_BODY_BYTES = 65_536;

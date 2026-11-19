@@ -6,12 +6,12 @@ import {
 import {
   getModerationCase,
   listModerationCases,
-} from '../services/moderation-cases.js';
+} from '../modules/discord/moderation/moderation-cases.js';
 
 import {
   recordModerationWarning,
   revokeModerationWarning,
-} from '../services/moderation-warnings.js';
+} from '../modules/discord/moderation/moderation-warnings.js';
 
 const NO_MENTIONS = {
   parse: [],

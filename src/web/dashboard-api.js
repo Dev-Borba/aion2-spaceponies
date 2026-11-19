@@ -17,7 +17,7 @@ import {
   getShugoAlertSettings,
   saveShugoAlertSettings,
   deleteShugoAlertSettings,
-} from '../services/shugo-settings.js';
+} from '../modules/aion2/shugo/shugo-settings.js';
 
 const MAX_BODY_BYTES = 16_384;
 const BODY_TIMEOUT_MS = 10_000;

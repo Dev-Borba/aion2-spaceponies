@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DateTime} from 'luxon';
-import {parseRule,upcoming,due} from '../src/services/schedule.js';
+import {parseRule,upcoming,due} from '../src/modules/aion2/events/schedule.js';
 const now=DateTime.fromISO('2026-10-12T23:55:00Z');
 const event={id:1,name:'TESTE',...parseRule('1,4,6','21:00'),region:'SA',enabled:true,source:'captura SA',evidence:'conferido SA',verified_by:'123',verified_at:'2026-10-12T00:00:00Z',valid_until:'2026-10-20T00:00:00Z'};
 test('21h SA corresponde à meia-noite UTC do dia seguinte',()=>assert.equal(upcoming([event],now)[0].at.toISO(),'2026-10-13T00:00:00.000Z'));

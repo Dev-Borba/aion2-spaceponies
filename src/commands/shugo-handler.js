@@ -4,16 +4,16 @@ import {
   PermissionFlagsBits,
 } from 'discord.js';
 
-import { card } from '../services/embeds.js';
+import { card } from '../shared/discord/embeds.js';
 
 import {
   getShugoAlertSettings,
   saveShugoAlertSettings,
-} from '../services/shugo-settings.js';
+} from '../modules/aion2/shugo/shugo-settings.js';
 
 import {
   publishShugoPanel,
-} from '../services/shugo-panel-publish.js';
+} from '../modules/aion2/shugo/shugo-panel-publish.js';
 
 export async function handleShugo(interaction, db, guildId) {
   if (

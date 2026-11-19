@@ -13,7 +13,7 @@ import {
   createModerationRule,
   updateModerationRule,
   deleteModerationRule,
-} from '../services/moderation-rules.js';
+} from '../modules/discord/moderation/moderation-rules.js';
 
 const PATH = '/api/dashboard/moderation';
 
