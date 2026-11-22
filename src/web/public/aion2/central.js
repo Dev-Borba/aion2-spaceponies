@@ -81,3 +81,58 @@ document.addEventListener('keydown', event => {
   }
 });
 mobileAion.addEventListener('change', () => setMenuAion(false));
+
+
+// Mostra no Hub os personagens já fixados no Checklist da Mabel.
+(() => {
+  const key = 'mabel.aion2.checklist.v1';
+  const title = document.getElementById('mb-party-title');
+  const note = document.getElementById('mb-party-note');
+  const list = document.getElementById('mb-party-list');
+  const link = document.getElementById('mb-party-link');
+  if (!title || !note || !list || !link) return;
+
+  function renderParty() {
+    list.replaceChildren();
+    list.hidden = true;
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(key) || '{}'); }
+    catch {
+      title.textContent = 'Meu grupo';
+      note.textContent = 'Abra o checklist para consultar seus personagens.';
+      link.firstChild.textContent = 'Abrir checklist ';
+      return;
+    }
+    const people = Array.isArray(saved?.people)
+      ? saved.people.filter(p => p && typeof p.name === 'string') : [];
+    if (!people.length) {
+      title.textContent = 'Monte seu grupo';
+      note.textContent = 'Busque seu personagem por região e servidor para começar o checklist.';
+      link.firstChild.textContent = 'Escolher personagem ';
+      return;
+    }
+    const main = people.find(p => p.id === saved.mabelMain) || people[0];
+    const ordered = [main,...people.filter(p => p !== main)];
+    title.textContent = 'Meu grupo';
+    note.textContent = `${people.length} ${people.length === 1 ? 'personagem fixado' : 'personagens fixados'} neste navegador.`;
+    for (const p of ordered.slice(0,3)) {
+      const chip = document.createElement('li');
+      chip.textContent = (p === main ? '✦ ' : '') + p.name + (p.server ? ' · ' + p.server : '');
+      if (p === main) chip.setAttribute('aria-label','Principal: ' + chip.textContent.slice(2));
+      list.append(chip);
+    }
+    if (people.length > 3) {
+      const more = document.createElement('li');
+      more.textContent = '+' + (people.length - 3);
+      list.append(more);
+    }
+    list.hidden = false;
+    link.firstChild.textContent = 'Continuar checklist ';
+  }
+
+  renderParty();
+  window.addEventListener('pageshow',renderParty);
+  window.addEventListener('storage',e => {
+    if (e.key === key || e.key === null) renderParty();
+  });
+})();

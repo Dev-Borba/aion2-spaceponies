@@ -1,25 +1,132 @@
+/* Link usado pela capa AION 2 nas versões anteriores da central. */
 .atreia-link {
   display:inline-flex; align-items:center; min-height:44px; padding:0 1.2rem;
   border-radius:12px; background:#cee450; color:#142019; font-weight:750;
   text-decoration:none;
 }
-.atreia-link:hover { background:#e0ef84; }
-.atreia-link:focus-visible,.atreia-main a:focus-visible {
-  outline:3px solid #ffd466; outline-offset:4px;
+
+body.mt-page {
+  --lime:#d2eb60; --gold:#ffda76; --muted:#b5c7ce; --line:#34464d;
+  margin:0; min-height:100vh; background-color:#101923; color:#f3f7f4;
+  font: 1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-body.atreia-page {
-  margin:0; min-height:100vh; color:#f4f5ff; font-family:system-ui,sans-serif;
-  background:radial-gradient(ellipse at top left,#13463d,transparent 58%),
-    linear-gradient(128deg,#101925 25%,#272039);
+.mt-page * { box-sizing:border-box; }
+.mt-page [hidden],.mt-page [role="status"]:empty { display:none!important; }
+.mt-page :focus-visible { outline:3px solid var(--gold); outline-offset:4px; }
+.radar { width:min(1180px,92%); margin:0 auto; padding:18px 0 32px; }
+.radar-nav,.radar-footer { display:flex; justify-content:space-between; gap:12px; }
+.radar-nav { align-items:center; margin-bottom:16px; font-size:.83rem; }
+.radar-nav a { color:var(--lime); text-decoration:none; font-weight:650; }
+.radar-nav a:hover { text-decoration:underline; }
+.radar-nav span,.radar-sub,.radar-footer,.mt-when,.radar-panel label,
+.radar-panel small,.radar-clocks dt { color:var(--muted); }
+
+.radar-hero {
+  position:relative; isolation:isolate; overflow:hidden; display:flex;
+  align-items:center; justify-content:space-between; gap:20px;
+  min-height:190px; padding:24px clamp(20px,4vw,54px);
+  border:1px solid #376352; border-radius:24px;
+  background:radial-gradient(ellipse at 86% 105%,#42543c 0,transparent 40%),
+    linear-gradient(112deg,#104738 0%,#192e39 58%,#30243e);
 }
-.atreia-main { width:min(850px,90%); margin:auto; padding:2rem 0 4rem; }
-.atreia-main nav a { color:#deed91; }
-.atreia-main header { margin:3rem 0 2rem; }
-.atreia-main h1 { margin:.4rem 0; font-size:clamp(2.4rem,6vw,4rem); }
-.atreia-label { color:#ffd466; font-size:.8rem; letter-spacing:.12em; font-weight:700; }
-.atreia-card { padding:1.5rem; border:1px solid #426258; border-radius:18px; background:#192936; }
-#remaining { color:#cee450; font-size:1.3rem; font-variant-numeric:tabular-nums; }
-#list { list-style:none; padding:0; }
-#list li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.4rem 1rem;
-  padding:.85rem 0; border-bottom:1px solid #40475a; }
-#updated { color:#bcc4d4; font-size:.9rem; }
+.radar-hero::after {
+  content:""; position:absolute; z-index:-1; right:-24px; top:44%;
+  width:280px; height:66px; border:1px solid #b5d79655;
+  border-radius:50%; transform:rotate(-23deg);
+}
+.radar-kicker {
+  margin:0; font-size:.69rem; font-weight:800; letter-spacing:.15em; color:var(--gold);
+}
+.radar-kicker span { margin-right:5px; }
+.radar-hero h1 {
+  margin:.15em 0; font:800 clamp(2.25rem,5.2vw,4.4rem)/1.04 system-ui,sans-serif;
+  letter-spacing:-.055em; color:#f1f8d9;
+}
+.radar-hero-copy > p:last-child { margin:8px 0 0; max-width:49ch; color:#ddeae3; }
+.radar-mascot { display:block; width:clamp(100px,17vw,205px); height:165px; object-fit:contain; }
+
+.radar-layout {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(245px,300px);
+  gap:clamp(20px,3vw,40px); align-items:start; margin-top:30px;
+}
+.radar h2 { margin:3px 0 6px; font:750 1.45rem/1.25 system-ui,sans-serif; }
+.radar-sub { margin:0 0 20px; font-size:.9rem; }
+.radar-events { position:relative; display:grid; gap:9px; padding-left:18px; }
+.radar-events::before {
+  content:""; position:absolute; left:4px; top:18px; bottom:18px;
+  width:1px; background:linear-gradient(var(--lime),#34665a 50%,#34414b);
+}
+.mt-card {
+  position:relative; display:flex; align-items:center; gap:14px;
+  padding:14px 16px; border:1px solid var(--line); border-radius:13px;
+  background:#18252f;
+}
+.radar-events .mt-card::before {
+  content:""; position:absolute; left:-18px; top:calc(50% - 4px);
+  width:7px; height:7px; border-radius:50%; background:#74958b;
+}
+.radar-events .mt-card:first-child {
+  background:linear-gradient(105deg,#203c31,#1b2d32); border-color:#698447;
+}
+.radar-events .mt-card:first-child::before { background:var(--lime); }
+.mt-card-head { display:flex; align-items:center; gap:11px; flex:1; min-width:0; }
+.mt-copy { min-width:0; flex:1; }
+.mt-name { margin:0; font-size:1rem; line-height:1.3; overflow-wrap:anywhere; }
+.mt-when,.mt-card-foot small { font-size:.76rem; }
+.mt-icon {
+  display:grid; place-items:center; flex:0 0 36px; height:36px; border-radius:12px;
+  background:#103e33; color:var(--gold); border:1px solid #355c4e;
+}
+.mt-card-foot { min-width:92px; display:grid; justify-items:end; }
+.mt-card-foot small { color:var(--muted); }
+.mt-count { color:var(--lime); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.mt-bell {
+  display:grid; place-items:center; width:38px; height:38px; flex-shrink:0;
+  border-radius:50%; border:1px solid #52645f; background:#17262a;
+  color:#c9d9d1; cursor:pointer;
+}
+.mt-bell svg { width:18px; height:18px; }
+.mt-bell:hover { border-color:var(--lime); }
+.mt-bell[aria-pressed="true"] { background:var(--lime); color:#17251d; border-color:var(--lime); }
+
+.radar-side { display:grid; gap:14px; }
+.radar-panel { padding:20px; border:1px solid var(--line); border-radius:18px; background:#192530; }
+.radar-panel h2 { margin-bottom:16px; }
+.radar-panel label,.radar-panel small { display:block; font-size:.78rem; }
+.radar-panel select {
+  width:100%; margin:4px 0 8px; padding:9px; border:1px solid #465962;
+  border-radius:9px; background:#101d26; color:#edf4f0; font:inherit;
+}
+.radar-clocks { margin:0; }
+.radar-clocks > div {
+  display:flex; justify-content:space-between; align-items:baseline;
+  gap:8px; padding:9px 0; border-bottom:1px solid var(--line);
+}
+.radar-clocks dt { font-size:.8rem; }
+.radar-clocks dd { margin:0; font-weight:750; font-variant-numeric:tabular-nums; }
+#local-clock { color:var(--lime); }
+#local-zone { margin-top:8px; }
+.mt-reset { padding:12px 0; border:0; border-radius:0; background:none; gap:8px; }
+.mt-reset + .mt-reset { border-top:1px solid var(--line); }
+.mt-reset .mt-icon { flex-basis:28px; height:28px; font-size:.85rem; }
+.mt-reset .mt-name { font-size:.87rem; }
+.mt-reset .mt-count { font-size:.86rem; }
+.radar-footer { flex-wrap:wrap; border-top:1px solid var(--line); margin-top:25px; padding-top:12px; font-size:.76rem; }
+#alert-status:not(:empty),#status:not(:empty) {
+  padding:10px 14px; border-left:3px solid var(--gold); background:#23332f;
+}
+@media(max-width:800px) {
+  .radar-layout { grid-template-columns:1fr; }
+  .radar-side { grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); }
+}
+@media(max-width:530px) {
+  .radar { width:94%; }
+  .radar-nav span { display:none; }
+  .radar-hero { gap:6px; padding:18px 14px; min-height:145px; }
+  .radar-mascot { width:70px; height:100px; }
+  .radar-hero h1 { font-size:2.1rem; }
+  .radar-hero-copy > p:last-child { font-size:.84rem; }
+  .radar-events .mt-card { flex-wrap:wrap; padding:12px; gap:5px; }
+  .radar-events .mt-card-head { flex-basis:100%; }
+  .mt-card-foot { width:100%; display:flex; justify-content:space-between; padding-left:47px; }
+}

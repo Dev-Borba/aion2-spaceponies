@@ -3,31 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Agenda de Atreia · Mabel AION 2</title>
+  <meta name="theme-color" content="#101923">
+  <title>Radar da Mabel · AION 2</title>
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/aion2/agenda.css">
   <script src="/aion2/agenda.js" defer></script>
 </head>
-<body class="atreia-page">
-  <main class="atreia-main">
-    <nav><a href="/aion2">← Voltar à central AION 2</a></nav>
-    <header>
-      <p class="atreia-label">MABEL · CENTRAL DO AVENTUREIRO</p>
-      <h1>Agenda de Atreia</h1>
-      <p>Eventos da região SA · Horário de Brasília</p>
+<body class="mt-page">
+  <main class="radar">
+    <nav class="radar-nav" aria-label="Navegação da central">
+      <a href="/aion2">← Central AION 2</a>
+      <span>Ferramentas / Radar da Mabel</span>
+    </nav>
+
+    <header class="radar-hero">
+      <div class="radar-hero-copy">
+        <p class="radar-kicker"><span aria-hidden="true">✦</span> MABEL · AION 2</p>
+        <h1>Radar da Mabel</h1>
+        <p>Veja o que começa agora e escolha os eventos que você quer acompanhar.</p>
+      </div>
+      <img class="radar-mascot" src="/mabel.png" alt="">
     </header>
-    <p id="notice" role="status">Consultando o cronograma…</p>
-    <section id="card" class="atreia-card" hidden>
-      <p class="atreia-label">PRÓXIMO EVENTO</p>
-      <h2 id="name"></h2>
-      <p id="time"></p>
-      <strong id="remaining"></strong>
-    </section>
-    <section id="others" hidden>
-      <h2>A seguir</h2>
-      <ul id="list"></ul>
-    </section>
-    <p id="updated"></p>
+
+    <div class="radar-layout">
+      <section class="radar-feed" aria-labelledby="feed-title">
+        <p class="radar-kicker">REGIÃO SA</p>
+        <h2 id="feed-title">Linha do tempo</h2>
+        <p class="radar-sub">Horários no seu fuso. Ative o sino para receber um aviso cinco minutos antes.</p>
+        <p id="status" role="status">Consultando o cronograma…</p>
+        <p id="alert-status" role="status"></p>
+
+        <div id="event-section" hidden>
+          <div id="events" class="radar-events"></div>
+        </div>
+      </section>
+
+      <aside class="radar-side" aria-label="Servidor, relógios e resets">
+        <section class="radar-panel">
+          <p class="radar-kicker">OBSERVATÓRIO</p>
+          <h2>Relógios</h2>
+          <label for="region">Servidor</label>
+          <select id="region">
+            <option selected>América do Sul (SA)</option>
+            <option disabled>Global (NA / EU / JP) — indisponível</option>
+            <option disabled>Taiwan — indisponível</option>
+            <option disabled>Coreia — indisponível</option>
+          </select>
+          <dl class="radar-clocks">
+            <div><dt>Servidor · Brasília</dt><dd id="server-clock">--:--:--</dd></div>
+            <div><dt>Seu horário</dt><dd id="local-clock">--:--:--</dd></div>
+          </dl>
+          <small id="local-zone"></small>
+        </section>
+
+        <section id="reset-section" class="radar-panel radar-reset-panel" hidden>
+          <p class="radar-kicker">CICLOS DO JOGO</p>
+          <h2>Próximos resets</h2>
+          <div id="resets"></div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="radar-footer">
+      <span id="sync"></span>
+      <span>Os avisos funcionam enquanto o radar estiver aberto.</span>
+    </footer>
   </main>
 </body>
 </html>

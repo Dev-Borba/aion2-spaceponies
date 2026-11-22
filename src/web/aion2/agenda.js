@@ -17,7 +17,7 @@ export async function readAgenda(db) {
   const events = buildShugoTimeline(row.events)
     .filter(e => e.nextStartsAt?.isValid)
     .sort((a, b) => a.nextStartsAt.toMillis() - b.nextStartsAt.toMillis())
-    .map(e => ({ name: e.name, startsAt: e.nextStartsAt.toUTC().toISO() }));
+    .map(e => ({ id: e.eventId, name: e.name, startsAt: e.nextStartsAt.toUTC().toISO() }));
 
   return { state: 'ready', updatedAt: row.fetched_at, events };
 }

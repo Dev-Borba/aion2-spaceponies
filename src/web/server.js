@@ -1,3 +1,4 @@
+import { searchCharacters, listServers, validRegion, readPublicBuild, readBuildDetail } from './aion2/characters.js';
 import { readAgenda } from './aion2/agenda.js';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -113,6 +114,16 @@ const TEXT = 'text/plain; charset=utf-8';
 const JSON_TYPE = 'application/json; charset=utf-8';
 
 const routes = new Map([
+  ['/aion2/consulta-build.js', { file: 'aion2/classes/consulta.js', contentType: JS }],
+  ['/aion2/classes',     { file: 'aion2/classes/index.html', contentType: HTML }],
+  ['/aion2/classes/',    { file: 'aion2/classes/index.html', contentType: HTML }],
+  ['/aion2/classes.css', { file: 'aion2/classes/classes.css', contentType: CSS }],
+  ['/aion2/classes.js',  { file: 'aion2/classes/classes.js', contentType: JS }],
+  ['/aion2/menu-interno.js', { file: 'aion2/menu-interno.js', contentType: JS }],
+  ['/aion2/checklist', { file: 'aion2/checklist/index.html', contentType: HTML }],
+  ['/aion2/checklist/', { file: 'aion2/checklist/index.html', contentType: HTML }],
+  ['/aion2/checklist.css', { file: 'aion2/checklist/checklist.css', contentType: CSS }],
+  ['/aion2/checklist.js', { file: 'aion2/checklist/checklist.js', contentType: JS }],
   ['/aion2/central.css', { file: 'aion2/central.css', contentType: CSS }],
   ['/aion2/central.js', { file: 'aion2/central.js', contentType: JS }],
   ['/aion2/agenda',  { file: 'aion2/agenda/index.html', contentType: HTML }],
@@ -604,6 +615,68 @@ async function handleRequest(
     return;
   }
 
+  if (url.pathname === '/api/aion2/build-publica') {
+    const send = (status,body) => respond(request,response,status,JSON.stringify(body),JSON_TYPE);
+    const region = url.searchParams.get('regiao') || '';
+    const serverId = url.searchParams.get('servidor') || '';
+    const characterId = url.searchParams.get('id') || '';
+    if (!validRegion(region) || !/^\d{1,12}$/.test(serverId) ||
+        !/^[A-Za-z0-9_+/=-]{1,256}$/.test(characterId)) {
+      send(400,{error:'Identificador de personagem inválido.'});
+      return;
+    }
+    try {
+      const servers = await listServers(region);
+      if (!servers.some(s=>s.id===serverId)) {
+        send(400,{error:'Servidor fora da região selecionada.'}); return;
+      }
+      if (url.searchParams.has('tipo')) {
+        try {
+          send(200,await readBuildDetail(region,serverId,characterId,url.searchParams));
+        } catch (e) {
+          send(e instanceof RangeError ? 400 : 503,{error:'Não foi possível consultar esse detalhe.'});
+        }
+      } else {
+        send(200,await readPublicBuild(region,serverId,characterId));
+      }
+    } catch {
+      send(503,{error:'A PlayNC não retornou a configuração pública deste personagem.'});
+    }
+    return;
+  }
+
+  if (url.pathname === '/api/aion2/servidores' || url.pathname === '/api/aion2/personagens') {
+    const send = (status, body) =>
+      respond(request, response, status, JSON.stringify(body), JSON_TYPE);
+    const region = url.searchParams.get('regiao');
+    if (!validRegion(region)) {
+      send(400, {error:'Selecione uma região válida.'});
+      return;
+    }
+    try {
+      if (url.pathname === '/api/aion2/servidores') {
+        send(200, {servers:await listServers(region)});
+        return;
+      }
+      const serverId = url.searchParams.get('servidor') || '';
+      const term = (url.searchParams.get('nome') || '').trim();
+      if (!term || term.length > 48 || !/^\d{1,12}$/.test(serverId)) {
+        send(400, {error:'Selecione o servidor e informe o nome do personagem.'});
+        return;
+      }
+      const servers = await listServers(region);
+      if (!servers.some(s => s.id === serverId)) {
+        send(400, {error:'Esse servidor não pertence à região selecionada.'});
+        return;
+      }
+      send(200, {characters:await searchCharacters(term, region, serverId)});
+    } catch (error) {
+      console.warn('Busca AION 2:', error.message);
+      send(503, {error:'Não foi possível consultar a PlayNC agora.'});
+    }
+    return;
+  }
+
   if (url.pathname === '/api/aion2/agenda') {
     try {
       const agenda = await readAgenda(db);
@@ -716,6 +789,9 @@ async function handleRequest(
   }
 
   if (route.contentType === HTML) {
+    if (route.file.startsWith('aion2/') && route.file !== 'aion2/index.html') {
+      content = await renderAionNavigation(content, url.pathname);
+    }
     content = applyTheme(content);
   }
 
@@ -726,6 +802,30 @@ async function handleRequest(
     content,
     route.contentType,
   );
+}
+
+async function renderAionNavigation(content, pathname) {
+  const hub = await readFile(new URL('aion2/index.html', publicDirectory), 'utf8');
+  const match = hub.match(/<div\b[^>]*class="as-mobile"[^>]*>[\s\S]*?<aside\b[^>]*id="aion-sidebar"[^>]*>[\s\S]*?<\/aside>/i);
+  if (!match) return content;
+
+  const current = pathname.replace(/\/+$/, '');
+  const menu = match[0].replace(/<a\b[^>]*>/gi, original => {
+    let tag = original.replace(/\saria-current="[^"]*"/gi, '');
+    const href = tag.match(/\bhref="([^"]+)"/i)?.[1];
+    if (href?.replace(/\/+$/, '') === current && /\bas-item\b/.test(tag)) {
+      tag = tag.replace(/>$/, ' aria-current="page">');
+    }
+    return tag;
+  });
+
+  let page = content.toString();
+  if (page.includes('id="aion-sidebar"')) return content;
+  const assets =
+    '<link rel="stylesheet" href="/aion2/central.css">' +
+    '<script src="/aion2/menu-interno.js" defer></script>';
+  page = page.replace(/<\/head>/i, () => assets + '</head>');
+  return page.replace(/<body\b[^>]*>/i, tag => tag + menu);
 }
 
 const server = createServer(

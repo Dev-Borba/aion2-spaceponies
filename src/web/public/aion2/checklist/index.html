@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checklist da Mabel · AION 2</title>
+  <link rel="icon" href="/mabel.png">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/aion2/checklist.css">
+  <script src="/aion2/checklist.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Navegação">
+      <a href="/aion2">← Central AION 2</a>
+      
+    </nav>
+
+    <header class="hero">
+      <div>
+        <small>✦ MABEL · BIBLIOTECA</small>
+        <h1>Checklist da Mabel</h1>
+        <p>Sua rotina em AION 2, um personagem por vez.</p>
+      </div>
+      <img src="/mabel.png" alt="">
+    </header>
+
+    <section class="crew finder" aria-labelledby="group-title">
+  <div class="finder-head">
+    <div>
+      <small>✦ SEU GRUPO</small>
+      <h2 id="group-title">Meus personagens</h2>
+    </div>
+    <div class="active-character">
+      <label for="who">Personagem ativo no checklist</label>
+      <select id="who"></select>
+    </div>
+  </div>
+
+  <form id="create" class="finder-form">
+    <div class="finder-intro">
+      <small>BUSCA DE PERSONAGENS · AION 2</small>
+      <h3>Encontre seu personagem</h3>
+    </div>
+    <div class="finder-grid">
+      <div>
+        <label for="region"><b>01</b> Região</label>
+        <select id="region" required>
+          <option value="">Escolha a região</option>
+          <option value="naw">América do Norte – Oeste</option>
+          <option value="nae">América do Norte – Leste</option>
+          <option value="eu">Europa</option>
+          <option value="la">América do Sul</option>
+          <option value="as">Ásia</option>
+        </select>
+      </div>
+      <div>
+        <label for="game-server"><b>02</b> Servidor</label>
+        <select id="game-server" disabled required>
+          <option value="">Escolha a região primeiro</option>
+        </select>
+      </div>
+      <div>
+        <label for="name"><b>03</b> Nome do personagem</label>
+        <input id="name" placeholder="Ex.: Liion" maxlength="48" disabled required>
+      </div>
+      <button id="search-button" disabled>Buscar</button>
+    </div>
+  </form>
+
+  <div id="finder-message" role="status"></div>
+  <button id="retry-servers" type="button" hidden>Tentar carregar servidores novamente</button>
+  <div id="finder-results" aria-label="Personagens encontrados"></div>
+</section>
+
+    <p id="notice" role="status"></p>
+    <div id="boards"></div>
+    <footer>Progresso salvo neste navegador.</footer>
+  </main>
+</body>
+</html>

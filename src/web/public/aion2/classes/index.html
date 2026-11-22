@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Classes · Mabel AION 2</title>
+  <link rel="icon" href="/mabel.png">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/aion2/classes.css">
+  <script src="/aion2/classes.js" defer></script>
+  <script src="/aion2/consulta-build.js" defer></script>
+</head>
+<body>
+  <main id="class-book">
+    <header class="cb-cover">
+      <p class="cb-kicker">◇ ARQUIVO DA MABEL</p>
+      <h1>Classes</h1>
+      <p>Consulte a build de um personagem ou abra uma classe no menu para ver suas builds salvas.</p>
+    </header>
+
+    <section class="cb-panel armory" aria-labelledby="armory-title">
+      <p class="cb-kicker">OBSERVATÓRIO DE BUILDS · PLAYNC</p>
+      <h2 id="armory-title">Consultar build de personagem</h2>
+      <p>Encontre um jogador e veja a configuração pública do personagem.</p>
+
+      <form id="arm-search">
+        <label>01 · Região
+          <select id="arm-region" required>
+            <option value="">Escolha a região</option>
+            <option value="naw">América do Norte – Oeste</option>
+            <option value="nae">América do Norte – Leste</option>
+            <option value="eu">Europa</option>
+            <option value="la">América do Sul</option>
+            <option value="as">Ásia</option>
+          </select>
+        </label>
+        <label>02 · Servidor
+          <select id="arm-server" disabled required><option value="">Escolha a região primeiro</option></select>
+        </label>
+        <label>03 · Personagem
+          <input id="arm-name" maxlength="48" placeholder="Nome no jogo" disabled required>
+        </label>
+        <button id="arm-go" disabled>Buscar</button>
+      </form>
+      <p id="arm-status" role="status"></p>
+      <button type="button" id="arm-retry" hidden>Recarregar servidores</button>
+      <div id="arm-results" aria-label="Personagens encontrados"></div>
+      <div id="arm-profile"></div>
+    </section>
+    <section class="cb-panel" id="caderno" aria-labelledby="class-title" hidden>
+      <p class="cb-kicker">02 · CADERNO DE BUILDS</p>
+      <h2 id="class-title">Minhas builds</h2>
+      <p id="class-desc"></p>
+      <div id="build-list"></div>
+      <button id="new-build" type="button">+ Nova build</button>
+
+      <form id="build-form" hidden>
+        <h3 id="form-title">Nova build</h3>
+        <label for="build-name">Nome da build</label>
+        <input id="build-name" maxlength="64" placeholder="Ex.: PvE com a legião" required>
+        <label for="build-mode">Finalidade</label>
+        <select id="build-mode"><option>PvE</option><option>PvP</option><option>Mista</option></select>
+        <label for="build-notes">Habilidades, equipamentos e estratégia</label>
+        <textarea id="build-notes" rows="5" maxlength="3000"
+          placeholder="O que você equipa? Como começa a rotação? O que troca quando joga em grupo?"></textarea>
+        <div class="cb-actions">
+          <button type="submit">Salvar build</button>
+          <button type="button" id="cancel" class="cb-secondary">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <p id="cb-status" role="status"></p>
+    <footer>Builds pessoais salvas neste navegador.</footer>
+  </main>
+</body>
+</html>
