@@ -12,6 +12,7 @@ export async function connect(url) {
   try {
     const schemaFiles = [
       './schema.sql',
+      './sorteios.sql',
       './shugo-schema.sql',
       './shugo-embed-schema.sql',
       './pt-schema.sql',

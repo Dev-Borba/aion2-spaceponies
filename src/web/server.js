@@ -1,5 +1,6 @@
 import { searchCharacters, listServers, validRegion, readPublicBuild, readBuildDetail } from './aion2/characters.js';
 import { readAgenda } from './aion2/agenda.js';
+import { sorteiosApi } from './sorteios-api.js';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
@@ -66,6 +67,7 @@ const dashboardAutoResponseApi = createDashboardAutoResponseApi({
   db,
 });
 
+const handleSorteios=sorteiosApi({auth,config,db});
 const dashboardAnnouncementApi = createDashboardAnnouncementApi({
   config,
   auth,
@@ -114,6 +116,8 @@ const TEXT = 'text/plain; charset=utf-8';
 const JSON_TYPE = 'application/json; charset=utf-8';
 
 const routes = new Map([
+  ['/sorteios.js',{file:'admin/sorteios.js',contentType:JS}],
+  ['/sorteios.css',{file:'admin/sorteios.css',contentType:CSS}],
   ['/aion2/consulta-build.js', { file: 'aion2/classes/consulta.js', contentType: JS }],
   ['/aion2/classes',     { file: 'aion2/classes/index.html', contentType: HTML }],
   ['/aion2/classes/',    { file: 'aion2/classes/index.html', contentType: HTML }],
@@ -526,7 +530,7 @@ async function handleRequest(
   }
 
   if (
-    await dashboardAnnouncementApi.handle(
+    await handleSorteios(request,response,url) || await dashboardAnnouncementApi.handle(
       request,
       response,
       url,
@@ -738,6 +742,8 @@ async function handleRequest(
     };
   }
 
+  if (/^\/dashboard\/servers\/\d{17,20}\/sorteios\/?$/.test(url.pathname))
+    route={file:'admin/sorteios.html',contentType:HTML,protected:true};
   if (!route) {
     respond(
       request,
@@ -792,6 +798,7 @@ async function handleRequest(
     if (route.file.startsWith('aion2/') && route.file !== 'aion2/index.html') {
       content = await renderAionNavigation(content, url.pathname);
     }
+    if(route.file==='admin/server.html') content=content.toString().replace('MABEL_SORTEIOS_URL',url.pathname.replace(/\/$/,'')+'/sorteios');
     content = applyTheme(content);
   }
 

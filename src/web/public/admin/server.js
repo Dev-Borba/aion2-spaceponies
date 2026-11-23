@@ -1999,3 +1999,92 @@ prepareOverview();
 loadEmbedStyles();
 
 void initialize();
+// Sorteios é uma seção da central, com o mesmo menu das outras categorias.
+{
+  const secao = document.getElementById('mabel-sorteios');
+  const host = document.getElementById('mabel-sorteios-host');
+  let estado = 'inicial';
+
+  async function abrirSorteiosNaCentral() {
+    if (!secao || !host || secao.hidden || estado !== 'inicial') return;
+    estado = 'carregando';
+
+    const raiz = host.shadowRoot || host.attachShadow({mode:'open'});
+    try {
+      const base = location.pathname.replace(/\/$/, '');
+      const r = await fetch(base + '/sorteios', {
+        credentials:'same-origin', cache:'no-store'
+      });
+      if (!r.ok) throw Error('Não foi possível carregar a página de sorteios.');
+
+      const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      const main = doc.querySelector('main.sorteios');
+      if (!main || !main.querySelector('#novo')) {
+        throw Error('O formulário não foi encontrado. Confira se sua sessão está ativa.');
+      }
+
+      const folhas = [...doc.querySelectorAll('link[rel="stylesheet"][href]')]
+        .map(link => {
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = new URL(link.getAttribute('href'), r.url).href;
+          return css;
+        });
+
+      // O menu já está visível; o antigo link "Central do servidor" fica redundante.
+      const voltar = main.querySelector('#voltar');
+      if (voltar) voltar.hidden = true;
+      raiz.replaceChildren(...folhas, document.importNode(main, true));
+
+      await new Promise((ok, falha) => {
+        const script = document.createElement('script');
+        script.src = '/sorteios.js';
+        script.onload = ok;
+        script.onerror = () => falha(Error('Falha ao carregar o editor de sorteios.'));
+        document.head.append(script);
+      });
+      estado = 'pronto';
+    } catch (e) {
+      estado = 'inicial';
+      const texto = document.createElement('p');
+      texto.setAttribute('role','alert');
+      texto.textContent = e.message;
+      const tentar = document.createElement('button');
+      tentar.type = 'button';
+      tentar.textContent = 'Tentar novamente';
+      tentar.onclick = abrirSorteiosNaCentral;
+      raiz.replaceChildren(texto, tentar);
+    }
+  }
+
+  if (secao && host) {
+    new MutationObserver(abrirSorteiosNaCentral)
+      .observe(secao, {attributes:true, attributeFilter:['hidden']});
+    abrirSorteiosNaCentral();
+  }
+}
+// Mabel: manter uma única entrada de Sorteios na lateral.
+{
+  const menu = document.getElementById('dashboard-sidebar');
+  const destino = '#mabel-sorteios';
+  function unificarSorteios() {
+    if (!menu) return;
+    const links = [...menu.querySelectorAll('a')];
+    const principal = links.find(a => a.getAttribute('href') === destino);
+    if (!principal) return;
+    for (const a of links) {
+      if (a === principal) continue;
+      const nome = a.textContent.replace(/🎁|\uFE0F/g,'').trim().toLowerCase();
+      const href = a.getAttribute('href') || '';
+      if (nome === 'sorteios' || href === destino ||
+          /^#sorteios$/i.test(href) || /\/sorteios\/?(?:[?#].*)?$/.test(href)) {
+        a.remove();
+      }
+    }
+  }
+  if (menu) {
+    unificarSorteios();
+    new MutationObserver(unificarSorteios)
+      .observe(menu,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});
+  }
+}

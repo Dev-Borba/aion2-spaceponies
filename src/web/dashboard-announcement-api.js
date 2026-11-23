@@ -626,3 +626,4 @@ export function createDashboardAnnouncementApi({
 
   return Object.freeze({ handle });
 }
+export {fail,sendJson,getGuildId,verifyWrite,readJson};

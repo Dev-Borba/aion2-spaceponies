@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorteios · Mabel</title>
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/sorteios.css">
+<link rel="stylesheet" href="/panel-list.css"><link rel="stylesheet" href="/emoji-picker.css" data-mabel-emoji-picker="true"></head><body><main class="sorteios">
+<a id="voltar" href="/dashboard">← Central do servidor</a>
+<header><small>MABEL · COMUNIDADE</small><h1>🎁 Sorteios</h1>
+<p>Escolha o prêmio e o canal. A Mabel publica o convite e sorteia uma pessoa entre as pessoas inscritas até a apuração.</p></header>
+<section class="mabel-panel-list" id="sg-lista-padrao" aria-labelledby="sg-titulo">
+  <h2 id="sg-titulo">Sorteios do servidor</h2>
+  <div class="mabel-panel-list__toolbar">
+    <label class="mabel-panel-list__search-field">
+      <span class="mabel-panel-list__search-label">Buscar nos sorteios recentes</span>
+      <input class="mabel-panel-list__search" id="sg-busca" type="search"
+        maxlength="100" placeholder="Digite o prêmio ou o nome do canal…" autocomplete="off">
+    </label>
+    <p class="mabel-panel-list__count" id="sg-total" role="status"></p>
+  </div>
+  <button class="mabel-panel-list__create" id="sg-criar" type="button" disabled>
+    <span class="mabel-panel-list__plus" aria-hidden="true">+</span>
+    <span>Criar sorteio</span>
+  </button>
+  <div id="lista" class="mabel-panel-list__items">Carregando sorteios…</div>
+  <div class="mabel-panel-list__footer">
+    <button id="sg-atualizar" type="button" class="button button-outline">Atualizar lista</button>
+  </div>
+</section>
+<form id="novo" hidden>
+  <div class="sg-col">
+    <h2>Configurar sorteio</h2>
+    <section id="sg-config-basica" aria-labelledby="sg-config-titulo">
+  <small class="sg-kicker">MABEL · COMUNIDADE</small>
+  <h3 id="sg-config-titulo">Detalhes do sorteio</h3>
+  <label>Prêmio <small>O que a Mabel vai sortear?</small>
+    <input name="prize" required maxlength="200" placeholder="Ex.: Discord Nitro (1 mês)">
+  </label>
+  <label>Canal <small>Onde a mensagem será publicada.</small>
+    <select name="channel" required></select>
+  </label>
+  <div class="sg-dupla">
+    <label>Data de término <small>Quando as inscrições serão encerradas.</small>
+      <input name="termino" type="datetime-local" required>
+      <small id="sg-fuso"></small>
+    </label>
+    <label>Ganhadores <small>Quantas pessoas diferentes serão sorteadas.</small>
+      <input name="ganhadores" type="number" min="1" max="20" step="1" value="1" required>
+    </label>
+  </div>
+</section>
+    <label>Mensagem que você está editando
+      <select id="sg-modelo"><option value="aberto">🎉 Inscrições abertas</option><option value="encerrado">🏆 Resultado do sorteio</option></select>
+    </label>
+    <div id="sg-editor"></div>
+    <details id="sg-variaveis"><summary>Variáveis</summary>
+      <p>Use nos textos: <code>{premio}</code>, <code>{emoji}</code>, <code>{numero}</code>, <code>{ganhadores}</code> e <code>{encerra_em}</code>.</p>
+      <p>No resultado, use também <code>{vencedor}</code> e <code>{participantes}</code>.</p>
+    </details>
+    <section id="sg-btn-config" aria-labelledby="sg-btn-titulo">
+  <h3 id="sg-btn-titulo">Botão de participação</h3>
+  <p>Clique no botão para personalizar o emoji, a etiqueta e a cor.</p>
+  <button type="button" id="sg-btn-editar" class="sg-discord-btn" aria-haspopup="dialog">🎉 Participar do sorteio</button>
+</section>
+<div class="sg-acoes"><button id="sg-publicar" type="submit" disabled>Publicar sorteio</button>
+    <button id="sg-cancelar" type="button" class="button button-outline">Cancelar</button></div>
+  </div>
+  <aside class="sg-col sg-prev"><small>PRÉVIA ILUSTRATIVA</small><h2>Aparência da mensagem</h2>
+    <div id="sg-content"></div><div id="sg-card"></div>
+<button type="button" id="sg-btn-preview" class="sg-discord-btn" aria-haspopup="dialog">🎉 Participar do sorteio</button>
+    <small>A prévia usa exemplos para horário, vencedor e participantes. O Discord aplica a formatação final.</small>
+  </aside>
+</form>
+<p id="aviso" role="status"></p>
+
+<dialog id="sg-btn-modal" aria-labelledby="sg-btn-modal-title">
+  <div class="sg-dialog-head">
+    <div><h2 id="sg-btn-modal-title">Configuração do botão</h2>
+      <p>Escolha o emoji, o texto e o estilo do botão.</p></div>
+    <button type="button" id="sg-btn-x" aria-label="Fechar">×</button>
+  </div>
+
+  <div class="sg-emoji-titulo">Emoji do botão</div>
+  <div class="sg-emoji-row">
+    <input id="sg-btn-emoji" type="hidden">
+    <div id="sg-emoji-picker"></div>
+    <button id="sg-btn-limpar" type="button">Remover emoji</button>
+  </div>
+  <small>Clique no emoji para abrir o seletor da Mabel.</small>
+
+  <label for="sg-btn-label">Etiqueta</label>
+  <input id="sg-btn-label" type="text" maxlength="80" required>
+
+  <fieldset><legend>Estilo do botão</legend>
+    <div id="sg-btn-estilos">
+      <button type="button" data-cor="1">Primário</button>
+      <button type="button" data-cor="2">Secundário</button>
+      <button type="button" data-cor="3">Sucesso</button>
+      <button type="button" data-cor="4">Perigo</button>
+    </div>
+  </fieldset>
+
+  <div class="sg-dialog-preview"><small>PRÉVIA</small>
+    <span id="sg-btn-amostra" class="sg-discord-btn"></span>
+  </div>
+  <p id="sg-btn-erro" role="alert"></p>
+  <div class="sg-dialog-footer">
+    <button type="button" id="sg-btn-cancelar">Cancelar</button>
+    <button type="button" id="sg-btn-salvar">Salvar</button>
+  </div>
+</dialog>
+</main><script src="/sorteios.js" defer></script></body></html>
+

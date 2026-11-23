@@ -731,5 +731,5 @@ export function createDashboardTicketApi({
     return true;
   }
 
-  return Object.freeze({ handle });
+  return Object.freeze({ handle, validateCustomEmojis });
 }

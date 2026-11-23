@@ -1,0 +1,184 @@
+.sorteios{max-width:760px;margin:auto;padding:32px 18px;color:#e8f3ee;font-family:system-ui}
+.sorteios header,.sorteios section,.sorteios form{padding:24px;margin:18px 0;background:#192b35;border:1px solid #39515c;border-radius:16px}
+.sorteios header{background:linear-gradient(115deg,#16483c,#302e44)}
+.sorteios label{display:grid;gap:5px;margin:12px 0}
+.sorteios input,.sorteios select,.sorteios button{font:inherit;padding:10px;border-radius:8px}
+.sorteios button{background:#dbef84;color:#19242a;cursor:pointer}
+.sorteios button:disabled{opacity:.55;cursor:default}
+.sorteios a{color:#daf188}.sorteios article{border-top:1px solid #415662;padding:12px 0}
+.sorteios p{overflow-wrap:anywhere}
+
+
+#sorteio-preview {margin:20px 0}
+#sorteio-preview>small {display:block;margin-bottom:8px;color:#b4c5cc;font-size:.72rem;letter-spacing:.1em}
+.sg-embed {max-width:460px;border-left:4px solid #006400;border-radius:5px;background:#242830;color:#edf0f3;padding:16px}
+.sg-embed span,.sg-embed strong {display:block;font-size:.87rem;font-weight:700}
+.sg-embed h3 {margin:8px 0;font-size:1.15rem}
+.sg-embed p {margin:4px 0 12px;line-height:1.45;color:#d5dbe0;overflow-wrap:anywhere}
+.sg-embed small {color:#b4c5cc}
+/* Lista de sorteios: mesmos controles do painel de cargos. */
+.sorteios [hidden]{display:none!important}
+.sorteios #sg-lista-padrao h2{margin:0}
+.sorteios .mabel-panel-list__create{background:transparent;color:#b5d85b}
+.sorteios .mabel-panel-list__search-field{margin:0}
+.sorteios .sg-detalhe{flex-basis:100%;color:#b5c4cd}
+.sorteios .sg-link{font-size:.85rem;white-space:nowrap}
+.sg-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.sorteios #sg-cancelar,.sorteios #sg-atualizar{background:transparent;color:#d9e5e8;border:1px solid #50646d}
+@media(max-width:560px){.sorteios .mabel-panel-list__row{align-items:flex-start;flex-direction:column;gap:8px}}
+/* Editor do sorteio */
+main.sorteios:has(#novo:not([hidden])) {width:min(1280px,96%);max-width:1280px;margin-inline:auto}
+#novo[hidden]{display:none!important}
+#novo:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;background:none;border:0;padding:0}
+#novo .sg-col{min-width:0;padding:22px;background:#192239;color:#edf3ff;border:1px solid #354461;border-radius:16px}
+#novo details{background:#151f34;border:1px solid #364762;border-radius:10px;margin:12px 0;padding:0 14px}
+#novo summary{cursor:pointer;list-style:none;padding:15px 0;font-weight:700}
+#novo summary::-webkit-details-marker{display:none}
+#novo summary::after{content:'+';float:right;color:#d3ec58}
+#novo details[open]>summary::after{content:'−'}
+#novo label{display:grid;gap:5px;margin:10px 0}
+#novo :is(input:not([type=checkbox]),textarea,select){box-sizing:border-box;width:100%;border:1px solid #495770;background:#101a2a;color:#edf3ff;border-radius:8px;padding:9px}
+#novo textarea{min-height:70px;resize:vertical}
+#novo .sg-prev{position:sticky;top:16px}
+#sg-content,#sg-card{white-space:pre-wrap;overflow-wrap:anywhere}
+#sg-card{display:flow-root;background:#141f30;padding:16px;border-radius:6px;border-left:4px solid #006400;margin:12px 0}
+#sg-card>*{margin:0 0 8px}
+#sg-card img{max-width:100%;object-fit:contain}
+#sg-card .sg-mini{float:right;width:68px;height:68px;margin-left:10px}
+#sg-card .sg-icone{width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:6px}
+#sg-card .sg-banner{display:block;max-height:260px}
+#sg-card .sg-fields{display:flex;flex-wrap:wrap;gap:10px}
+#sg-card .sg-fields>div{flex:1 1 100%;min-width:0}
+#sg-card .sg-fields>.inline{flex:1 1 28%}
+#novo .sg-row{border-top:1px solid #354461;padding:10px 0}
+#novo .sg-row button{margin:0 5px 6px 0}
+@media(max-width:800px){#novo:not([hidden]){grid-template-columns:1fr}#novo .sg-prev{position:static}}
+/* Sorteios: editor visual Mabel */
+#novo:not([hidden]){
+  grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+  grid-template-areas:"titulo titulo" "dados dados" "modelo modelo"
+                      "editor previa" "vars previa" "acoes previa";
+  gap:14px 20px;
+}
+#novo>.sg-col:first-child{display:contents}
+#novo>.sg-col:first-child>h2{grid-area:titulo;margin:8px 0}
+#novo>.sg-col:first-child>details:first-of-type{
+  grid-area:dados;display:block;margin:0;padding:12px 18px 18px;
+}
+#novo>.sg-col:first-child>label{grid-area:modelo;max-width:360px;margin:4px 0}
+#sg-editor{grid-area:editor;min-width:0}
+#sg-editor details{margin:0 0 9px}
+#sg-editor summary{font-size:1rem}
+#novo>.sg-col:first-child>details:last-of-type{grid-area:vars;margin:0}
+#novo .sg-acoes{grid-area:acoes;display:flex;flex-wrap:wrap;gap:10px}
+#novo>.sg-prev{grid-area:previa;align-self:start}
+#sg-card{background:#23262d}
+#sg-card>strong:first-of-type{display:block}
+@media(max-width:800px){
+  #novo:not([hidden]){
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"titulo" "dados" "modelo" "editor" "vars" "previa" "acoes";
+  }
+}
+/* Mabel: detalhes do sorteio */
+#sg-config-basica{
+  grid-area:dados;background:#172438;color:#edf4fa;border:1px solid #36495e;
+  border-radius:14px;padding:20px 22px;min-width:0
+}
+#sg-config-basica .sg-kicker{color:#d7ed65;font-weight:750;letter-spacing:.1em}
+#sg-config-basica h3{margin:5px 0 14px}
+#novo #sg-config-basica label{font-weight:700;gap:6px;margin:0;padding:13px 0}
+#sg-config-basica>label{border-bottom:1px solid #344355}
+#sg-config-basica label small{font-weight:400;color:#b2c3cf}
+#sg-config-basica .sg-dupla{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#sg-config-basica input,#sg-config-basica select{min-height:40px}
+@media(max-width:680px){#sg-config-basica .sg-dupla{grid-template-columns:1fr;gap:0}}
+/* Data e ganhadores: o fuso ocupa apenas a linha inferior. */
+#sg-config-basica .sg-dupla{align-items:start}
+#novo #sg-config-basica .sg-dupla>label{
+  display:grid;align-content:start;align-items:start;
+  grid-template-rows:auto auto 42px auto;row-gap:6px;min-width:0
+}
+#novo #sg-config-basica .sg-dupla input{
+  height:42px;min-height:42px;margin:0;align-self:start;box-sizing:border-box
+}
+@supports(grid-template-rows:subgrid){
+  @media(min-width:681px){
+    #sg-config-basica .sg-dupla{row-gap:6px}
+    #novo #sg-config-basica .sg-dupla>label{
+      grid-row:span 4;grid-template-rows:subgrid;align-self:stretch
+    }
+  }
+}
+
+/* Participação, logo antes das ações de publicação. */
+#sg-btn-config{
+  background:#172438;border:1px solid #36495e;border-radius:12px;
+  padding:16px 18px;min-width:0
+}
+#sg-btn-config h3,#sg-btn-modal h2{margin:0}
+#sg-btn-config p,#sg-btn-modal p{margin:6px 0 12px}
+#novo:not([hidden]):has(#sg-btn-config){
+  grid-template-areas:"titulo titulo" "dados dados" "modelo modelo"
+    "editor previa" "vars previa" "participacao participacao" "acoes acoes"
+}
+#sg-btn-config{grid-area:participacao}
+@media(max-width:800px){
+  #novo:not([hidden]):has(#sg-btn-config){
+    grid-template-areas:"titulo" "dados" "modelo" "editor" "vars" "previa" "participacao" "acoes"
+  }
+}
+.sg-discord-btn,#sg-btn-estilos button{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 14px;border:1px solid transparent;border-radius:6px;
+  color:white!important;font:600 14px/1.25 system-ui,sans-serif;cursor:pointer
+}
+.sg-discord-btn[data-cor="1"],#sg-btn-estilos [data-cor="1"]{background:#5865f2}
+.sg-discord-btn[data-cor="2"],#sg-btn-estilos [data-cor="2"]{background:#505560}
+.sg-discord-btn[data-cor="3"],#sg-btn-estilos [data-cor="3"]{background:#008248}
+.sg-discord-btn[data-cor="4"],#sg-btn-estilos [data-cor="4"]{background:#c62e40}
+#sg-btn-preview{margin:0 0 12px}
+#sg-btn-preview[hidden]{display:none}
+#sg-btn-modal{
+  width:min(500px,calc(100vw - 32px));max-height:90dvh;overflow:auto;
+  box-sizing:border-box;background:#202a3a;color:#eff3fc;
+  border:1px solid #435066;border-radius:14px;padding:22px;
+  box-shadow:0 24px 80px #0009
+}
+#sg-btn-modal::backdrop{background:#080c16b8}
+.sg-dialog-head,.sg-dialog-footer,.sg-emoji-row{display:flex;gap:10px;align-items:center}
+.sg-dialog-head{justify-content:space-between;align-items:start;border-bottom:1px solid #405069;margin-bottom:16px}
+#sg-btn-modal label,#sg-btn-modal legend{display:block;font-weight:700;margin:14px 0 6px}
+#sg-btn-modal input{
+  width:100%;box-sizing:border-box;background:#111c2a;color:white;
+  border:1px solid #506079;border-radius:7px;padding:10px
+}
+#sg-btn-modal #sg-btn-emoji{width:85px;text-align:center;font-size:22px}
+#sg-btn-modal small,#sg-btn-config p,.sg-dialog-head p{color:#bac9d6}
+#sg-btn-modal fieldset{border:0;padding:0;margin:0}
+#sg-btn-estilos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#sg-btn-estilos button{padding:9px 4px}
+#sg-btn-estilos [aria-pressed="true"]{outline:2px solid white;outline-offset:1px}
+.sg-dialog-preview{display:grid;justify-items:start;gap:10px;margin:20px 0;padding:15px 0;border-block:1px solid #405069}
+.sg-dialog-footer{justify-content:flex-end}
+#sg-btn-modal :is(#sg-btn-x,#sg-btn-limpar,#sg-btn-cancelar,#sg-btn-salvar){
+  background:#334055;color:white;border:1px solid #506079;border-radius:7px;padding:8px 12px;cursor:pointer
+}
+#sg-btn-modal #sg-btn-salvar{background:#d3e966;color:#172019;font-weight:700}
+#sg-btn-erro{color:#ffb5bb}
+@media(max-width:450px){#sg-btn-estilos{grid-template-columns:1fr 1fr}}
+/* Sorteios: manter os seis itens na mesma coluna, sem margem dupla. */
+#novo #sg-editor{display:flex;flex-direction:column;gap:8px;min-width:0}
+#novo #sg-editor>details{margin:0;padding:0 14px;min-width:0}
+#novo #sg-editor>details>summary{
+  box-sizing:border-box;min-height:50px;padding:14px 0;
+  display:flex;align-items:center;justify-content:space-between
+}
+#novo #sg-editor>details>summary::after{float:none}
+#sg-btn-modal .sg-emoji-titulo{margin:15px 0 7px;font-weight:700}
+#sg-btn-modal .sg-emoji-row{align-items:center}
+#sg-btn-modal .mabel-emoji-trigger{min-width:64px;min-height:42px}
+#sg-btn-modal .sg-emoji-row img,.sg-discord-btn img{
+  width:20px;height:20px;object-fit:contain;vertical-align:middle
+}
+.sg-discord-btn img{margin-right:5px}
