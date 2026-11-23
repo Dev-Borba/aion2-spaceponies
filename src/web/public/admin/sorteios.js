@@ -88,6 +88,44 @@ async function carregar(){
     if(ticket===versao){csrf='';aviso.textContent=e.message;itens.textContent='Lista indisponível. Clique em Atualizar lista.';}
   }finally{if(ticket===versao)controles();}
 }
+
+let versaoCargos=0;
+function lerRequisitos(){
+  const marcados=id=>Array.from($(id).querySelectorAll('input:checked'),i=>i.value);
+  return {obrigatorios:marcados('sg-obrigatorios'),bloqueados:marcados('sg-bloqueados'),
+    diasConta:form.elements.diasConta.valueAsNumber,
+    diasServidor:form.elements.diasServidor.valueAsNumber};
+}
+async function carregarCargosSorteio(){
+  const versao=++versaoCargos;
+  const caixas=[$('sg-obrigatorios'),$('sg-bloqueados')];
+  const aviso=$('sg-req-aviso'), retry=$('sg-req-recarregar');
+  caixas.forEach(c=>c.replaceChildren());retry.hidden=true;
+  aviso.textContent='Carregando cargos do servidor…';
+  try{
+    const r=await fetch('/api/dashboard/resources?guild_id='+encodeURIComponent(guild),
+      {credentials:'same-origin',cache:'no-store'});
+    if(!r.ok)throw Error();
+    const d=await r.json();
+    if(!Array.isArray(d.roles))throw Error();
+    if(versao!==versaoCargos)return;
+    const cargos=d.roles.filter(c=>c.id!==guild);
+    for(const caixa of caixas){
+      for(const cargo of cargos){
+        const l=document.createElement('label'),i=document.createElement('input');
+        i.type='checkbox';i.value=cargo.id;
+        l.append(i,document.createTextNode(cargo.name));caixa.append(l);
+      }
+      if(!cargos.length)caixa.textContent='Nenhum cargo disponível.';
+    }
+    aviso.textContent='';
+  }catch{
+    if(versao!==versaoCargos)return;
+    aviso.textContent='Não foi possível listar os cargos. Tente novamente para aplicar um filtro por cargo.';
+    retry.hidden=false;
+  }
+}
+$('sg-req-recarregar').onclick=carregarCargosSorteio;
 function definirHorarioInicial(){
   const agora=new Date();
   const local=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
@@ -97,7 +135,7 @@ function definirHorarioInicial(){
 }
 function abrir(){
   if(criar.disabled)return;
-  form.reset();reiniciarEditor();canal.value='';definirHorarioInicial();previewSorteio();aviso.textContent='';
+  form.reset();reiniciarEditor();canal.value='';definirHorarioInicial();void carregarCargosSorteio();previewSorteio();aviso.textContent='';
   lista.hidden=true;form.hidden=false;controles();form.elements.prize.focus();
 }
 function voltar(){
@@ -119,7 +157,7 @@ form.onsubmit=async e=>{
       headers:{'Content-Type':'application/json','x-csrf-token':csrf},
       body:JSON.stringify({channel:canal.value,prize:form.elements.prize.value,
         termino:new Date(form.elements.termino.value).toISOString(),
-        ganhadores:Number(form.elements.ganhadores.value),botao:botaoAtual,modelos})});
+        ganhadores:Number(form.elements.ganhadores.value),botao:botaoAtual,requisitos:lerRequisitos(),modelos})});
     const d=await r.json();
     if(!r.ok)throw Error(d.error||'Falha ao publicar.');
     busca.value='';enviando=false;voltar();

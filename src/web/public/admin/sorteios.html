@@ -60,6 +60,31 @@
   <h3 id="sg-btn-titulo">Botão de participação</h3>
   <p>Clique no botão para personalizar o emoji, a etiqueta e a cor.</p>
   <button type="button" id="sg-btn-editar" class="sg-discord-btn" aria-haspopup="dialog">🎉 Participar do sorteio</button>
+
+  <section id="sg-requisitos" aria-labelledby="sg-req-titulo">
+    <h3 id="sg-req-titulo">Requisitos de participação</h3>
+    <p>Escolha quem pode entrar. Deixe os cargos em branco ou use zero dias para liberar.</p>
+    <div class="sg-req-grade">
+      <div>
+        <strong>Cargos obrigatórios</strong>
+        <small>Basta ter um dos cargos selecionados.</small>
+        <div id="sg-obrigatorios" class="sg-req-lista" role="group" aria-label="Cargos obrigatórios"></div>
+      </div>
+      <div>
+        <strong>Cargos bloqueados</strong>
+        <small>Qualquer cargo selecionado impede a entrada.</small>
+        <div id="sg-bloqueados" class="sg-req-lista" role="group" aria-label="Cargos bloqueados"></div>
+      </div>
+      <label>Idade mínima da conta (dias)
+        <input name="diasConta" type="number" min="0" max="3650" step="1" value="0" required>
+      </label>
+      <label>Tempo mínimo no servidor (dias)
+        <input name="diasServidor" type="number" min="0" max="3650" step="1" value="0" required>
+      </label>
+    </div>
+    <small id="sg-req-aviso" role="status"></small>
+    <button id="sg-req-recarregar" type="button" hidden>Tentar carregar os cargos novamente</button>
+  </section>
 </section>
 <div class="sg-acoes"><button id="sg-publicar" type="submit" disabled>Publicar sorteio</button>
     <button id="sg-cancelar" type="button" class="button button-outline">Cancelar</button></div>

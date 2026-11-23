@@ -1,3 +1,4 @@
+import {interagirRascunho} from './modules/discord/sorteios/rascunho-discord.js';
 import {
   Client,
   GatewayIntentBits,
@@ -95,6 +96,10 @@ client.once(Events.ClientReady, () => {
 
 async function processInteraction(interaction) {
   try {
+    if ((interaction.isButton() || interaction.isModalSubmit()) &&
+        interaction.customId.startsWith('sgedit:')) {
+      return await interagirRascunho(interaction, db);
+    }
     if(interaction.isChatInputCommand() && interaction.commandName==='sorteio') return await handleSorteio(interaction,db);
     // A PT recebe comandos e botões.
     const ptHandled = await handlePt(

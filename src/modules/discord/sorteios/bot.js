@@ -1,3 +1,5 @@
+import {abrirRascunho} from './rascunho-discord.js';
+import {filtrarElegiveis} from './elegiveis.js';
 import {componentes,ouvirBotoes,inscritosNoFechamento} from './botao.js';
 import {randomInt as indiceSorteado} from 'node:crypto';
 import {mensagem} from './editor.js';
@@ -6,12 +8,8 @@ import {emoji,enqueue,participants,choose} from './service.js';
 
 export const sorteioCommand=new SlashCommandBuilder()
   .setName('sorteio')
-  .setDescription('Cria um sorteio por reação neste canal')
-  .setDefaultMemberPermissions(P.ManageGuild)
-  .addStringOption(o=>o.setName('premio').setDescription('O que será sorteado?')
-    .setRequired(true).setMaxLength(200))
-  .addIntegerOption(o=>o.setName('minutos').setDescription('Duração em minutos')
-    .setRequired(true).setMinValue(1).setMaxValue(43200));
+  .setDescription('Abre o editor privado de sorteios da Mabel')
+  .setDefaultMemberPermissions(P.ManageGuild);
 
 function sorteioEmbed(r, etapa, fim) {
   const aberto = etapa === 'aberto';
@@ -50,10 +48,7 @@ export async function handleSorteio(i,db){
   if(!i.inGuild()||!i.memberPermissions?.has(P.ManageGuild)||!textChannels.includes(i.channel?.type)){
     return i.reply({content:'Use em um canal de texto com a permissão Gerenciar servidor.',flags:MessageFlags.Ephemeral});
   }
-  await i.deferReply({flags:MessageFlags.Ephemeral});
-  const id=await enqueue(db,i.guildId,i.channelId,i.user.id,
-    i.options.getString('premio'),i.options.getInteger('minutos'));
-  await i.editReply('Sorteio #'+id+' na fila de publicação neste canal.');
+  return abrirRascunho(i);
 }
 
 export async function processSorteios(db,client){
@@ -105,7 +100,10 @@ export async function processSorteios(db,client){
           const ids=r.modelos?.config?.botao?await inscritosNoFechamento(c,r):await participants(after=>rest.get(reaction(),{
             query:new URLSearchParams(after?{limit:'100',after}:{limit:'100'})
           }));
-          const candidatos=[...new Set(ids)];
+          const candidatos=await filtrarElegiveis(
+            ids, r.modelos?.config?.requisitos, new Date(r.ends).getTime(),
+            id=>ch.guild.members.fetch({user:id,force:true,cache:false})
+          );
           r.entrants=candidatos.length;
           const limite=Math.min(candidatos.length,r.modelos?.config?.quantidade??1);
           const vencedores=[];

@@ -1,3 +1,4 @@
+import {validarRequisitos} from '../modules/discord/sorteios/requisitos.js';
 import {createDashboardTicketApi as criarValidadorDeEmoji} from './dashboard-ticket-api.js';
 import {validarBotao} from '../modules/discord/sorteios/botao.js';
 import {salvarNaFila} from '../modules/discord/sorteios/editor.js';
@@ -38,8 +39,13 @@ export function sorteiosApi({auth,config,db}){
             fail('Escolha entre 1 e 20 ganhadores.');
           if(!modelos?.aberto||!modelos?.encerrado)fail('Confira os modelos de abertura e resultado.');
           minutos=Math.max(1,Math.ceil(restante/60000));
+          const precisaCargos=b.requisitos?.obrigatorios?.length||b.requisitos?.bloqueados?.length;
+          const cargos=precisaCargos?(await api.listRoles(guild)).filter(c=>c.id!==guild):[];
+          const requisitos=validarRequisitos(b.requisitos,cargos);
+          if(!b.botao&&(requisitos.obrigatorios.length||requisitos.bloqueados.length||
+              requisitos.diasConta||requisitos.diasServidor))fail('Requisitos exigem participação por botão.');
           modelos={aberto:modelos.aberto,encerrado:modelos.encerrado,
-            config:{fim:Math.floor(fim/1000),quantidade,...(b.botao==null?{}:{botao:validarBotao(b.botao)})}};
+            config:{requisitos,fim:Math.floor(fim/1000),quantidade,...(b.botao==null?{}:{botao:validarBotao(b.botao)})}};
         }else if(modelos){
           modelos={aberto:modelos.aberto,encerrado:modelos.encerrado};
         }

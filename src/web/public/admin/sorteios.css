@@ -39,7 +39,7 @@ main.sorteios:has(#novo:not([hidden])) {width:min(1280px,96%);max-width:1280px;m
 #novo label{display:grid;gap:5px;margin:10px 0}
 #novo :is(input:not([type=checkbox]),textarea,select){box-sizing:border-box;width:100%;border:1px solid #495770;background:#101a2a;color:#edf3ff;border-radius:8px;padding:9px}
 #novo textarea{min-height:70px;resize:vertical}
-#novo .sg-prev{position:sticky;top:16px}
+#novo .sg-prev{position:static;align-self:start}
 #sg-content,#sg-card{white-space:pre-wrap;overflow-wrap:anywhere}
 #sg-card{display:flow-root;background:#141f30;padding:16px;border-radius:6px;border-left:4px solid #006400;margin:12px 0}
 #sg-card>*{margin:0 0 8px}
@@ -182,3 +182,11 @@ main.sorteios:has(#novo:not([hidden])) {width:min(1280px,96%);max-width:1280px;m
   width:20px;height:20px;object-fit:contain;vertical-align:middle
 }
 .sg-discord-btn img{margin-right:5px}
+#sg-requisitos{border-top:1px solid #36495e;margin-top:18px;padding-top:18px}
+.sg-req-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+.sg-req-grade strong,.sg-req-grade small{display:block}
+.sg-req-grade small,#sg-req-aviso{color:#b2c3cf;margin:4px 0 8px}
+.sg-req-lista{max-height:145px;overflow:auto;background:#111c2a;border:1px solid #40516a;border-radius:8px;padding:8px}
+#novo .sg-req-lista label{display:flex;align-items:center;gap:8px;margin:0;padding:4px;cursor:pointer}
+#novo .sg-req-lista input{width:auto;margin:0;accent-color:#b5d965}
+@media(max-width:680px){.sg-req-grade{grid-template-columns:1fr}}

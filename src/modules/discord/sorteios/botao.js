@@ -1,3 +1,4 @@
+import {motivoBloqueio} from './requisitos.js';
 const emojiServidor=/^<(a?):([A-Za-z0-9_]{2,32}):(\d{17,20})>$/;
 
 export function emojiDoComponente(valor){
@@ -40,6 +41,24 @@ export function ouvirBotoes(client,db){
       await i.deferReply({flags:64});
       // Grava no próprio sorteio; cliques repetidos têm o mesmo efeito.
       // O WHERE confere servidor, canal, mensagem, estado e horário no banco.
+      if(!sair){
+        const q=await db.query(
+          `SELECT modelos->'config'->'requisitos' AS regras,
+                  (modelos->'inscritos') ? $5::text AS inscrito
+           FROM mabel_sorteios WHERE id=$1 AND guild_id=$2 AND channel_id=$3 AND msg=$4
+             AND state='aberto' AND ends>clock_timestamp()`,
+          [id,i.guildId,i.channelId,msg,i.user.id]);
+        if(!q.rowCount){await i.editReply('As inscrições não estão abertas.');return;}
+        const {regras,inscrito}=q.rows[0];
+        if(regras&&!inscrito){
+          const membro=i.member;
+          const cargos=Array.isArray(membro?.roles)?membro.roles:
+            [...(membro?.roles?.cache?.keys()??[])];
+          const entrada=membro?.joinedTimestamp??Date.parse(membro?.joined_at??'');
+          const motivo=motivoBloqueio(regras,cargos,i.user.createdTimestamp,entrada);
+          if(motivo){await i.editReply(motivo);return;}
+        }
+      }
       const expr=sair
         ? "(COALESCE(modelos->'inscritos','{}'::jsonb) - $5::text)"
         : "(COALESCE(modelos->'inscritos','{}'::jsonb) || jsonb_build_object($5::text,true))";
