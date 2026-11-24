@@ -305,7 +305,25 @@ function montarEditor(){
   const msg=bloco('Mensagem'), emb=bloco('Embed'), campos=bloco('Campos da embed'),
     imgs=bloco('Imagens'), rod=bloco('Rodapé');
   entrada(msg,obj,'content','Texto acima da embed','area',2000);
-  entrada(emb,obj,'color','Cor lateral','color');
+  {
+    const grupo=el('div','sg-cores');
+    const titulo=el('strong','','Cor da embed');
+    const dica=el('small','','Padrão Mabel: #006400');
+    const faixa=el('div','sg-cores-faixa');
+    const seletor=document.createElement('input');
+    seletor.type='color';
+    seletor.value=obj.color || '#006400';
+    seletor.setAttribute('aria-label','Escolher cor personalizada da embed');
+    seletor.title='Escolher cor personalizada';
+    const valor=el('code','',seletor.value.toUpperCase());
+    seletor.oninput=()=>{
+      obj.color=seletor.value.toUpperCase();
+      valor.textContent=obj.color;
+      previewSorteio();
+    };
+    faixa.append(seletor);
+    faixa.append(valor); grupo.append(titulo,dica,faixa); emb.append(grupo);
+  }
   entrada(emb,obj,'author','Nome do autor','text',256);
   entrada(emb,obj,'authorUrl','Link do autor','url');
   entrada(emb,obj,'authorIcon','URL do ícone do autor','url');

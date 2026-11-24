@@ -96,7 +96,7 @@ client.once(Events.ClientReady, () => {
 
 async function processInteraction(interaction) {
   try {
-    if ((interaction.isButton() || interaction.isModalSubmit()) &&
+    if ((interaction.isButton() || interaction.isModalSubmit() || interaction.isStringSelectMenu()) &&
         interaction.customId.startsWith('sgedit:')) {
       return await interagirRascunho(interaction, db);
     }
