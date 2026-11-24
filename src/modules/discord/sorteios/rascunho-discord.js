@@ -41,6 +41,13 @@ function formularioParticipacao(r,grupo){
     m.components.push(selecao('modo_entrada','Participação',[
       ['reacao','🎉 Reação'],['botao','🔘 Botão']
     ],r.modo));
+    m.components.push({
+      type:18,label:'Canal de publicação',
+      description:'Onde a Mabel vai anunciar o sorteio.',
+      component:{type:8,custom_id:'canal_publicacao',channel_types:[0,5],
+        min_values:1,max_values:1,required:true,
+        default_values:[{id:r.destino||r.canal,type:'channel'}]}
+    });
     return m;
   }
   const b=r.botao;
@@ -98,7 +105,7 @@ function tela(r){
   const {embeds}=mensagem(r.etapa==='aberto'?aberturaComCargos(r):r.encerrado,exemplo,fim);
   return {
     content:`**Rascunho privado · ${r.etapa==='aberto'?'Inscrições abertas':'Resultado'}**`+
-      `\nCanal: <#${r.canal}> · Duração: ${r.minutos} min · Participação: ${r.modo==='botao'?'🔘 Botão':'🎉 Reação'}`+
+      `\nPublicar em: <#${r.destino||r.canal}> · Duração: ${r.minutos} min · Participação: ${r.modo==='botao'?'🔘 Botão':'🎉 Reação'}`+
       (r.premio?'':'\nComece em **Dados** para informar o prêmio.'),
     embeds, allowedMentions:{parse:[]},
     components:[
@@ -108,7 +115,7 @@ function tela(r){
         linha({...btn(r,'amostra',r.botao.label,r.botao.style,true),
           ...(r.botao.emoji?{emoji:emojiDoComponente(r.botao.emoji)}:{})})
       ] : []),
-      linha(btn(r,'requisitos','Requisitos'),...(r.modo==='botao'?[btn(r,'botao','Configurar botão')]:[]),btn(r,'publicar','Publicar',3,!r.premio),btn(r,'cancelar','Cancelar',4))
+      linha(btn(r,'lista-ativos','Ver sorteios'),btn(r,'requisitos','Requisitos'),...(r.modo==='botao'?[btn(r,'botao','Configurar botão')]:[]),btn(r,'publicar','Publicar',3,!r.premio),btn(r,'cancelar','Cancelar',4))
     ]
   };
 }
@@ -133,6 +140,81 @@ const paletaSorteio = [
   ['Branco',               '⬜', '#FFFFFF'],
   ['Cinza',                '🩶', '#95A5A6']
 ];
+
+async function mostrarListaSorteios(i,db,r,tipo,antes){
+  await i.deferUpdate();
+
+  try{
+    const encerrados=tipo==='encerrados';
+    const membro=await i.guild.members.fetch(i.user.id);
+    const canais=i.guild.channels.cache.filter(ch=>
+      [0,5].includes(ch.type) &&
+      ch.permissionsFor(membro)?.has([
+        PermissionFlagsBits.ViewChannel,PermissionFlagsBits.ReadMessageHistory
+      ])
+    ).map(ch=>ch.id);
+
+    // Busca um item extra para saber se deve mostrar "Mais antigos".
+    const {rows}=await db.query(`
+      SELECT id,prize,channel_id,msg,ends,winner,entrants,
+             modelos->'vencedores' AS vencedores
+        FROM mabel_sorteios
+       WHERE guild_id=$1
+         AND channel_id::text=ANY($2::text[])
+         AND state=$3
+         AND ($4::bigint IS NULL OR id<$4::bigint)
+       ORDER BY id DESC LIMIT 4
+    `,[r.guild,canais,encerrados?'encerrado':'aberto',antes]);
+
+    const itens=rows.slice(0,3);
+    const campos=[], links=[];
+    for(const item of itens){
+      const premio=String(item.prize).replace(/\s+/g,' ').trim();
+      const detalhes=['Canal: <#'+item.channel_id+'>'];
+      if(encerrados){
+        const ids=Array.isArray(item.vencedores)&&item.vencedores.length
+          ? item.vencedores : item.winner?[item.winner]:[];
+        detalhes.push(ids.length
+          ? '🏆 '+ids.map(id=>'<@'+id+'>').join(', ')
+          : 'Sem vencedor');
+        detalhes.push('Participantes elegíveis: '+String(item.entrants??0));
+      }else{
+        const fim=Math.floor(new Date(item.ends).getTime()/1000);
+        detalhes.push('⏳ '+(fim*1000<=Date.now()
+          ? 'Inscrições encerradas · aguardando apuração'
+          : 'Termina <t:'+fim+':R>'));
+      }
+      campos.push({name:'#'+item.id+' · '+premio,value:detalhes.join('\n')});
+      if(item.msg) links.push({
+        type:2,style:5,label:'Abrir sorteio #'+item.id,
+        url:'https://discord.com/channels/'+r.guild+'/'+item.channel_id+'/'+item.msg
+      });
+    }
+
+    const navegacao=[
+      btn(r,'lista-ativos','Ativos',encerrados?2:1),
+      btn(r,'lista-encerrados','Encerrados',encerrados?1:2)
+    ];
+    if(rows.length>3) navegacao.push(
+      btn(r,'lista-'+tipo+'-'+itens[itens.length-1].id,'Mais antigos')
+    );
+    navegacao.push(btn(r,'voltar','Voltar ao rascunho'));
+
+    await i.editReply({
+      content:null,allowedMentions:{parse:[]},
+      embeds:[{
+        color:0x006400,title:encerrados?'🏆 Sorteios encerrados':'🎁 Sorteios ativos',
+        description:itens.length?'Do mais recente para o mais antigo.':
+          'Nenhum sorteio nesta lista nos canais que você pode consultar.',
+        fields:campos
+      }],
+      components:[...(links.length?[linha(...links)]:[]),linha(...navegacao)]
+    });
+  }catch(e){
+    console.error('Mabel · consulta de sorteios:',e.code??e.name);
+    await i.followUp({flags:privado,content:'Não consegui consultar os sorteios agora. Seu rascunho foi mantido.'});
+  }
+}
 
 function telaEditarEmbed(r){
   const base=tela(r);
@@ -193,6 +275,10 @@ export async function interagirRascunho(i,db){
     return aviso('Este editor pertence ao administrador que abriu o sorteio.');
   if(r.publicando) return aviso('A Mabel já está publicando este sorteio.');
 
+  if(i.isButton()){
+    const lista=/^lista-(ativos|encerrados)(?:-([1-9]\d{0,18}))?$/.exec(acao);
+    if(lista) return mostrarListaSorteios(i,db,r,lista[1],lista[2]??null);
+  }
   if(i.isButton() && acao==='texto') return i.update(telaEditarEmbed(r));
   if(i.isButton() && acao==='voltar') return i.update(tela(r));
   if(i.isButton() && acao==='editartexto') return i.showModal(modal(r,'texto'));
@@ -281,6 +367,10 @@ export async function interagirRascunho(i,db){
         return aviso('Informe uma quantidade inteira de 1 a 20 ganhadores.');
       const [modo]=i.fields.getStringSelectValues('modo_entrada');
       if(!['reacao','botao'].includes(modo)) return aviso('Escolha uma forma de participação.');
+      const destino=i.fields.getSelectedChannels('canal_publicacao')?.first();
+      if(!destino || ![0,5].includes(destino.type))
+        return aviso('Escolha um canal de texto ou de anúncios.');
+      novo.destino=destino.id;
       novo.modo=modo;
       if(modo!==r.modo && [instrucaoReacao,instrucaoBotao].includes(r.aberto.description)){
         novo.aberto={...r.aberto,description:modo==='botao'?instrucaoBotao:instrucaoReacao};
@@ -314,10 +404,28 @@ export async function interagirRascunho(i,db){
   r.publicando=true;
   try {
     await i.deferUpdate();
-    const numero=await salvarNaFila(db,enqueue,r.guild,r.canal,r.dono,r.premio,r.minutos,
+    const destinoId=r.destino||r.canal;
+    const destino=await i.guild.channels.fetch(destinoId,{force:true})
+      .catch(()=>null);
+    const recusar=async texto=>{
+      r.publicando=false;
+      return i.followUp({content:texto,flags:privado});
+    };
+    if(!destino || destino.guildId!==r.guild || ![0,5].includes(destino.type))
+      return recusar('O canal escolhido está indisponível. Abra Dados e escolha outro.');
+    const P=PermissionFlagsBits;
+    const autor=await i.guild.members.fetch(i.user.id);
+    if(!destino.permissionsFor(autor)?.has([P.ViewChannel,P.SendMessages]))
+      return recusar('Você precisa poder ver e enviar mensagens no canal escolhido.');
+    const me=i.guild.members.me||await i.guild.members.fetchMe();
+    const necessarias=[P.ViewChannel,P.SendMessages,P.EmbedLinks,P.ReadMessageHistory];
+    if(r.modo==='reacao') necessarias.push(P.AddReactions);
+    if(!destino.permissionsFor(me)?.has(necessarias))
+      return recusar('Faltam permissões da Mabel em <#'+destinoId+'>. Confira as permissões ou escolha outro canal em Dados.');
+    const numero=await salvarNaFila(db,enqueue,r.guild,destinoId,r.dono,r.premio,r.minutos,
       {aberto:aberturaComCargos(r),encerrado:r.encerrado,config:{quantidade:r.quantidade,requisitos:r.requisitos??{},...(r.modo==='botao'?{botao:validarBotao(r.botao)}:{})}});
     rascunhos.delete(id);
-    return await i.editReply({content:`🎉 Sorteio #${numero} na fila de publicação em <#${r.canal}>.`,
+    return await i.editReply({content:`🎉 Sorteio #${numero} na fila de publicação em <#${destinoId}>.`,
       embeds:[],components:[]});
   } catch(e){
     r.publicando=false;
