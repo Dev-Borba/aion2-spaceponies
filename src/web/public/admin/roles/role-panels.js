@@ -1,3 +1,4 @@
+import { compactPanelFields, showEmbedColor } from '/embed-editor.js';
 import { createEmojiPicker } from './emoji-picker.js';
 import { createPanelList } from './panel-list.js';
 
@@ -301,7 +302,7 @@ export async function initializeRolePanels({
 
   style(fields, {
     display: 'grid',
-    gap: '20px',
+    gap: '8px',
     minWidth: '0',
     padding: '0',
     margin: '0',
@@ -334,14 +335,6 @@ export async function initializeRolePanels({
     if (type === 'textarea') {
       control.rows = 6;
       control.style.resize = 'vertical';
-    }
-
-    if (type === 'color') {
-      style(control, {
-        width: '86px',
-        height: '48px',
-        padding: '6px',
-      });
     }
 
     controls[key] = control;
@@ -490,6 +483,7 @@ export async function initializeRolePanels({
   formActions.append(save, cancel);
 
   fields.append(optionsBox, addOption, formActions);
+  compactPanelFields(fields, formActions);
 
   const previewCard = card();
   const preview = node('div');
@@ -653,14 +647,9 @@ export async function initializeRolePanels({
   function renderPreview() {
     const data = readDraft();
 
-    const embed = style(node('article'), {
-      marginTop: '20px',
-      padding: '18px',
-      borderLeft: `4px solid ${controls.embedColor.value}`,
-      borderRadius: '8px',
-      backgroundColor: '#101b2c',
-      overflowWrap: 'anywhere',
-    });
+    const embed = node('article');
+    embed.className = 'mabel-embed-preview';
+    embed.style.borderLeftColor = controls.embedColor.value;
 
     const top = style(node('div'), {
       display: 'flex',
@@ -1024,6 +1013,7 @@ export async function initializeRolePanels({
       if (key === 'embedColor') {
         control.value =
           `#${value.toString(16).padStart(6, '0')}`;
+        showEmbedColor(control);
         continue;
       }
 

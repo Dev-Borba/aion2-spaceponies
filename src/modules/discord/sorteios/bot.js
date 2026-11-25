@@ -59,7 +59,11 @@ export async function processSorteios(db,client){
     locked=(await c.query('SELECT pg_try_advisory_lock(137099071) AS ok')).rows[0].ok;
     if(!locked)return;
     const {rows}=await c.query(
-      "SELECT * FROM mabel_sorteios WHERE state IN ('fila','reagir','aberto','resultado') AND retry<=now() AND (state!='aberto' OR ends<=now()) ORDER BY retry,id LIMIT 12"
+      `SELECT *, (ends>now()) AS recebendo FROM mabel_sorteios
+       WHERE state IN ('fila','reagir','aberto','resultado') AND retry<=now()
+         AND (state!='aberto' OR ends<=now() OR
+              (modelos->'config'->>'botao' IS NOT NULL AND NOT (modelos ? 'contadorPublicado')))
+       ORDER BY (state='aberto' AND ends>now()),retry,id LIMIT 12`
     );
     for(const r of rows){
       try{
@@ -93,6 +97,18 @@ export async function processSorteios(db,client){
             ? {...mensagem(r.modelos.aberto,r,end),components:componentes(r)}
             : {content:null,embeds:[sorteioEmbed(r,'aberto',end)],allowed_mentions:{parse:[]}});
           await c.query("UPDATE mabel_sorteios SET state='aberto',ends=to_timestamp($2),error=NULL WHERE id=$1",[r.id,end]);
+          continue;
+        }
+
+        // The same locked worker edits and closes the public message. Coalesce
+        // concurrent clicks and acknowledge only the snapshot sent to Discord.
+        if(r.state==='aberto' && r.modelos?.config?.botao && r.recebendo){
+          const ids=r.modelos.inscritos??{};
+          await update({components:componentes(r)});
+          await c.query(
+            `UPDATE mabel_sorteios SET modelos=modelos || '{"contadorPublicado":true}'::jsonb
+             WHERE id=$1 AND state='aberto' AND COALESCE(modelos->'inscritos','{}'::jsonb)=$2::jsonb`,
+            [r.id,JSON.stringify(ids)]);
           continue;
         }
 

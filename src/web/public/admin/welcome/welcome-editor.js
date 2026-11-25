@@ -1,3 +1,4 @@
+import { showEmbedColor } from '/embed-editor.js';
 const byId = (id) => document.getElementById(id);
 
 function element(tag, className = '', content) {
@@ -274,6 +275,7 @@ function fillPanel(panel, settings) {
     } else if (key === 'embedColor') {
       control.value =
         `#${value.toString(16).padStart(6, '0')}`;
+      showEmbedColor(control);
     } else if (
       control instanceof HTMLSelectElement
     ) {
@@ -399,14 +401,12 @@ function drawPreview(container, settings, context) {
     const embed =
       document.createElement('article');
 
-    embed.className = 'welcome-preview-embed';
+    embed.className = 'welcome-preview-embed mabel-embed-preview';
 
     embed.style.borderLeft =
       `4px solid #${settings.embedColor
         .toString(16)
         .padStart(6, '0')}`;
-
-    embed.style.paddingLeft = '12px';
 
     text(
       embed,

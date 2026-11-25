@@ -52,7 +52,7 @@
       <select id="sg-modelo"><option value="aberto">🎉 Inscrições abertas</option><option value="encerrado">🏆 Resultado do sorteio</option></select>
     </label>
     <div id="sg-editor"></div>
-    <details id="sg-variaveis"><summary>Variáveis</summary>
+    <details id="sg-variaveis" class="mabel-embed-group"><summary>Variáveis</summary>
       <p>Use nos textos: <code>{premio}</code>, <code>{emoji}</code>, <code>{numero}</code>, <code>{ganhadores}</code> e <code>{encerra_em}</code>.</p>
       <p>No resultado, use também <code>{vencedor}</code> e <code>{participantes}</code>.</p>
     </details>
@@ -90,8 +90,9 @@
     <button id="sg-cancelar" type="button" class="button button-outline">Cancelar</button></div>
   </div>
   <aside class="sg-col sg-prev"><small>PRÉVIA ILUSTRATIVA</small><h2>Aparência da mensagem</h2>
-    <div id="sg-content"></div><div id="sg-card"></div>
+    <div id="sg-content"></div><div id="sg-card" class="mabel-embed-preview"></div>
 <button type="button" id="sg-btn-preview" class="sg-discord-btn" aria-haspopup="dialog">🎉 Participar do sorteio</button>
+    <span id="sg-contador-preview">Participantes: 0</span>
     <small>A prévia usa exemplos para horário, vencedor e participantes. O Discord aplica a formatação final.</small>
   </aside>
 </form>

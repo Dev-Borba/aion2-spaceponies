@@ -1,3 +1,4 @@
+import { showEmbedColor } from '/embed-editor.js';
 const FIELDS = [
   'name',
   'publishChannelId',
@@ -556,14 +557,14 @@ export async function initializeAnnouncements({
   function group(label, open = false) {
     const details = node(
       'details',
-      'announcement-group',
+      'announcement-group mabel-embed-group',
     );
 
     details.open = open;
 
     const body = node(
       'div',
-      'announcement-group__body',
+      'announcement-group__body mabel-embed-group-body',
     );
 
     details.append(
@@ -606,7 +607,6 @@ export async function initializeAnnouncements({
 
   const messageGroup = group(
     'Mensagem',
-    true,
   );
 
   addControl(
@@ -621,7 +621,6 @@ export async function initializeAnnouncements({
 
   const embedGroup = group(
     'Embed',
-    true,
   );
 
   const toggle = node(
@@ -670,20 +669,7 @@ export async function initializeAnnouncements({
     { type: 'color' },
   );
 
-  const colorRow = node(
-    'div',
-    'announcement-color-row',
-  );
-
-  const colorValue = node(
-    'output',
-    'announcement-color-value',
-  );
-
-  colorValue.htmlFor = color.id;
-
-  color.before(colorRow);
-  colorRow.append(color, colorValue);
+  showEmbedColor(color);
 
   const imagesGroup = group('Imagens');
 
@@ -949,8 +935,7 @@ export async function initializeAnnouncements({
 
     const value = collect();
 
-    colorValue.textContent =
-      controls.embedColor.value.toUpperCase();
+    showEmbedColor(color);
 
     const fragment =
       document.createDocumentFragment();
@@ -968,7 +953,7 @@ export async function initializeAnnouncements({
     if (value.embedEnabled) {
       const embed = node(
         'div',
-        'announcement-preview__embed',
+        'announcement-preview__embed mabel-embed-preview',
       );
 
       embed.style.setProperty(
@@ -1827,8 +1812,7 @@ export async function initializeAnnouncements({
 
     result.dataset.state = '';
 
-    colorValue.textContent =
-      controls.embedColor.value.toUpperCase();
+    showEmbedColor(color);
 
     clearTimeout(previewTimer);
 

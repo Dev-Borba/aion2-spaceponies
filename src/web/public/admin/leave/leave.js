@@ -1,3 +1,4 @@
+import { showEmbedColor } from '/embed-editor.js';
 const PATH = '/api/dashboard/leave';
 const SECTION_ID = 'mensagens-saida';
 
@@ -1215,14 +1216,14 @@ async function createView(
   ) {
     const details = el(
       'details',
-      'leave-group',
+      'leave-group mabel-embed-group',
     );
 
     details.open = open;
 
     const body = el(
       'div',
-      'leave-group__body',
+      'leave-group__body mabel-embed-group-body',
     );
 
     details.append(
@@ -1340,12 +1341,7 @@ async function createView(
         `${input.value.length}/${max}`;
     }
 
-    const colorValue = editor.querySelector(
-      '.leave-color-value',
-    );
-
-    colorValue.textContent =
-      controls.embedColor.value.toUpperCase();
+    showEmbedColor(controls.embedColor);
 
     preview.replaceChildren();
 
@@ -1404,7 +1400,7 @@ async function createView(
 
       const embed = el(
         'div',
-        'leave-preview__embed',
+        'leave-preview__embed mabel-embed-preview',
       );
 
       embed.style.setProperty(
@@ -1625,26 +1621,7 @@ async function createView(
       4096,
     ).className = 'leave-description';
 
-    const colorRow = el(
-      'div',
-      'leave-color-row',
-    );
-
-    addField(
-      colorRow,
-      'embedColor',
-      'Cor da embed',
-      'color',
-    );
-
-    colorRow.append(
-      el(
-        'span',
-        'leave-color-value',
-      ),
-    );
-
-    embed.append(colorRow);
+    showEmbedColor(addField(embed, 'embedColor', 'Cor da embed', 'color'));
 
     const images = group(
       fields,

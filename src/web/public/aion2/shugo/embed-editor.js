@@ -85,7 +85,7 @@ function createPreviewImage(url, className, alt) {
 }
 
 function renderPreview(container, embed) {
-  const message = element('div', 'embed-preview-message');
+  const message = element('div', 'embed-preview-message mabel-embed-preview');
 
   if (
     Number.isInteger(embed.color) &&
@@ -194,6 +194,51 @@ function renderPreview(container, embed) {
   container.replaceChildren(message);
 }
 
+// Keep the original form control (and its save/preview listeners).
+const colorOutputs = new WeakMap();
+export function showEmbedColor(input) {
+  let output = colorOutputs.get(input);
+  if (!output) {
+    const field = input.parentElement;
+    field.classList.add('mabel-color-field');
+    const hint = element('small', '', 'Padrão Mabel: #006400');
+    const row = element('div', 'mabel-color-row');
+    output = element('code');
+    input.before(hint, row);
+    row.append(input, output);
+    input.title = 'Escolher cor personalizada';
+    const update = () => { output.textContent = input.value.toUpperCase(); };
+    input.addEventListener('input', update);
+    input.addEventListener('change', update);
+    colorOutputs.set(input, output);
+  }
+  output.textContent = input.value.toUpperCase();
+}
+
+// Native disclosure controls keep the existing inputs, listeners and form data intact.
+export function embedGroup(parent, title) {
+  const box = element('details', 'mabel-embed-group');
+  const body = element('div', 'mabel-embed-group-body');
+  box.append(element('summary', '', title), body);
+  box.addEventListener('invalid', () => { box.open = true; }, true);
+  parent.append(box);
+  return body;
+}
+
+export function compactPanelFields(fields, actions) {
+  const items = Array.from(fields.children);
+  let group;
+  for (const item of items) {
+    if (item === actions) break;
+    if (item.tagName === 'H3') {
+      group = embedGroup(fields, item.textContent === 'Mensagem do painel' ? 'Embed' : item.textContent);
+      item.replaceWith(group.parentElement);
+    } else if (group) {
+      group.append(item);
+    }
+  }
+}
+
 export function createShugoEmbedEditor({
   guildId,
   eventId,
@@ -288,6 +333,7 @@ export function createShugoEmbedEditor({
 
     previewSection.append(
       previewLabel,
+      element('h3', '', 'Aparência da mensagem'),
       previewContent,
       element(
         'p',
@@ -303,8 +349,13 @@ export function createShugoEmbedEditor({
         'Prévia ilustrativa — atualize após editar';
     }
 
+    const groups = Object.fromEntries(
+      ['Embed', 'Campos da embed', 'Imagens', 'Rodapé', 'Variáveis']
+        .map(title => [title, embedGroup(fieldset, title)]),
+    );
+
     function addControl({
-      parent = fieldset,
+      parent = groups.Embed,
       key,
       label,
       type = 'text',
@@ -367,12 +418,12 @@ export function createShugoEmbedEditor({
     }
 
     controls.enabled = addToggle(
-      fieldset,
+      groups.Embed,
       'Usar este embed personalizado',
       savedTemplate.enabled,
     );
 
-    fieldset.append(element(
+    groups.Embed.append(element(
       'p',
       'embed-editor-help',
       'Desmarque e salve para usar a aparência padrão da Mabel.',
@@ -380,7 +431,7 @@ export function createShugoEmbedEditor({
 
     controls.color = addControl({
       key: 'color',
-      label: 'Cor da barrinha',
+      label: 'Cor da embed',
       type: 'color',
     });
 
@@ -447,6 +498,8 @@ export function createShugoEmbedEditor({
         }
 
         target.value = updated;
+        const section = target.closest('details');
+        if (section) section.open = true;
         target.focus();
 
         const cursor = start + token.length;
@@ -457,7 +510,7 @@ export function createShugoEmbedEditor({
       variables.append(button);
     }
 
-    fieldset.append(
+    groups['Variáveis'].append(
       element(
         'p',
         'embed-editor-help',
@@ -474,12 +527,14 @@ export function createShugoEmbedEditor({
     });
 
     controls.footerText = addControl({
+      parent: groups['Rodapé'],
       key: 'footerText',
       label: 'Rodapé',
       maxLength: 2048,
     });
 
     controls.thumbnailUrl = addControl({
+      parent: groups['Imagens'],
       key: 'thumbnailUrl',
       label: 'URL da miniatura',
       type: 'url',
@@ -487,25 +542,26 @@ export function createShugoEmbedEditor({
     });
 
     controls.imageUrl = addControl({
+      parent: groups['Imagens'],
       key: 'imageUrl',
       label: 'URL da imagem grande',
       type: 'url',
       maxLength: 2048,
     });
 
-    fieldset.append(element(
+    groups.Imagens.append(element(
       'p',
       'embed-editor-help',
       'Use links HTTPS de imagens. Elas serão carregadas ao gerar a prévia.',
     ));
 
     controls.showTimestamp = addToggle(
-      fieldset,
+      groups['Rodapé'],
       'Mostrar data e hora de envio no rodapé',
       savedTemplate.showTimestamp,
     );
 
-    fieldset.append(element(
+    groups['Campos da embed'].append(element(
       'span',
       'embed-editor-label',
       'Campos extras',
@@ -621,7 +677,7 @@ export function createShugoEmbedEditor({
       extraFields.at(-1)?.name.focus();
     });
 
-    fieldset.append(extrasContainer, addFieldButton);
+    groups['Campos da embed'].append(extrasContainer, addFieldButton);
 
     for (const key of [
       'color',
@@ -633,6 +689,7 @@ export function createShugoEmbedEditor({
       controls[key].value = savedTemplate[key];
     }
 
+    showEmbedColor(controls.color);
     controls.thumbnailUrl.value =
       savedTemplate.thumbnailUrl ?? '';
 

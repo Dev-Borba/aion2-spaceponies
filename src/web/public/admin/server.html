@@ -390,6 +390,8 @@
                       Mensagem de boas-vindas
                     </legend>
 
+                    <details class="mabel-embed-group"><summary>Canal e ativação</summary>
+                      <div class="mabel-embed-group-body">
                     <label class="alert-editor-toggle">
                       <input
                         id="welcome-enabled"
@@ -401,7 +403,6 @@
                         Enviar mensagem quando alguém entrar
                       </span>
                     </label>
-
                     <div class="alert-editor-field">
                       <label for="welcome-channel">
                         Canal de boas-vindas
@@ -416,7 +417,10 @@
                         </option>
                       </select>
                     </div>
-
+                      </div>
+                    </details>
+                    <details class="mabel-embed-group"><summary>Mensagem</summary>
+                      <div class="mabel-embed-group-body">
                     <div class="alert-editor-field">
                       <label for="welcome-message">
                         Mensagem acima do embed
@@ -431,18 +435,10 @@
                         aria-describedby="welcome-variables"
                       ></textarea>
                     </div>
-
-                    <p
-                      id="welcome-variables"
-                      class="dashboard-source-note"
-                    >
-                      Use <code>{membro}</code> para mencionar
-                      quem entrou. Também estão disponíveis
-                      <code>{nome}</code>, <code>{usuario}</code>,
-                      <code>{servidor}</code> e
-                      <code>{total_membros}</code>.
-                    </p>
-
+                      </div>
+                    </details>
+                    <details class="mabel-embed-group"><summary>Embed</summary>
+                      <div class="mabel-embed-group-body">
                     <label class="alert-editor-toggle">
                       <input
                         id="welcome-embed-enabled"
@@ -452,10 +448,9 @@
 
                       <span>Usar embed na mensagem</span>
                     </label>
-
                     <div class="alert-editor-field">
                       <label for="welcome-color">
-                        Cor do embed
+                        Cor da embed
                       </label>
 
                       <input
@@ -465,7 +460,6 @@
                         value="#006400"
                       >
                     </div>
-
                     <div class="alert-editor-field">
                       <label for="welcome-embed-title">
                         Título
@@ -480,7 +474,6 @@
                         aria-describedby="welcome-variables"
                       >
                     </div>
-
                     <div class="alert-editor-field">
                       <label for="welcome-description">
                         Descrição
@@ -494,21 +487,10 @@
                         aria-describedby="welcome-variables"
                       ></textarea>
                     </div>
-
-                    <div class="alert-editor-field">
-                      <label for="welcome-footer">
-                        Rodapé
-                      </label>
-
-                      <input
-                        id="welcome-footer"
-                        name="embedFooter"
-                        type="text"
-                        maxlength="2048"
-                        aria-describedby="welcome-variables"
-                      >
-                    </div>
-
+                      </div>
+                    </details>
+                    <details class="mabel-embed-group"><summary>Imagens</summary>
+                      <div class="mabel-embed-group-body">
                     <div class="alert-editor-field">
                       <label for="welcome-image">
                         URL da imagem grande
@@ -523,7 +505,6 @@
                         placeholder="https://..."
                       >
                     </div>
-
                     <div class="alert-editor-field">
                       <label for="welcome-thumbnail">
                         URL da miniatura
@@ -538,7 +519,6 @@
                         placeholder="https://..."
                       >
                     </div>
-
                     <label class="alert-editor-toggle">
                       <input
                         id="welcome-avatar"
@@ -551,7 +531,39 @@
                         personalizada
                       </span>
                     </label>
+                      </div>
+                    </details>
+                    <details class="mabel-embed-group"><summary>Rodapé</summary>
+                      <div class="mabel-embed-group-body">
+                    <div class="alert-editor-field">
+                      <label for="welcome-footer">
+                        Rodapé
+                      </label>
 
+                      <input
+                        id="welcome-footer"
+                        name="embedFooter"
+                        type="text"
+                        maxlength="2048"
+                        aria-describedby="welcome-variables"
+                      >
+                    </div>
+                      </div>
+                    </details>
+                    <details class="mabel-embed-group"><summary>Variáveis</summary>
+                      <div class="mabel-embed-group-body">
+                    <p
+                      id="welcome-variables"
+                      class="dashboard-source-note"
+                    >
+                      Use <code>{membro}</code> para mencionar
+                      quem entrou. Também estão disponíveis
+                      <code>{nome}</code>, <code>{usuario}</code>,
+                      <code>{servidor}</code> e
+                      <code>{total_membros}</code>.
+                    </p>
+                      </div>
+                    </details>
                     <button
                       id="welcome-save"
                       class="button button-primary"

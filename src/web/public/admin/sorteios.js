@@ -246,6 +246,7 @@ function pintarBotao(no,b){
 function mostrarBotao(){
   pintarBotao($('sg-btn-editar'),botaoAtual);
   pintarBotao($('sg-btn-preview'),botaoAtual);
+  $('sg-contador-preview').hidden=$('sg-modelo').value!=='aberto';
   $('sg-btn-preview').hidden=$('sg-modelo').value!=='aberto';
 }
 function lerRascunho(){
@@ -352,7 +353,7 @@ function montarEditor(){
     const add=acao('+ Adicionar campo',()=>{obj.fields.push({name:'',value:'',inline:false});redesenhar();});
     add.disabled=obj.fields.length>=25;linhas.append(add);previewSorteio();
   }
-  for(const secao of [msg,emb,campos,imgs,rod]) secao.open=true;
+  for(const secao of [msg,emb,campos,imgs,rod]) secao.classList.add('mabel-embed-group');
   const variaveis=$('sg-variaveis');
   destino.replaceChildren(msg,emb,campos,imgs,rod,variaveis);
   redesenhar();

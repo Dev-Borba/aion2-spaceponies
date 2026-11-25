@@ -1854,3 +1854,42 @@ h3 {
 [hidden] {
   display: none !important;
 }
+/* Shared by dashboard message editors and the giveaway reference editor. */
+body details.mabel-embed-group {
+  min-width:0; border:1px solid #364762; border-radius:10px;
+  background:#1b2437; color:#edf3fb; margin:0; padding:0 14px;
+}
+body details.mabel-embed-group > summary {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  min-height:50px; box-sizing:border-box; padding:12px 0; font:inherit;
+  font-weight:700; list-style:none; cursor:pointer;
+}
+.mabel-embed-group > summary::-webkit-details-marker {display:none}
+body details.mabel-embed-group > summary::after {content:"+"; color:#d3ec58}
+body details.mabel-embed-group[open] > summary::after {content:"−"}
+body details.mabel-embed-group > .mabel-embed-group-body {
+  display:grid; gap:12px; min-width:0; padding:2px 0 14px;
+}
+#sg-contador-preview {display:inline-block; border-radius:6px; padding:8px 12px; background:#505560; color:white}
+#sg-contador-preview[hidden] {display:none}
+#sg-contador-preview + small {display:block}
+
+body.mabel-dashboard .mabel-embed-preview, body .mabel-embed-preview {
+  min-width:0; display:flow-root; padding:16px; border-left-width:4px; border-left-style:solid;
+  border-radius:5px; background:#27292f; color:#edf2fa; overflow-wrap:anywhere;
+}
+
+body .mabel-color-field {display:grid; gap:6px; align-content:start; justify-items:start}
+.mabel-color-field > label {font-weight:700}
+.mabel-color-field > small {color:#bac8d7; font-weight:400}
+.mabel-color-row {display:flex; gap:9px; align-items:center}
+.mabel-color-row code {font-family:monospace}
+body .mabel-color-row input[type=color] {
+  appearance:none; box-sizing:border-box; width:44px!important; height:44px!important;
+  min-width:44px; min-height:44px; padding:2px!important; margin:0; border:1px solid #8995a8;
+  border-radius:8px; background:#111c2a; cursor:pointer;
+}
+.mabel-color-row input::-webkit-color-swatch-wrapper {padding:0}
+.mabel-color-row input::-webkit-color-swatch {border:0; border-radius:5px}
+.mabel-color-row input::-moz-color-swatch {border:0; border-radius:5px}
+.mabel-color-row input:focus-visible {outline:3px solid #d3ec58; outline-offset:2px}

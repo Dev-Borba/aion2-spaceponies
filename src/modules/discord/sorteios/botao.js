@@ -22,7 +22,8 @@ export function componentes(r){
   return [{type:1,components:[{
     type:2,style:b.style,label:b.label,custom_id:'mabel:sg:entrar:'+r.id,
     ...(b.emoji?{emoji:emojiDoComponente(b.emoji)}:{})
-  }]}];
+  },{type:2,style:2,disabled:true,custom_id:'mabel:sg:total:'+r.id,
+    label:'Participantes: '+Object.keys(r.modelos.inscritos??{}).length}]}];
 }
 
 const clientes=new WeakSet();
@@ -64,7 +65,7 @@ export function ouvirBotoes(client,db){
         : "(COALESCE(modelos->'inscritos','{}'::jsonb) || jsonb_build_object($5::text,true))";
       const res=await db.query(
         `UPDATE mabel_sorteios
-         SET modelos=jsonb_set(modelos,'{inscritos}',${expr},true)
+         SET modelos=jsonb_set(modelos - 'contadorPublicado','{inscritos}',${expr},true)
          WHERE id=$1 AND guild_id=$2 AND channel_id=$3 AND msg=$4
            AND state='aberto' AND ends>clock_timestamp()
            AND modelos->'config'->'botao' IS NOT NULL

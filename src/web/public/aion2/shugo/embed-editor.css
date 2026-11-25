@@ -342,3 +342,9 @@
     width: 100%;
   }
 }
+.embed-editor .embed-editor-fieldset {gap:8px}
+@container (min-width:660px) {
+  .embed-editor .embed-editor-body {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+  .embed-editor .embed-editor-status {grid-column:1/-1}
+}
+.embed-editor {container-type:inline-size}
