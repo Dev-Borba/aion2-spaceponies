@@ -61,7 +61,7 @@ export async function processSorteios(db,client){
     const {rows}=await c.query(
       `SELECT *, (ends>now()) AS recebendo FROM mabel_sorteios
        WHERE state IN ('fila','reagir','aberto','resultado') AND retry<=now()
-         AND (state!='aberto' OR ends<=now() OR
+         AND (state!='aberto' OR ends<=now() OR modelos ? 'edicaoPendente' OR
               (modelos->'config'->>'botao' IS NOT NULL AND NOT (modelos ? 'contadorPublicado')))
        ORDER BY (state='aberto' AND ends>now()),retry,id LIMIT 12`
     );
@@ -97,6 +97,13 @@ export async function processSorteios(db,client){
             ? {...mensagem(r.modelos.aberto,r,end),components:componentes(r)}
             : {content:null,embeds:[sorteioEmbed(r,'aberto',end)],allowed_mentions:{parse:[]}});
           await c.query("UPDATE mabel_sorteios SET state='aberto',ends=to_timestamp($2),error=NULL WHERE id=$1",[r.id,end]);
+          continue;
+        }
+
+        if(r.state==='aberto' && r.recebendo && r.modelos?.edicaoPendente){
+          await update(mensagem(r.modelos.aberto,r,Math.floor(new Date(r.ends).getTime()/1000)));
+          await c.query("UPDATE mabel_sorteios SET modelos=modelos - 'edicaoPendente', error=NULL WHERE id=$1 AND modelos->>'edicaoPendente'=$2",
+            [r.id,r.modelos.edicaoPendente]);
           continue;
         }
 

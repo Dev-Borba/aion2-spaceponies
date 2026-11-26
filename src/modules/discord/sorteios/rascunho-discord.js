@@ -1,3 +1,4 @@
+import {editarPublicado} from './editar-publicado.js';
 import {validarRequisitos} from './requisitos.js';
 import {validarBotao, emojiDoComponente} from './botao.js';
 import {randomUUID} from 'node:crypto';
@@ -156,7 +157,8 @@ async function mostrarListaSorteios(i,db,r,tipo,antes){
 
     // Busca um item extra para saber se deve mostrar "Mais antigos".
     const {rows}=await db.query(`
-      SELECT id,prize,channel_id,msg,ends,winner,entrants,
+      SELECT id,prize,channel_id,msg,ends,winner,entrants, actor,
+             (ends>now() AND jsonb_typeof(modelos->'aberto')='object') AS editavel,
              modelos->'vencedores' AS vencedores
         FROM mabel_sorteios
        WHERE guild_id=$1
@@ -167,7 +169,7 @@ async function mostrarListaSorteios(i,db,r,tipo,antes){
     `,[r.guild,canais,encerrados?'encerrado':'aberto',antes]);
 
     const itens=rows.slice(0,3);
-    const campos=[], links=[];
+    const campos=[], links=[], editar=[];
     for(const item of itens){
       const premio=String(item.prize).replace(/\s+/g,' ').trim();
       const detalhes=['Canal: <#'+item.channel_id+'>'];
@@ -185,6 +187,8 @@ async function mostrarListaSorteios(i,db,r,tipo,antes){
           : 'Termina <t:'+fim+':R>'));
       }
       campos.push({name:'#'+item.id+' · '+premio,value:detalhes.join('\n')});
+      if(!encerrados && item.editavel && String(item.actor)===i.user.id)
+        editar.push(btn(r,'editar-'+item.id,'Editar #'+item.id));
       if(item.msg) links.push({
         type:2,style:5,label:'Abrir sorteio #'+item.id,
         url:'https://discord.com/channels/'+r.guild+'/'+item.channel_id+'/'+item.msg
@@ -208,7 +212,7 @@ async function mostrarListaSorteios(i,db,r,tipo,antes){
           'Nenhum sorteio nesta lista nos canais que você pode consultar.',
         fields:campos
       }],
-      components:[...(links.length?[linha(...links)]:[]),linha(...navegacao)]
+      components:[...(links.length?[linha(...links)]:[]),...(editar.length?[linha(...editar)]:[]),linha(...navegacao)]
     });
   }catch(e){
     console.error('Mabel · consulta de sorteios:',e.code??e.name);
@@ -274,6 +278,10 @@ export async function interagirRascunho(i,db){
      !i.memberPermissions?.has(PermissionFlagsBits.ManageGuild))
     return aviso('Este editor pertence ao administrador que abriu o sorteio.');
   if(r.publicando) return aviso('A Mabel já está publicando este sorteio.');
+
+  const edicao=/^(editar|gravar)-([1-9]\d{0,18})$/.exec(acao);
+  if(edicao && ((edicao[1]==='editar' && i.isButton()) || (edicao[1]==='gravar' && i.isModalSubmit())))
+    return editarPublicado(i,db,edicao[2],edicao[1]==='gravar',cid(r,''));
 
   if(i.isButton()){
     const lista=/^lista-(ativos|encerrados)(?:-([1-9]\d{0,18}))?$/.exec(acao);
