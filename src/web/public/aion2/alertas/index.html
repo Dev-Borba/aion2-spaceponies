@@ -1,0 +1,37 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Alertas de eventos • Mabel AION 2</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/panel-list.css"><link rel="stylesheet" href="/emoji-picker.css"><link rel="stylesheet" href="/embed-editor.css"><script type="module" src="/aion2/alertas.js"></script></head><body><main id="conteudo" class="ac-wrap"><h1>Eventos e alertas do Shugo</h1><label for="servidores">Servidor do Discord</label> <select id="servidores"><option value="">Escolher servidor…</option></select> <a id="entrar" href="/auth/discord" hidden>Entrar com Discord</a><section
+          id="alertas"
+          class="dashboard-section"
+          aria-labelledby="alerts-title">
+          <div class="dashboard-section-heading">
+            <div>
+              <p class="eyebrow">
+                AION 2 • AMÉRICA DO SUL
+              </p>
+
+              <h2 id="alerts-title">
+                Alertas de eventos
+              </h2>
+            </div>
+
+            <p id="settings-status" role="status">
+              Carregando configurações…
+            </p>
+          </div>
+
+          <p
+            id="settings-error"
+            class="dashboard-notice dashboard-notice-error"
+            role="alert"
+            hidden
+          ></p>
+
+          <div id="alerts-content" hidden>
+            <div id="alerts-list" class="feature-grid"></div>
+
+            <p class="dashboard-source-note">
+              As configurações do alerta e o modelo de embed
+              possuem botões de salvamento separados.
+              Cada evento tem sua própria personalização.
+            </p>
+          </div>
+        </section></main></body></html>
