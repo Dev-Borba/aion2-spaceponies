@@ -33,9 +33,44 @@
         href="/"
         aria-label="Mabel — Página inicial"
       >
-        <span class="brand-icon" aria-hidden="true">✦</span>
-        <span>Mabel<span class="brand-dot">.</span></span>
-      </a>
+        
+        <span class="brand-icon mabel-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="32" height="32" focusable="false">
+            <ellipse cx="20" cy="21" rx="16" ry="6.3"
+              transform="rotate(-32 20 21)" fill="none"
+              stroke="#a5e6bd" stroke-width="1.35"/>
+            <path d="M20 5 Q22 16.5 31 20 Q22 22.5 20 34
+                     Q18 23 9 20 Q18 17 20 5Z"
+              fill="#ffdc70" stroke="#ffeeb6" stroke-width=".8"/>
+            <circle cx="33" cy="11.5" r="1.8" fill="#fff1bb"/>
+          </svg>
+        </span>
+        <span class="home-name mabel-wordmark" aria-hidden="true">M<span class="mabel-custom-a"><svg
+  aria-hidden="true" focusable="false" viewBox="0 0 88 84">
+  <defs>
+    <linearGradient id="mabel-topo-a-pearl" x1="0" y1="0" x2="0" y2="1"
+                    gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#fff1cc"/>
+      <stop offset="24%" stop-color="#efcad5"/>
+      <stop offset="43%" stop-color="#bebade"/>
+      <stop offset="60%" stop-color="#a9d8da"/>
+      <stop offset="82%" stop-color="#e3edc9"/>
+      <stop offset="100%" stop-color="#fff0b0"/>
+    </linearGradient>
+  </defs>
+  <!-- Duas hastes abertas; a estrela ocupa o lugar da barra. -->
+  <path fill="url(#mabel-topo-a-pearl)" stroke="#172731" stroke-width="1.7"
+        stroke-linejoin="round"
+        d="M2 81 L2 78 Q8 78 12 69 L42 3 Q43 1 45 3
+           L76 69 Q80 78 86 78 L86 81 H57 V78
+           Q65 78 62 71 L43 24 L23 71 Q20 78 29 78
+           V81 Z"/>
+  <path fill="#ffe26b" stroke="#342f20" stroke-width="1.8"
+        stroke-linejoin="round"
+        d="M43 34 Q45 50 58 53 Q46 55 43 71
+           Q40 56 28 53 Q41 50 43 34 Z"/>
+</svg></span>bel</span>
+      <span class="mabel-brand-legenda">O bot oficial da Space Ponies</span></a>
 
       <nav
         class="navigation home-navigation"
@@ -79,6 +114,248 @@
       class="hero home-hero"
       aria-labelledby="hero-title"
     >
+<div class="mabel-paisagem" aria-hidden="true">
+  <svg class="mabel-ceu" viewBox="0 0 1600 650"
+  preserveAspectRatio="none" focusable="false">
+  <defs>
+    <radialGradient id="mh-halo">
+      <stop stop-color="#fff9c5"/><stop offset=".18" stop-color="#ffde9a" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#ffcb76" stop-opacity="0"/>
+    </radialGradient>
+    <g id="mh-spark">
+      <circle r="18" fill="url(#mh-halo)" opacity=".65"/>
+      <path d="M0-17Q1-2 16 0Q2 1 0 17Q-1 2-16 0Q-2-1 0-17" fill="#fff0bc"/>
+    </g>
+    <linearGradient id="mh-cloud" x1=".1" y1="0" x2=".85" y2=".8">
+      <stop stop-color="#194451"/><stop offset=".34" stop-color="#52777a"/>
+      <stop offset=".62" stop-color="#dfaf98"/><stop offset=".82" stop-color="#ffe0a6"/>
+      <stop offset="1" stop-color="#b7897c"/>
+    </linearGradient>
+    <linearGradient id="mh-cloud-near" x1=".1" y1="0" x2=".85" y2=".7">
+      <stop stop-color="#39616a"/><stop offset=".48" stop-color="#d4a398"/>
+      <stop offset=".78" stop-color="#ffdaa1"/><stop offset="1" stop-color="#e6ad8b"/>
+    </linearGradient>
+    <linearGradient id="mh-rock" x2=".35" y2="1">
+      <stop stop-color="#45646a"/><stop offset=".36" stop-color="#193e48"/>
+      <stop offset="1" stop-color="#082b34"/>
+    </linearGradient>
+    <linearGradient id="mh-rim">
+      <stop stop-color="#557476"/><stop offset=".32" stop-color="#e1ac88"/>
+      <stop offset=".48" stop-color="#ffe5a7"/><stop offset=".7" stop-color="#b48184"/>
+      <stop offset="1" stop-color="#385a63"/>
+    </linearGradient>
+    <filter id="mh-dust" x="-14%" y="-60%" width="128%" height="220%">
+      <feTurbulence type="fractalNoise" baseFrequency=".009 .035"
+        numOctaves="3" seed="21" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise"
+        scale="60" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+    <filter id="mh-cloud-edge" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="2"
+        seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="12"/>
+    </filter>
+    <path id="mh-cloud-shape" d="
+M-70 220 Q-22 194 12 227 Q53 230 54 272 Q84 280 67 317
+Q106 325 95 362 Q147 351 157 396 Q185 404 175 434
+Q220 434 224 472 Q258 464 277 495 Q310 498 321 538
+Q378 534 401 576 Q473 573 500 615 L500 700 H-70Z"/>
+    <g id="mh-cloud-bank" filter="url(#mh-cloud-edge)">
+      <use href="#mh-cloud-shape" fill="url(#mh-cloud)"/>
+      <use href="#mh-cloud-shape" transform="translate(-22 92) scale(1.06 .90)"
+        fill="url(#mh-cloud-near)"/>
+    </g>
+    <g id="mh-galaxy" fill="none" filter="url(#mh-dust)">
+      <path d="M-100 130Q40 105 155 37T390-78" stroke="#b547ac"
+        stroke-width="74" opacity=".21"/>
+      <path d="M-100 119Q40 98 155 27T390-87" stroke="#4edac7"
+        stroke-width="39" opacity=".58"/>
+      <path d="M-100 132Q45 112 160 40T390-76" stroke="#e77cc8"
+        stroke-width="32" opacity=".82"/>
+      <path d="M-100 128Q46 109 160 38T390-81" stroke="#ffddab"
+        stroke-width="9" opacity=".94"/>
+    </g>
+  </defs>
+
+  <circle cx="884" cy="173" r="0.86"
+    fill="#e2f0db" opacity="0.60"/><circle cx="353" cy="445" r="0.50"
+    fill="#e2f0db" opacity="0.29"/><circle cx="991" cy="271" r="0.48"
+    fill="#e2f0db" opacity="0.44"/><circle cx="1172" cy="335" r="0.69"
+    fill="#e2f0db" opacity="0.59"/><circle cx="1091" cy="422" r="0.47"
+    fill="#e2f0db" opacity="0.30"/><circle cx="723" cy="478" r="0.68"
+    fill="#e2f0db" opacity="0.55"/><circle cx="1294" cy="462" r="0.48"
+    fill="#e2f0db" opacity="0.44"/><circle cx="469" cy="508" r="1.07"
+    fill="#e2f0db" opacity="0.47"/><circle cx="694" cy="114" r="0.64"
+    fill="#e2f0db" opacity="0.46"/><circle cx="918" cy="546" r="0.53"
+    fill="#e2f0db" opacity="0.24"/><circle cx="1514" cy="13" r="0.61"
+    fill="#e2f0db" opacity="0.65"/><circle cx="1425" cy="258" r="0.48"
+    fill="#e2f0db" opacity="0.59"/><circle cx="565" cy="267" r="0.50"
+    fill="#e2f0db" opacity="0.55"/><circle cx="95" cy="156" r="1.14"
+    fill="#e2f0db" opacity="0.23"/><circle cx="1597" cy="84" r="0.70"
+    fill="#e2f0db" opacity="0.63"/><circle cx="185" cy="439" r="1.04"
+    fill="#e2f0db" opacity="0.28"/><circle cx="552" cy="239" r="0.65"
+    fill="#e2f0db" opacity="0.63"/><circle cx="610" cy="299" r="0.71"
+    fill="#e2f0db" opacity="0.26"/><circle cx="1317" cy="120" r="1.06"
+    fill="#e2f0db" opacity="0.59"/><circle cx="944" cy="84" r="0.72"
+    fill="#e2f0db" opacity="0.45"/><circle cx="1179" cy="566" r="0.51"
+    fill="#e2f0db" opacity="0.49"/><circle cx="123" cy="386" r="1.01"
+    fill="#e2f0db" opacity="0.53"/><circle cx="374" cy="98" r="0.71"
+    fill="#e2f0db" opacity="0.58"/><circle cx="49" cy="431" r="0.49"
+    fill="#e2f0db" opacity="0.36"/><circle cx="546" cy="490" r="1.01"
+    fill="#e2f0db" opacity="0.36"/><circle cx="1294" cy="499" r="1.00"
+    fill="#e2f0db" opacity="0.39"/><circle cx="95" cy="417" r="0.74"
+    fill="#e2f0db" opacity="0.65"/><circle cx="500" cy="86" r="1.00"
+    fill="#e2f0db" opacity="0.25"/><circle cx="831" cy="212" r="0.54"
+    fill="#e2f0db" opacity="0.49"/><circle cx="685" cy="102" r="1.06"
+    fill="#e2f0db" opacity="0.46"/><circle cx="331" cy="18" r="1.05"
+    fill="#e2f0db" opacity="0.48"/><circle cx="846" cy="227" r="0.73"
+    fill="#e2f0db" opacity="0.41"/><circle cx="388" cy="189" r="0.60"
+    fill="#e2f0db" opacity="0.41"/><circle cx="60" cy="290" r="1.10"
+    fill="#e2f0db" opacity="0.33"/><circle cx="1165" cy="404" r="0.72"
+    fill="#e2f0db" opacity="0.53"/><circle cx="90" cy="360" r="0.97"
+    fill="#e2f0db" opacity="0.49"/><circle cx="247" cy="434" r="0.96"
+    fill="#e2f0db" opacity="0.48"/><circle cx="85" cy="134" r="1.04"
+    fill="#e2f0db" opacity="0.66"/><circle cx="1400" cy="217" r="0.71"
+    fill="#e2f0db" opacity="0.28"/><circle cx="985" cy="573" r="0.93"
+    fill="#e2f0db" opacity="0.53"/><circle cx="1016" cy="403" r="0.86"
+    fill="#e2f0db" opacity="0.60"/><circle cx="425" cy="117" r="1.18"
+    fill="#e2f0db" opacity="0.43"/><circle cx="271" cy="439" r="0.51"
+    fill="#e2f0db" opacity="0.23"/><circle cx="537" cy="238" r="1.18"
+    fill="#e2f0db" opacity="0.65"/><circle cx="1378" cy="70" r="0.91"
+    fill="#e2f0db" opacity="0.41"/><circle cx="1450" cy="248" r="1.17"
+    fill="#e2f0db" opacity="0.47"/><circle cx="737" cy="152" r="0.83"
+    fill="#e2f0db" opacity="0.23"/><circle cx="1301" cy="269" r="1.09"
+    fill="#e2f0db" opacity="0.25"/><circle cx="1393" cy="399" r="0.53"
+    fill="#e2f0db" opacity="0.32"/><circle cx="1130" cy="545" r="1.15"
+    fill="#e2f0db" opacity="0.23"/><circle cx="1584" cy="557" r="1.01"
+    fill="#e2f0db" opacity="0.49"/><circle cx="287" cy="56" r="0.75"
+    fill="#e2f0db" opacity="0.55"/><circle cx="998" cy="292" r="0.59"
+    fill="#e2f0db" opacity="0.29"/><circle cx="1536" cy="331" r="0.68"
+    fill="#e2f0db" opacity="0.36"/><circle cx="724" cy="142" r="0.96"
+    fill="#e2f0db" opacity="0.36"/><circle cx="254" cy="303" r="0.60"
+    fill="#e2f0db" opacity="0.46"/><circle cx="106" cy="8" r="0.88"
+    fill="#e2f0db" opacity="0.43"/><circle cx="940" cy="487" r="0.65"
+    fill="#e2f0db" opacity="0.40"/><circle cx="96" cy="472" r="0.82"
+    fill="#e2f0db" opacity="0.39"/><circle cx="213" cy="564" r="1.17"
+    fill="#e2f0db" opacity="0.47"/><circle cx="307" cy="474" r="0.49"
+    fill="#e2f0db" opacity="0.65"/><circle cx="318" cy="390" r="0.73"
+    fill="#e2f0db" opacity="0.46"/><circle cx="966" cy="180" r="0.60"
+    fill="#e2f0db" opacity="0.53"/><circle cx="328" cy="306" r="1.19"
+    fill="#e2f0db" opacity="0.53"/><circle cx="168" cy="213" r="0.49"
+    fill="#e2f0db" opacity="0.37"/><circle cx="246" cy="159" r="0.53"
+    fill="#e2f0db" opacity="0.32"/><circle cx="827" cy="164" r="0.67"
+    fill="#e2f0db" opacity="0.29"/><circle cx="412" cy="570" r="1.05"
+    fill="#e2f0db" opacity="0.57"/><circle cx="131" cy="552" r="0.62"
+    fill="#e2f0db" opacity="0.58"/><circle cx="1002" cy="550" r="0.76"
+    fill="#e2f0db" opacity="0.60"/><circle cx="1496" cy="528" r="0.63"
+    fill="#e2f0db" opacity="0.36"/><circle cx="32" cy="322" r="0.95"
+    fill="#e2f0db" opacity="0.24"/><circle cx="1017" cy="198" r="1.20"
+    fill="#e2f0db" opacity="0.61"/><circle cx="1064" cy="483" r="0.66"
+    fill="#e2f0db" opacity="0.48"/><circle cx="1220" cy="470" r="0.50"
+    fill="#e2f0db" opacity="0.31"/><circle cx="206" cy="473" r="0.58"
+    fill="#e2f0db" opacity="0.45"/><circle cx="920" cy="436" r="0.55"
+    fill="#e2f0db" opacity="0.22"/><circle cx="415" cy="469" r="0.66"
+    fill="#e2f0db" opacity="0.27"/><circle cx="1170" cy="534" r="1.12"
+    fill="#e2f0db" opacity="0.24"/><circle cx="302" cy="223" r="1.06"
+    fill="#e2f0db" opacity="0.22"/><circle cx="115" cy="301" r="0.68"
+    fill="#e2f0db" opacity="0.21"/><circle cx="635" cy="144" r="0.60"
+    fill="#e2f0db" opacity="0.58"/><circle cx="745" cy="136" r="0.88"
+    fill="#e2f0db" opacity="0.39"/><circle cx="1342" cy="499" r="0.83"
+    fill="#e2f0db" opacity="0.60"/><circle cx="1150" cy="6" r="0.91"
+    fill="#e2f0db" opacity="0.19"/><circle cx="210" cy="513" r="0.82"
+    fill="#e2f0db" opacity="0.56"/><circle cx="870" cy="404" r="0.56"
+    fill="#e2f0db" opacity="0.37"/><circle cx="1297" cy="295" r="0.58"
+    fill="#e2f0db" opacity="0.56"/><circle cx="950" cy="242" r="0.62"
+    fill="#e2f0db" opacity="0.64"/><circle cx="1025" cy="305" r="1.16"
+    fill="#e2f0db" opacity="0.47"/><circle cx="896" cy="532" r="0.82"
+    fill="#e2f0db" opacity="0.25"/><circle cx="1591" cy="109" r="0.69"
+    fill="#e2f0db" opacity="0.46"/><circle cx="519" cy="296" r="1.10"
+    fill="#e2f0db" opacity="0.19"/><circle cx="467" cy="578" r="0.59"
+    fill="#e2f0db" opacity="0.33"/><circle cx="301" cy="22" r="1.09"
+    fill="#e2f0db" opacity="0.25"/><circle cx="801" cy="58" r="0.90"
+    fill="#e2f0db" opacity="0.31"/><circle cx="236" cy="303" r="0.77"
+    fill="#e2f0db" opacity="0.56"/><circle cx="1124" cy="480" r="0.63"
+    fill="#e2f0db" opacity="0.64"/><circle cx="390" cy="350" r="0.75"
+    fill="#e2f0db" opacity="0.39"/><circle cx="1152" cy="359" r="0.70"
+    fill="#e2f0db" opacity="0.35"/><circle cx="1555" cy="541" r="0.81"
+    fill="#e2f0db" opacity="0.46"/><circle cx="1287" cy="89" r="0.56"
+    fill="#e2f0db" opacity="0.51"/><circle cx="1195" cy="129" r="1.04"
+    fill="#e2f0db" opacity="0.64"/><use href="#mh-spark" transform="translate(60 88) scale(0.68)"/><use href="#mh-spark" transform="translate(148 64) scale(0.81)"/><use href="#mh-spark" transform="translate(201 310) scale(0.75)"/><use href="#mh-spark" transform="translate(83 179) scale(0.3)"/><use href="#mh-spark" transform="translate(606 46) scale(0.23)"/><use href="#mh-spark" transform="translate(768 71) scale(0.45)"/><use href="#mh-spark" transform="translate(823 150) scale(0.44)"/><use href="#mh-spark" transform="translate(1500 49) scale(0.53)"/><use href="#mh-spark" transform="translate(1564 294) scale(0.37)"/>
+  <use href="#mh-galaxy" transform="translate(561 439) scale(.89 .85)"/>
+  <use href="#mh-galaxy" transform="translate(1430 231) rotate(-18)"/>
+  <use href="#mh-cloud-bank"/>
+  <use href="#mh-cloud-bank" transform="translate(1600 104) scale(-.84 .82)"/>
+
+  <!-- Relevo distante no centro do horizonte. -->
+  <path d="M0 598L166 520 247 552 329 538 458 574 578 558 699 595
+    821 614 898 601 936 604 1045 565 1120 588 1180 599 1274 565
+    1338 575 1456 517 1600 552V650H0Z" fill="#28525b"/>
+
+  <!-- Encosta esquerda e plataforma sob as patas. -->
+  <path d="M0 515L45 461 66 443 91 445 125 470 157 522 194 553
+    238 533 266 535 298 552 360 551 454 556 526 549 576 556
+    641 554 708 568 765 590 833 603 914 634 989 650H0Z" fill="url(#mh-rock)"/>
+  <path d="m0 515 66-72 25 2 34 25-47-16-28 47z" fill="#183b45"/>
+  <path d="m91 445 34 25 32 52-32-19-19-36z" fill="#ae9180"/>
+  <path d="m195 553 43-20 28 2 32 17-52-10z" fill="#9c9280"/>
+  <path d="m298 552 62-1 94 5 72-7 50 7 65-2 67 14 57 22
+    -69-16-63-12-61 5-47-9-60 8-104-8z" fill="url(#mh-rim)"/>
+  <path d="m0 569 65-28 46 6 46 22 68-8 62 13 75-9 76 17 98-14
+    94 16 76 4 77 27 87 15 106 24H0Z" fill="#0a3038"/>
+  <path d="m0 580 65-39 46 6-47 5zM369 567l69 15 47-7-35 14z"
+    fill="#31505a"/>
+
+  <!-- Encosta direita: a borda quente fica contra as nuvens. -->
+  <path d="m1070 650 103-29 68 2 56-26 52-8 66-37 43-4 48-43
+    43-10 51-33v188z" fill="url(#mh-rock)"/>
+  <path d="m1285 605 64-16 66-37 43-4-38 12-65 39zM1506 505l43-10
+    51-33v7l-47 38z" fill="url(#mh-rim)"/>
+</svg>
+
+  <svg class="mabel-planeta" viewBox="0 0 360 250" focusable="false">
+    <defs>
+      <radialGradient id="mb-esfera" cx=".25" cy=".13" r=".86">
+        <stop stop-color="#ffe1a0"/>
+        <stop offset=".12" stop-color="#a0ac88"/>
+        <stop offset=".31" stop-color="#537f77"/>
+        <stop offset=".63" stop-color="#205058"/>
+        <stop offset=".87" stop-color="#0a303a"/>
+        <stop offset="1" stop-color="#123d44"/>
+      </radialGradient>
+      <linearGradient id="mb-anel" x1="0" y1="0" x2="1" y2="0">
+        <stop stop-color="#fff0b1"/><stop offset=".21" stop-color="#d2ae71"/>
+        <stop offset=".55" stop-color="#71938a"/><stop offset="1" stop-color="#486b68"/>
+      </linearGradient>
+      <clipPath id="mb-disco"><circle cx="180" cy="125" r="79"/></clipPath>
+      <filter id="mb-atmosfera">
+        <feTurbulence type="fractalNoise" baseFrequency=".019 .065"
+          numOctaves="3" seed="12"/>
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>
+    </defs>
+
+    <g transform="rotate(-28 180 125)" fill="none">
+      <ellipse cx="180" cy="125" rx="160" ry="34"
+               stroke="url(#mb-anel)" stroke-width="9" opacity=".64"/>
+      <ellipse cx="180" cy="125" rx="168" ry="38"
+               stroke="#a5b7a0" stroke-width="1.5" opacity=".46"/>
+    </g>
+    <circle cx="180" cy="125" r="79" fill="url(#mb-esfera)"/>
+    <g clip-path="url(#mb-disco)">
+      <rect x="95" y="40" width="170" height="170"
+            filter="url(#mb-atmosfera)" opacity=".16"/>
+      <path d="M104 111Q118 47 177 47" fill="none"
+            stroke="#ffe6aa" stroke-width="3" opacity=".82"/>
+    </g>
+    <g transform="rotate(-28 180 125)" fill="none">
+      <path d="M20 125a160 34 0 0 0 320 0"
+            stroke="url(#mb-anel)" stroke-width="8"/>
+      <path d="M13 125a167 38 0 0 0 334 0"
+            stroke="url(#mb-anel)" stroke-width="1.8"/>
+    </g>
+  </svg>
+</div>
       <div class="home-hero-background" aria-hidden="true">
         <span class="home-decoration home-decoration-one">
           ✦
@@ -112,15 +389,67 @@
             aria-hidden="true"
           ></div>
 
-          <img
-            class="hero-mabel home-mascot"
-            src="/mabel.png"
-            width="1920"
-            height="1080"
-            alt="Mabel, uma pônei alienígena verde com antenas douradas, cabelos verde-escuros e detalhes mágicos roxos."
-            fetchpriority="high"
-            decoding="async"
-          >
+          
+          <svg class="mabel-character home-mascot"
+  viewBox="125 -12 940 1250" role="img" aria-labelledby="mabel-character-title">
+  <title id="mabel-character-title">Mabel sorrindo e acenando com uma pata</title>
+  <defs>
+    <clipPath id="mabel-character-cut">
+      <path clip-rule="evenodd" d="
+M636 6 Q684 2 697 42 Q704 65 697 87 Q707 102 712 127
+Q764 101 808 133 Q785 129 774 135 Q851 134 867 199 L867 220
+Q841 193 817 193 Q856 217 873 250 Q891 255 906 267
+Q933 239 945 215 Q895 193 906 145 Q922 101 969 102
+Q1012 101 1026 143 Q1035 194 980 215 Q965 259 927 293
+Q957 347 996 324 Q983 367 933 363 Q975 400 1012 358
+Q1023 398 979 440 Q951 463 906 471 Q911 522 962 497
+Q961 524 935 537 Q909 547 884 538 L911 564
+Q955 540 996 541 Q1040 539 1047 587 Q1046 646 995 686
+Q930 704 900 720 Q899 741 920 745 Q938 750 947 724
+Q962 762 930 789 Q910 808 884 807 Q917 864 882 900
+Q847 934 811 915 Q838 909 843 878 Q824 904 777 915
+Q756 948 800 935 Q790 955 774 961 L774 965
+Q859 1092 888 1167 Q901 1196 882 1206 Q820 1232 745 1212
+Q714 1206 708 1188 L695 1157 Q646 1171 587 1155
+Q570 1143 539 1051 Q507 1099 449 1074 L459 1158
+Q465 1182 403 1187 Q342 1193 303 1173 Q286 1164 289 1147
+L291 1110 Q245 1107 234 1076 L233 1059
+Q176 1048 172 1000 Q169 976 179 954 Q186 986 223 978
+Q249 971 245 946 Q244 935 226 924 Q204 909 195 884
+Q188 913 215 932 Q166 934 150 889 Q134 839 192 792
+Q150 786 145 747 Q143 706 181 684 Q163 718 194 722
+L202 719 Q205 654 260 621 Q240 567 292 532
+Q352 495 408 542 Q426 548 446 564 Q453 538 421 518
+Q382 490 396 455 Q376 479 392 504 Q345 484 360 438
+Q374 404 421 390 Q374 365 396 317 L412 298
+Q399 329 430 334 Q455 337 476 295 Q464 228 518 170
+L574 117 Q588 107 601 123 Q620 148 633 174
+Q653 154 675 152 Q688 143 673 114 Q620 139 589 104
+Q566 80 577 48 Q591 12 636 6 Z
+
+M241 654 Q219 670 213 707 Q226 687 241 654 Z
+M633 926 L617 946 Q613 958 634 989 L639 984
+Q645 990 642 1001 L666 1037 Q659 977 633 926 Z
+M477 1024 Q463 1041 447 1050 L447 1059 Q470 1063 477 1024 Z
+M238 1060 Q249 1080 282 1061 Q260 1067 238 1060 Z"/>
+    </clipPath>
+  </defs>
+  <image href="/mabel-capa.jpg" width="1288" height="1221"
+         preserveAspectRatio="none" clip-path="url(#mabel-character-cut)"/>
+
+  <defs>
+    <radialGradient id="mabel-luz-antena">
+      <stop offset="0" stop-color="#fffbd3" stop-opacity=".48"/>
+      <stop offset=".44" stop-color="#ffe480" stop-opacity=".34"/>
+      <stop offset=".66" stop-color="#ffbd4e" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ffac39" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g aria-hidden="true" pointer-events="none">
+    <circle cx="637" cy="64" r="103" fill="url(#mabel-luz-antena)"/>
+    <circle cx="966" cy="158" r="102" fill="url(#mabel-luz-antena)"/>
+  </g>
+</svg>
 
           <figcaption class="hero-art-caption home-mascot-caption">
             <span aria-hidden="true">✧</span>
@@ -129,18 +458,41 @@
         </figure>
 
         <div class="hero-copy home-hero-copy">
+          
           <p class="eyebrow home-eyebrow">
             UM TOQUE DE MAGIA NO SEU DISCORD
           </p>
 
-          <h1 id="hero-title" class="home-hero-title">
+          <h1 id="hero-title" class="home-hero-title" aria-label="Ol&#225;, eu sou a Mabel">
             <span class="home-greeting">
               Olá, eu sou a
             </span>
 
-            <span class="home-name">
-              Mabel!
-            </span>
+            <span class="home-name mabel-wordmark">M<span class="mabel-custom-a"><svg
+  aria-hidden="true" focusable="false" viewBox="0 0 88 84">
+  <defs>
+    <linearGradient id="mabel-a-pearl" x1="0" y1="0" x2="0" y2="1"
+                    gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#fff1cc"/>
+      <stop offset="24%" stop-color="#efcad5"/>
+      <stop offset="43%" stop-color="#bebade"/>
+      <stop offset="60%" stop-color="#a9d8da"/>
+      <stop offset="82%" stop-color="#e3edc9"/>
+      <stop offset="100%" stop-color="#fff0b0"/>
+    </linearGradient>
+  </defs>
+  <!-- Duas hastes abertas; a estrela ocupa o lugar da barra. -->
+  <path fill="url(#mabel-a-pearl)" stroke="#172731" stroke-width="1.7"
+        stroke-linejoin="round"
+        d="M2 81 L2 78 Q8 78 12 69 L42 3 Q43 1 45 3
+           L76 69 Q80 78 86 78 L86 81 H57 V78
+           Q65 78 62 71 L43 24 L23 71 Q20 78 29 78
+           V81 Z"/>
+  <path fill="#ffe26b" stroke="#342f20" stroke-width="1.8"
+        stroke-linejoin="round"
+        d="M43 34 Q45 50 58 53 Q46 55 43 71
+           Q40 56 28 53 Q41 50 43 34 Z"/>
+</svg></span>bel</span>
           </h1>
 
           <p class="hero-description home-hero-description">
@@ -151,26 +503,17 @@
             <a
               class="button button-primary home-add-button"
               href="/dashboard"
-            >
-              <span aria-hidden="true">＋</span>
-              Adicionar ao Discord
-            </a>
+            >Adicionar ao Discord</a>
 
             <a
               class="button button-outline home-about-button"
               href="/recursos"
-            >
-              <span aria-hidden="true">✦</span>
-              Conhecer a Mabel
-            </a>
+            >Conhecer Mabel</a>
 
             <a
               class="button home-dashboard-button"
               href="/dashboard"
-            >
-              <span aria-hidden="true">⚙</span>
-              Painel de controle
-            </a>
+            >Painel de Controle</a>
           </div>
 
           <p class="home-hero-note">
@@ -185,6 +528,45 @@
         </div>
       </div>
     </section>
+<section id="mabel-recursos-capa" aria-label="Recursos da Mabel">
+  
+  <div class="mabel-recurso">
+    <span class="mabel-recurso-icone" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10" cy="8" r="3"/><path d="M3 21v-2a7 7 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m3 3a5 5 0 0 1 3 5"/>
+      </svg>
+    </span>
+    <div><strong>Boas-vindas</strong><p>Receba novos membros com mensagens autom&aacute;ticas.</p></div>
+  </div>
+  <div class="mabel-recurso">
+    <span class="mabel-recurso-icone" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path d="M15 8v2m0 4v2"/>
+      </svg>
+    </span>
+    <div><strong>Tickets</strong><p>Organize solicita&ccedil;&otilde;es e atendimentos.</p></div>
+  </div>
+  <div class="mabel-recurso">
+    <span class="mabel-recurso-icone" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 2 8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5z"/><path d="m8 12 3 3 5-6"/>
+      </svg>
+    </span>
+    <div><strong>Modera&ccedil;&atilde;o</strong><p>Mantenha a comunidade segura e organizada.</p></div>
+  </div>
+  <div class="mabel-recurso">
+    <span class="mabel-recurso-icone" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 20h18M6 16v-5m6 5V7m6 9V3"/>
+      </svg>
+    </span>
+    <div><strong>Dashboard</strong><p>Gerencie o servidor em um s&oacute; lugar.</p></div>
+  </div>
+</section>
   </main>
 </body>
 </html>

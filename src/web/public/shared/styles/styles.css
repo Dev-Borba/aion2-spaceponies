@@ -1893,3 +1893,1675 @@ body .mabel-color-row input[type=color] {
 .mabel-color-row input::-webkit-color-swatch {border:0; border-radius:5px}
 .mabel-color-row input::-moz-color-swatch {border:0; border-radius:5px}
 .mabel-color-row input:focus-visible {outline:3px solid #d3ec58; outline-offset:2px}
+
+
+
+/* Personagem e assinatura na capa */
+.home-hero .mabel-character {
+  display: block;
+  width: min(100%, 27rem);
+  height: auto;
+  max-height: 66vh;
+  margin-inline: auto;
+  overflow: visible;
+  filter: drop-shadow(0 .6rem 1rem rgb(4 14 25 / 24%));
+}
+
+:is(.home-hero-title, .home-brand) .home-name.mabel-wordmark {
+  display: block;
+  width: fit-content;
+  margin: .12em auto .08em;
+  padding: .04em .09em .08em .02em;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3.25rem, 8.5vw, 7.5rem);
+  font-weight: 700;
+  font-variant: small-caps;
+  text-transform: none;
+  line-height: 1;
+  letter-spacing: -.055em;
+  color: #f8edb2;
+  text-shadow: none;
+  filter: drop-shadow(0 .035em .025em rgb(3 15 22 / 75%));
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  :is(.home-hero-title, .home-brand) .mabel-wordmark,
+  :is(.home-hero-title, .home-brand) .mabel-wordmark .mabel-letter-a {
+    background-image: linear-gradient(180deg,
+      #fff1cc 8%, #efcad5 24%, #bebade 39%,
+      #a9d8da 55%, #e3edc9 73%, #fff0b0 90%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: .012em #20313a;
+  }
+}
+
+.mabel-letter-a { position: relative; }
+.mabel-letter-a::after {
+  content: "";
+  position: absolute;
+  width: .185em;
+  height: .235em;
+  left: 53%;
+  top: 55%;
+  transform: translate(-50%, -50%);
+  background: #ffdf65;
+  clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 62%,
+                     50% 100%, 37% 62%, 0 50%, 37% 36%);
+}
+
+@media (max-width: 700px) {
+  .home-hero .mabel-character { width: min(78%, 18rem); }
+}
+@media (forced-colors: active) {
+  :is(.home-hero-title, .home-brand) .home-name.mabel-wordmark,
+  :is(.home-hero-title, .home-brand) .mabel-wordmark .mabel-letter-a {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+    -webkit-text-stroke: 0;
+  }
+}
+
+/* Letra A desenhada para a assinatura da capa */
+.mabel-wordmark .mabel-custom-a {
+  display: inline-block;
+  position: relative;
+  width: .57em;
+  height: .55em;
+  vertical-align: baseline;
+}
+.mabel-custom-a svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mabel-readable-a {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Mantem as dimensoes da personagem recortada com o hover original. */
+.mabel-home .home-hero .mabel-character {
+  width: min(100%, 27rem);
+  height: auto;
+  max-height: 66vh;
+  border-radius: 0;
+  overflow: visible;
+}
+@media (max-width: 700px) {
+  .mabel-home .home-hero .mabel-character { width: min(78%, 18rem); }
+}
+
+/* Mabel: divisor estelar da capa */
+.mabel-home .home-hero .home-eyebrow {
+  position: relative;
+  padding-bottom: 1.55rem;
+  color: #e5cbf7;
+}
+
+/* Dois tra?os finos com um pequeno intervalo junto ? estrela. */
+.mabel-home .home-hero .home-eyebrow::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: .5rem;
+  transform: translate(-50%, 50%);
+  width: min(82%, 22rem);
+  height: 2px;
+  background: linear-gradient(90deg,
+    transparent 0%, #ad61ce55 15%, #d894f5 38%, #ffe1ff 44%,
+    transparent 46%, transparent 54%,
+    #ffe1ff 56%, #d894f5 62%, #ad61ce55 85%, transparent 100%);
+  filter: drop-shadow(0 0 3px #d76cff);
+  pointer-events: none;
+}
+
+/* O primeiro plano desenha a estrela; o degrad? atr?s cria o halo. */
+.mabel-home .home-hero .home-eyebrow::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: .5rem;
+  transform: translate(-50%, 50%);
+  width: 2.8rem;
+  height: 1.8rem;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff5ff' d='M12 0Q13.8 10.2 24 12Q13.8 13.8 12 24Q10.2 13.8 0 12Q10.2 10.2 12 0Z'/%3E%3C/svg%3E")
+      center / 1.25rem 1.25rem no-repeat,
+    radial-gradient(ellipse, #efacffbb 0%, #cb62ff66 27%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Assinatura compacta junto ao icone do cabecalho */
+.mabel-home .home-header .home-brand .mabel-wordmark {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+  padding: .03em .06em .05em 0;
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Verde original da frase; o divisor conserva seu brilho lilas */
+.mabel-home .home-hero .home-eyebrow {
+  color: #d8e8a6;
+}
+
+/* Mabel: alinhamento e emblema do topo */
+.mabel-home .home-header .home-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+}
+.mabel-home .home-brand .mabel-emblem {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  border: 1px solid #529d81;
+  background: radial-gradient(circle at 35% 25%, #187356, #074639 75%);
+}
+.mabel-emblem svg { display: block; width: 84%; height: 84%; }
+
+.mabel-home .home-header #mabel-area-switch {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .65rem;
+}
+.mabel-home .home-header #mabel-area-switch > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  box-sizing: border-box;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 .95rem;
+  border-radius: 11px;
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.mabel-home .home-header #mabel-area-switch .area-game-link {
+  color: #ddedb2;
+  border: 1px solid #58794e;
+  background: #183b32;
+  text-decoration: none;
+}
+.mabel-home .home-header #mabel-area-switch .area-game-link:hover,
+.mabel-home .home-header #mabel-area-switch .area-game-link:focus-visible {
+  color: #f2ffcb;
+  background: #224a3a;
+  border-color: #b3d964;
+}
+@media (max-width: 600px) {
+  .mabel-home .home-header #mabel-area-switch { gap: .35rem; }
+  .mabel-home .home-header #mabel-area-switch > a {
+    padding-inline: .55rem;
+    font-size: .78rem;
+  }
+}
+@media (max-width: 420px) {
+  .mabel-home .home-header #mabel-area-switch {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
+/* TESTE: faixa estelar da Mabel */
+.mabel-home .home-header .home-brand .mabel-wordmark {
+  font-size: clamp(1.75rem, 3.25vw, 2.4375rem);
+}
+
+.mabel-home .home-hero .home-eyebrow {
+  display: grid;
+  grid-template-columns: minmax(1.4rem, 1fr) auto minmax(1.4rem, 1fr);
+  align-items: center;
+  gap: clamp(.4rem, 1vw, .8rem);
+  width: min(100%, 33rem);
+  box-sizing: border-box;
+  margin: 0 auto clamp(1rem, 2vw, 1.5rem);
+  padding: .25rem 0;
+  text-align: center;
+  color: #d8e8a6;
+  font-size: clamp(.625rem, .7vw, .72rem);
+  line-height: 1.5;
+  letter-spacing: .18em;
+  text-wrap: balance;
+}
+
+.mabel-home .home-hero .home-eyebrow::before,
+.mabel-home .home-hero .home-eyebrow::after {
+  content: "";
+  position: static;
+  width: 100%;
+  height: 1.2rem;
+  transform: none;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff1ff' d='M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z'/%3E%3C/svg%3E")
+      right center / .8rem .8rem no-repeat,
+    linear-gradient(90deg, transparent, #9452bb80 38%, #efb7ff)
+      left center / calc(100% - .4rem) 1.5px no-repeat;
+  filter: drop-shadow(0 0 3px #c878ee);
+}
+.mabel-home .home-hero .home-eyebrow::after {
+  transform: scaleX(-1);
+}
+/* FIM: faixa estelar da Mabel */
+
+/* TESTE: moldura do bloco da Mabel */
+.mabel-home .home-hero .home-hero-copy {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  padding: clamp(1.25rem, 3vw, 2.75rem) clamp(1rem, 2.5vw, 2.25rem);
+  border: 1px solid rgb(205 154 245 / 48%);
+  border-radius: 1.75rem;
+  background-color: rgb(31 22 54 / 14%);
+  box-shadow:
+    inset 0 0 18px rgb(193 125 241 / 5%),
+    0 0 12px rgb(193 125 241 / 8%);
+}
+
+/* A frase volta a ser texto simples dentro da moldura. */
+.mabel-home .home-hero .home-hero-copy .home-eyebrow {
+  display: block;
+  width: auto;
+  padding: 0;
+  color: #d8e8a6;
+}
+.mabel-home .home-hero .home-hero-copy .home-eyebrow::before,
+.mabel-home .home-hero .home-hero-copy .home-eyebrow::after {
+  content: none;
+}
+
+/* As estrelas ficam sobre o contorno, longe do texto e dos botoes. */
+.mabel-home .home-hero .home-hero-copy::before,
+.mabel-home .home-hero .home-hero-copy::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: min(58%, 19rem);
+  height: 1.25rem;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff3ff' d='M12 0Q14 10 24 12Q14 14 12 24Q10 14 0 12Q10 10 12 0Z'/%3E%3C/svg%3E")
+      center / .95rem .95rem no-repeat,
+    linear-gradient(90deg, transparent, #c184e8 30%, #ffe5ff 50%, #c184e8 70%, transparent)
+      center / 100% 1px no-repeat;
+  filter: drop-shadow(0 0 4px #cf83f5);
+}
+.mabel-home .home-hero .home-hero-copy::before {
+  top: -1px;
+  transform: translate(-50%, -50%);
+}
+.mabel-home .home-hero .home-hero-copy::after {
+  bottom: -1px;
+  transform: translate(-50%, 50%);
+}
+
+@media (max-width: 600px) {
+  .mabel-home .home-hero .home-hero-copy {
+    padding: 1.5rem .875rem;
+    border-radius: 1.25rem;
+  }
+}
+/* FIM: moldura do bloco da Mabel */
+
+/* Brilho que percorre a moldura da capa */
+.mabel-home .home-hero .home-hero-copy {
+  --raio-orbita: 1.75rem;
+  border-radius: var(--raio-orbita);
+  border-color: rgb(205 154 245 / 55%);
+}
+
+.mabel-orbita {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mabel-orbita rect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  rx: var(--raio-orbita);
+  ry: var(--raio-orbita);
+  fill: none;
+  stroke-linecap: round;
+  animation: mabel-volta 9s linear infinite;
+}
+
+.mabel-orbita-luz {
+  stroke: #cd8cf2;
+  stroke-width: 2px;
+  stroke-dasharray: 8 92;
+  filter: drop-shadow(0 0 3px #bd65ee);
+}
+
+.mabel-orbita-ponta {
+  stroke: #fff0ff;
+  stroke-width: 2px;
+  stroke-dasharray: 1.5 98.5;
+  filter: drop-shadow(0 0 2px #f0c2ff);
+}
+
+@keyframes mabel-volta {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -100; }
+}
+
+@media (max-width: 600px) {
+  .mabel-home .home-hero .home-hero-copy { --raio-orbita: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mabel-orbita { display: none; }
+}
+
+/* Dois diamantes se revezam na mesma moldura. */
+.mabel-home .home-hero .home-hero-copy {
+  border-color: transparent;
+}
+.mabel-home .home-hero .home-hero-copy::before,
+.mabel-home .home-hero .home-hero-copy::after {
+  content: none;
+}
+.mabel-revezamento {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  overflow: visible;
+  pointer-events: none;
+}
+.mabel-rastro { filter: drop-shadow(0 0 2px #bf73e8); }
+.mabel-diamantes { filter: drop-shadow(0 0 3px #dc96ff); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mabel-revezamento { display: none; }
+  .mabel-home .home-hero .home-hero-copy {
+    border-color: rgb(205 154 245 / 55%);
+  }
+}
+
+/* Mabel: capa aberta e botoes compactos */
+.mabel-home .home-hero .home-hero-copy {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: clamp(.75rem, 2vw, 1.5rem) .75rem;
+}
+.mabel-home .home-hero .home-hero-copy::before,
+.mabel-home .home-hero .home-hero-copy::after {
+  content: none;
+}
+
+/* Cada botao acompanha a largura do proprio texto. */
+.mabel-home .home-hero .home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+}
+.mabel-home .home-hero .home-hero-actions > a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 40px;
+  height: auto;
+  margin: 0;
+  padding: .5rem .85rem;
+  gap: .35rem;
+  border-radius: .65rem;
+  box-sizing: border-box;
+  font-size: .875rem;
+  line-height: 1.2;
+  transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+}
+
+/* O destaque so comeca quando o ponteiro esta sobre um botao. */
+@media (hover: hover) and (pointer: fine) {
+  .mabel-home .home-hero .home-hero-actions:has(> a:hover) > a:not(:hover):not(:focus-visible) {
+    filter: brightness(.82) saturate(.85);
+  }
+  .mabel-home .home-hero .home-hero-actions > a.button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+    box-shadow: 0 0 0 1px rgb(233 249 203 / 55%),
+                0 4px 14px rgb(180 220 123 / 18%);
+  }
+}
+.mabel-home .home-hero .home-hero-actions > a.button:focus-visible {
+  outline: 2px solid #e3f5be;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  .mabel-home .home-hero .home-hero-actions > a.button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mabel-home .home-hero .home-hero-actions > a.button { transition: none; }
+  .mabel-home .home-hero .home-hero-actions > a.button:hover { transform: none; }
+}
+
+/* Mabel: divisor original sob a frase */
+.mabel-home .home-hero .home-hero-copy .home-eyebrow {
+  display: block;
+  position: relative;
+  padding-bottom: 1.55rem;
+  color: #d8e8a6;
+}
+
+/* Um unico divisor, centralizado entre a frase e o titulo. */
+.mabel-home .home-hero .home-hero-copy .home-eyebrow::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: .5rem;
+  transform: translate(-50%, 50%);
+  width: min(82%, 22rem);
+  height: 1.25rem;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff5ff' d='M12 0Q14 10 24 12Q14 14 12 24Q10 14 0 12Q10 10 12 0Z'/%3E%3C/svg%3E")
+      center / 1.15rem 1.15rem no-repeat,
+    linear-gradient(90deg, transparent, #aa67cd 28%, #f5caff 44%,
+      transparent 47%, transparent 53%, #f5caff 56%, #aa67cd 72%, transparent)
+      center / 100% 2px no-repeat;
+  filter: drop-shadow(0 0 3px #ca78ef);
+}
+.mabel-home .home-hero .home-hero-copy .home-eyebrow::after {
+  content: none;
+}
+
+/* Mabel: botoes da capa em duas linhas */
+.mabel-home .home-hero .home-hero-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px clamp(10px, 1.5vw, 16px);
+  width: min(100%, 390px);
+  margin-inline: auto;
+}
+
+.mabel-home .home-hero .home-hero-actions > a.button {
+  grid-column: auto;
+  grid-row: auto;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: .55rem .65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: clamp(.9rem, 1.2vw, 1rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: none;
+  white-space: normal;
+  box-shadow: none;
+}
+
+.mabel-home .home-hero .home-hero-actions > a.home-add-button {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.mabel-home .home-hero .home-hero-actions > a.home-about-button {
+  grid-column: 1;
+  grid-row: 2;
+}
+.mabel-home .home-hero .home-hero-actions > a.home-dashboard-button {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mabel-home .home-hero .home-hero-actions > a.button:hover {
+    box-shadow: 0 0 0 2px #a8e8d2, 0 4px 12px rgb(0 0 0 / 20%);
+  }
+}
+
+/* Mabel: divisor alinhado aos botoes e titulo maior */
+.mabel-home .home-hero .home-hero-copy {
+  --largura-acoes: min(100%, 390px);
+}
+
+/* A frase, o divisor e os botoes usam o mesmo eixo e largura. */
+.mabel-home .home-hero .home-hero-copy .home-eyebrow,
+.mabel-home .home-hero .home-hero-copy .home-hero-actions {
+  width: var(--largura-acoes);
+  box-sizing: border-box;
+  margin-inline: auto;
+}
+
+.mabel-home .home-hero .home-hero-copy .home-eyebrow::before {
+  width: 100%;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff5ff' d='M12 0Q14 10 24 12Q14 14 12 24Q10 14 0 12Q10 10 12 0Z'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, #ad73cb66, #bb80df 28%, #f5caff 46%,
+      transparent 49%, transparent 51%, #f5caff 54%, #bb80df 72%, #ad73cb66);
+}
+
+/* Apenas a assinatura grande da capa. */
+.mabel-home .home-hero-title .home-name.mabel-wordmark {
+  font-size: clamp(3.4rem, 8.95vw, 7.875rem);
+}
+.mabel-home .home-hero-title .mabel-custom-a {
+  width: .60em;
+  height: .58em;
+}
+
+/* Mabel: capa observatorio */
+.mabel-home main {
+  padding-bottom: clamp(1.5rem, 4vw, 3.5rem);
+  background: linear-gradient(140deg, #08282c, #091e29 58%, #20263c);
+}
+.mabel-home .home-hero {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  min-height: auto;
+  padding-block: clamp(2rem, 4vw, 4rem) 2rem;
+  background:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201600%20780%22%3E%0A%3Cdefs%3E%0A%20%20%3CradialGradient%20id%3D%22p%22%20cx%3D%2228%25%22%20cy%3D%2219%25%22%20r%3D%2284%25%22%3E%0A%20%20%20%20%3Cstop%20stop-color%3D%22%23e1c185%22%2F%3E%3Cstop%20offset%3D%22.15%22%20stop-color%3D%22%2359837b%22%2F%3E%0A%20%20%20%20%3Cstop%20offset%3D%22.47%22%20stop-color%3D%22%2323565b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23071d29%22%2F%3E%0A%20%20%3C%2FradialGradient%3E%0A%20%20%3ClinearGradient%20id%3D%22r%22%3E%3Cstop%20stop-color%3D%22%23f8d68c%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%2383aa99%22%2F%3E%0A%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2331575a%22%2F%3E%3C%2FlinearGradient%3E%0A%20%20%3ClinearGradient%20id%3D%22m%22%20x2%3D%220%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%0A%20%20%20%20%3Cstop%20stop-color%3D%22%23305558%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23071e29%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%0A%3C%2Fdefs%3E%0A%3Ccircle%20cx%3D%2253%22%20cy%3D%2233%22%20r%3D%221.8%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%22426%22%20cy%3D%22111%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%22799%22%20cy%3D%22223%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%221172%22%20cy%3D%22369%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%221545%22%20cy%3D%22549%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%22108%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%22691%22%20cy%3D%22356%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%221064%22%20cy%3D%22638%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%221437%22%20cy%3D%22299%22%20r%3D%221.8%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%22210%22%20cy%3D%22649%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%22583%22%20cy%3D%22378%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22956%22%20cy%3D%22141%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%221329%22%20cy%3D%22593%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%22424%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%22475%22%20cy%3D%22289%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%22848%22%20cy%3D%22188%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%221221%22%20cy%3D%22121%22%20r%3D%221.8%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%221594%22%20cy%3D%2288%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%22367%22%20cy%3D%2289%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%22740%22%20cy%3D%22124%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%221113%22%20cy%3D%22193%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%221486%22%20cy%3D%22296%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%22259%22%20cy%3D%22433%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22632%22%20cy%3D%22604%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%221005%22%20cy%3D%22154%22%20r%3D%221.8%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%221378%22%20cy%3D%22393%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%22151%22%20cy%3D%2211%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%22524%22%20cy%3D%22318%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%22897%22%20cy%3D%224%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%221270%22%20cy%3D%22379%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%22133%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%22416%22%20cy%3D%22576%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%22789%22%20cy%3D%22398%22%20r%3D%221.8%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%221162%22%20cy%3D%22254%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%221535%22%20cy%3D%22144%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22308%22%20cy%3D%2268%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%22681%22%20cy%3D%2226%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%221054%22%20cy%3D%2218%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%221427%22%20cy%3D%2244%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22104%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%22573%22%20cy%3D%22198%22%20r%3D%221.8%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22946%22%20cy%3D%22326%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%221319%22%20cy%3D%22488%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2229%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%22465%22%20cy%3D%22259%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%22838%22%20cy%3D%22523%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%221211%22%20cy%3D%22166%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%221584%22%20cy%3D%22498%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%22357%22%20cy%3D%22209%22%20r%3D%221.8%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%22730%22%20cy%3D%22609%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%221103%22%20cy%3D%22388%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%221476%22%20cy%3D%22201%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%22249%22%20cy%3D%2248%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22622%22%20cy%3D%22584%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%22995%22%20cy%3D%22499%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%221368%22%20cy%3D%22448%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%22141%22%20cy%3D%22431%22%20r%3D%221.8%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%22514%22%20cy%3D%22448%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%22887%22%20cy%3D%22499%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%221260%22%20cy%3D%22584%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2248%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%22406%22%20cy%3D%22201%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%22779%22%20cy%3D%22388%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%221152%22%20cy%3D%22609%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%221525%22%20cy%3D%22209%22%20r%3D%221.8%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22298%22%20cy%3D%22498%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%22671%22%20cy%3D%22166%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%221044%22%20cy%3D%22523%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%221417%22%20cy%3D%22259%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%22190%22%20cy%3D%2229%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%22563%22%20cy%3D%22488%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22936%22%20cy%3D%22326%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%221309%22%20cy%3D%22198%22%20r%3D%221.8%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%22104%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%22455%22%20cy%3D%2244%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%22828%22%20cy%3D%2218%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%221201%22%20cy%3D%2226%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%221574%22%20cy%3D%2268%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%22347%22%20cy%3D%22144%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%22720%22%20cy%3D%22254%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%221093%22%20cy%3D%22398%22%20r%3D%221.8%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.48000000000000004%22%2F%3E%3Ccircle%20cx%3D%221466%22%20cy%3D%22576%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.5800000000000001%22%2F%3E%3Ccircle%20cx%3D%22239%22%20cy%3D%22133%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22612%22%20cy%3D%22379%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%22985%22%20cy%3D%224%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%221358%22%20cy%3D%22318%22%20r%3D%220.95%22%20fill%3D%22%23fff0c2%22%20opacity%3D%220.38%22%2F%3E%0A%3Cg%20transform%3D%22translate(215%20175)%20rotate(-29)%22%3E%0A%20%20%3Cellipse%20rx%3D%22158%22%20ry%3D%2234%22%20fill%3D%22none%22%20stroke%3D%22url(%23r)%22%20stroke-width%3D%226%22%20opacity%3D%22.64%22%2F%3E%0A%20%20%3Ccircle%20r%3D%2282%22%20fill%3D%22url(%23p)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M-158%200a158%2034%200%200%200%20316%200%22%20fill%3D%22none%22%20stroke%3D%22url(%23r)%22%20stroke-width%3D%227%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M-152%205a152%2029%200%200%200%20304-1%22%20fill%3D%22none%22%20stroke%3D%22%23f6d49e%22%20opacity%3D%22.55%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D%22%23ffe7a8%22%3E%0A%20%20%3Cpath%20d%3D%22m95%2065%203%2010%2010%203-10%203-3%2010-3-10-10-3%2010-3z%22%2F%3E%0A%20%20%3Cpath%20d%3D%22m697%20127%202%207%207%202-7%202-2%207-2-7-7-2%207-2z%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22m0%20613%2075-38%2072%2017%2091%2061%20119-25%20117%2047%20163-19%20134%2037%20148-41%20103%2020%20134-50%20102%2022%20134-71%20108-26v233H0z%22%0A%20fill%3D%22url(%23m)%22%2F%3E%0A%3Cpath%20d%3D%22m0%20663%20113-31%20116%2032%20145%2025%20158-18%20153%2035%20138-12%20149%2018%20165-40%20124%2014%20154-59%2085-16v169H0z%22%0A%20fill%3D%22%23092832%22%2F%3E%0A%3C%2Fsvg%3E") center bottom / cover no-repeat,
+    radial-gradient(ellipse at 17% 74%, #4a8475 0%, transparent 39%),
+    radial-gradient(ellipse at 90% 67%, #725663 0%, transparent 42%),
+    linear-gradient(145deg, #03191e, #10343c 54%, #152338);
+}
+.mabel-home .home-hero-background { display: none; }
+.mabel-home .home-hero .home-hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 4.5rem);
+}
+.mabel-home .home-header .mabel-brand-legenda {
+  padding-left: .9rem;
+  margin-left: .35rem;
+  border-left: 1px solid #537473;
+  color: #c5d7d2;
+  font: 500 .79rem/1.3 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.mabel-home .home-navigation a[aria-current="page"] {
+  padding: .5rem .9rem;
+  border-radius: 999px;
+  background: #193e32;
+  box-shadow: inset 0 0 0 1px #8ba755, 0 0 12px #b8db5a24;
+}
+.mabel-home .home-navigation a[aria-current="page"]::after { opacity: 0; }
+
+/* Personagem e legenda */
+.mabel-home .home-hero .home-hero-art { margin: 0; min-width: 0; }
+.mabel-home .home-hero .mabel-character {
+  width: min(100%, 32rem);
+  max-height: 65vh;
+  filter: drop-shadow(0 0 3px #fbd69390) drop-shadow(0 14px 20px #00181bad);
+}
+.mabel-home .home-hero .home-hero-art:hover .mabel-character {
+  filter: drop-shadow(0 0 6px #ffdc96b0) drop-shadow(0 15px 22px #00181bad);
+}
+.mabel-home .home-hero .home-mascot-caption {
+  display: table;
+  margin: .65rem auto 0;
+  padding: .45rem .95rem;
+  border: 1px solid #9baf716e;
+  border-radius: 999px;
+  background: #0a2f32eb;
+  color: #e3e9da;
+}
+
+/* Painel: miolo escuro e borda verde, dourada e rosada */
+.mabel-home .home-hero .home-hero-copy {
+  --largura-acoes: min(100%, 390px);
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(2.2rem, 4.2vw, 4.5rem) clamp(1rem, 3vw, 3.6rem);
+  border: 2px solid transparent;
+  border-radius: clamp(1.6rem, 3vw, 3rem);
+  text-align: center;
+  background:
+    linear-gradient(145deg, #082f31, #0a2932 64%, #23343d) padding-box,
+    linear-gradient(125deg, #68d4aa, #ffe7b2 37%, #c28890 75%, #ffdbac) border-box;
+  box-shadow: 0 0 14px #bce1aa37, 0 12px 32px #02131775,
+              inset 0 0 24px #91c4a51a;
+}
+.mabel-home .home-hero .home-hero-copy::before {
+  content: "\2726";
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: auto;
+  height: auto;
+  transform: translate(-50%, -52%);
+  color: #fff0c9;
+  font: 1.65rem/1 Georgia, serif;
+  background: none;
+  filter: drop-shadow(0 0 5px #ffc68c);
+  pointer-events: none;
+}
+.mabel-home .home-hero .home-hero-copy::after { content: none; }
+.mabel-home .home-hero .home-hero-copy .home-eyebrow {
+  display: block;
+  width: auto;
+  color: #e4e993;
+  margin: 0 auto 1rem;
+  padding: 0;
+}
+.mabel-home .home-hero .home-hero-copy .home-eyebrow::before,
+.mabel-home .home-hero .home-hero-copy .home-eyebrow::after {
+  content: "\2726";
+  display: inline;
+  position: static;
+  width: auto;
+  height: auto;
+  margin-inline: .5em;
+  color: #f4dd80;
+  background: none;
+  filter: none;
+}
+.mabel-home .home-hero .home-hero-description {
+  max-width: 46ch;
+  margin: 1rem auto 1.5rem;
+}
+.mabel-home .home-hero .home-hero-actions > a.button {
+  border-radius: 999px;
+}
+.mabel-home .home-hero .home-hero-actions > a.home-add-button {
+  justify-self: center;
+  width: min(100%, 17rem);
+}
+.mabel-home .home-hero .home-hero-note,
+.mabel-home .home-hero .home-hero-details { display: none; }
+
+/* Faixa de recursos fora do painel */
+#mabel-recursos-capa {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(92%, 1320px);
+  margin: 0 auto;
+  padding: clamp(1rem, 2vw, 1.8rem);
+  border: 1px solid #71998591;
+  border-radius: 1.4rem;
+  background: linear-gradient(110deg, #103b36, #102b34 65%, #292e40);
+  box-shadow: inset 0 0 14px #b0d58c10, 0 8px 20px #03182055;
+}
+.mabel-recurso {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  min-width: 0;
+  padding: .2rem clamp(.6rem, 1.6vw, 1.5rem);
+}
+.mabel-recurso + .mabel-recurso { border-left: 1px solid #83aa9e40; }
+.mabel-recurso strong { color: #f0f4e9; }
+.mabel-recurso p {
+  margin: .28rem 0 0;
+  color: #cad8d3;
+  font-size: .87rem;
+  line-height: 1.45;
+}
+.mabel-recurso-icone {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.8rem;
+  height: 2.8rem;
+  color: #d9ec86;
+  border: 1px solid #75975e;
+  border-radius: .8rem;
+  background: linear-gradient(135deg, #31583b, #103630);
+}
+.mabel-recurso-icone svg { width: 1.6rem; height: 1.6rem; }
+
+@media (max-width: 1200px) {
+  .mabel-home .home-header .mabel-brand-legenda { display: none; }
+}
+@media (max-width: 850px) {
+  .mabel-home .home-hero .home-hero-grid { grid-template-columns: 1fr; }
+  .mabel-home .home-hero .mabel-character { max-height: 48vh; }
+  .mabel-home .home-hero .home-hero-copy {
+    max-width: 40rem;
+    justify-self: center;
+  }
+  #mabel-recursos-capa { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 0; }
+  .mabel-recurso:nth-child(3) { border-left: 0; }
+}
+@media (max-width: 520px) {
+  .mabel-home .home-hero { padding-top: 1.2rem; }
+  .mabel-home .home-hero .home-hero-copy { padding: 2rem .85rem; }
+  #mabel-recursos-capa { grid-template-columns: 1fr; gap: 0; }
+  .mabel-recurso { padding: .75rem .25rem; }
+  .mabel-recurso + .mabel-recurso { border-left: 0; border-top: 1px solid #83aa9e35; }
+}
+
+/* Mabel: paisagem espacial em camadas */
+.mabel-home .home-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 23% 77%, #1e6660 0%, transparent 44%),
+    radial-gradient(ellipse at 96% 63%, #664956 0%, transparent 37%),
+    linear-gradient(165deg, #02161c 6%, #06282e 52%, #123a40 83%, #102c34);
+}
+.mabel-home .home-hero .mabel-paisagem {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mabel-paisagem .mabel-ceu {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mabel-paisagem .mabel-planeta {
+  position: absolute;
+  top: clamp(1rem, 4vh, 3rem);
+  left: clamp(.5rem, 3vw, 4rem);
+  width: clamp(12rem, 21vw, 23rem);
+  height: auto;
+  filter: drop-shadow(0 0 9px rgb(237 202 135 / 16%));
+}
+.mabel-home .home-hero .home-hero-grid {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 850px) {
+  .mabel-paisagem .mabel-planeta {
+    width: clamp(8rem, 26vw, 13rem);
+    top: 1.25rem;
+    left: .25rem;
+  }
+}
+
+/* Mabel: luz da capa espacial */
+
+/* Luz de recorte: dourada desse lado da crina, verde do outro. */
+.mabel-home .home-hero .home-hero-art .mabel-character {
+  overflow: visible;
+  filter:
+    drop-shadow(-2px -2px 2px rgb(255 219 140 / 76%))
+    drop-shadow(2px 1px 5px rgb(93 235 176 / 32%))
+    drop-shadow(0 12px 15px rgb(0 18 23 / 50%));
+}
+.mabel-home .home-hero .home-hero-art:hover .mabel-character {
+  filter:
+    drop-shadow(-2px -2px 3px rgb(255 228 161 / 90%))
+    drop-shadow(2px 1px 8px rgb(108 248 185 / 45%))
+    drop-shadow(0 15px 17px rgb(0 18 23 / 50%));
+}
+
+/* Ilumina o arco do planeta e o anel dianteiro, sem clarear a esfera toda. */
+.mabel-planeta g[clip-path] > path {
+  stroke: #fff1bf;
+  stroke-width: 3.4;
+  filter: drop-shadow(0 0 3px #ffce76);
+}
+.mabel-planeta > g:last-child {
+  filter: drop-shadow(-2px 1px 4px rgb(255 204 117 / 75%));
+}
+
+/* A borda tem um nucleo fino e claro, com luz difusa dos dois lados. */
+.mabel-home .home-hero .home-hero-copy {
+  background:
+    linear-gradient(145deg, #083035, #092930 65%, #25363c) padding-box,
+    linear-gradient(120deg, #89ffd1 0%, #d8efbd 30%,
+      #ffe8bc 49%, #ebaebc 74%, #ffd29b 100%) border-box;
+  box-shadow:
+    -5px -3px 11px rgb(100 255 191 / 28%),
+    5px 3px 12px rgb(255 169 150 / 32%),
+    -10px 0 30px rgb(77 220 165 / 15%),
+    11px 4px 30px rgb(248 150 138 / 18%),
+    inset 0 0 16px rgb(249 221 177 / 12%);
+}
+.mabel-home .home-hero .home-hero-copy::before {
+  color: #fff8de;
+  filter: drop-shadow(0 0 3px #ffdfac) drop-shadow(0 0 9px #ffb477);
+}
+
+/* Reflexos pequenos na faixa inferior. */
+#mabel-recursos-capa .mabel-recurso-icone {
+  box-shadow: inset 0 1px 6px rgb(224 249 149 / 20%),
+              0 0 10px rgb(136 223 120 / 13%);
+}
+#mabel-recursos-capa .mabel-recurso-icone svg {
+  filter: drop-shadow(0 0 3px rgb(208 244 111 / 45%));
+}
+
+/* Mabel: acabamento luminoso da referencia */
+
+/* Painel: reflexo localizado nos cantos e centro escuro para leitura. */
+.mabel-home .home-hero .home-hero-copy {
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: clamp(1.8rem, 3vw, 3rem);
+  background:
+    radial-gradient(ellipse at 0% 0%,
+      #29c18855, transparent 22%) padding-box,
+    radial-gradient(ellipse at 100% 0%,
+      #f2aa8742, transparent 21%) padding-box,
+    radial-gradient(ellipse at 100% 100%,
+      #e38b925c, transparent 27%) padding-box,
+    radial-gradient(ellipse at 0% 100%,
+      #efc97b38, transparent 22%) padding-box,
+    linear-gradient(145deg, #042a2d, #082c32 58%, #133138) padding-box,
+    conic-gradient(from 0deg,
+      #ffe2b9 0deg, #ad878b 22deg, #ffd0a8 49deg,
+      #fff1d5 58deg, #d89b91 83deg, #e6a7ac 112deg,
+      #ffe8c9 137deg, #ffdba0 160deg, #b6ad85 188deg,
+      #fff0bb 223deg, #b6d9a9 245deg, #68b69a 270deg,
+      #aaffcf 306deg, #bafbdd 320deg, #859b9a 340deg,
+      #ffe2b9 360deg) border-box;
+  box-shadow:
+    -3px -2px 7px #67ffc35c,
+     3px  1px 7px #ffc7a980,
+    -9px -3px 24px #35de9e38,
+     9px  5px 25px #f9a68a4d,
+     0 12px 26px #e4cc8730,
+     inset -3px -2px 9px #ffd4b43d,
+     inset  2px  2px 8px #94ffca29;
+}
+
+/* Estrela central com um fio de luz e dois diamantes pequenos. */
+.mabel-home .home-hero .home-hero-copy::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -1px;
+  left: 50%;
+  bottom: auto;
+  width: min(44%, 13rem);
+  height: 2.1rem;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 32'%3E%3Cpath fill='%23fff1cf' d='M35 0Q37 13 51 16Q37 18 35 32Q33 18 19 16Q33 13 35 0Z'/%3E%3Cpath fill='%23ffe2bd' d='m10 12 4 4-4 4-4-4zm50 0 4 4-4 4-4-4z'/%3E%3C/svg%3E")
+      center / auto 100% no-repeat,
+    linear-gradient(90deg, transparent, #ffc99ea6 35%, #fff1ce,
+      #ffc99ea6 65%, transparent) center / 100% 1px no-repeat;
+  filter: drop-shadow(0 0 3px #ffcc93) drop-shadow(0 0 8px #ed9a7866);
+}
+
+/* Na personagem, a luz vem de cima e da esquerda. */
+.mabel-home .home-hero .home-hero-art .mabel-character {
+  filter:
+    drop-shadow(-1px -1px 1px #fff5c9)
+    drop-shadow(-2px -2px 3px #ffce80a6)
+    drop-shadow(1px 2px 3px #7ad5a44a)
+    drop-shadow(0 10px 12px #00191db3);
+}
+.mabel-home .home-hero .home-hero-art:hover .mabel-character {
+  filter:
+    drop-shadow(-1px -1px 1px #fff6d5)
+    drop-shadow(-2px -2px 5px #ffd88aba)
+    drop-shadow(1px 2px 5px #95e5b566)
+    drop-shadow(0 12px 15px #00191db3);
+}
+
+/* Crescente dourado no planeta; o lado em sombra continua escuro. */
+.mabel-planeta g[clip-path] > path {
+  stroke: #ffedbc;
+  stroke-width: 3.6;
+  filter: drop-shadow(-1px -1px 2px #ffd080)
+          drop-shadow(-2px -2px 5px #ebb06499);
+}
+.mabel-planeta > g:last-child path:first-child {
+  filter: drop-shadow(-1px 1px 2px #ffe1a6);
+}
+
+/* Pequenos reflexos no topo e nos controles, preservando as cores. */
+.mabel-home .home-navigation a[aria-current="page"] {
+  box-shadow: inset 0 0 0 1px #d6e674,
+              inset 0 0 9px #c7dc5530,
+              0 0 5px #c6dc577a, 0 0 15px #b6d94838;
+}
+.mabel-home .home-brand .mabel-emblem,
+.mabel-home .home-header #mabel-area-switch > a {
+  box-shadow: inset 0 1px 4px #ecf7c52e, 0 0 8px #71cf9f1c;
+}
+.mabel-home .home-hero .home-hero-actions > a.button:not(:hover) {
+  box-shadow: inset 0 1px 2px #fff5c64a,
+              inset 0 -1px 3px #001d262e;
+}
+
+/* A faixa inferior recebe menos luz do que o painel principal. */
+.mabel-home #mabel-recursos-capa {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(105deg, #0b3835, #0a2c33 55%, #26303e) padding-box,
+    linear-gradient(110deg, #719d72, #859d60 32%, #5c8d85 60%,
+      #986f86 90%, #bf9199) border-box;
+  box-shadow: inset 0 -4px 13px #8fce8214,
+              0 3px 16px #65ce9017, 0 7px 20px #041c224d;
+}
+.mabel-home #mabel-recursos-capa .mabel-recurso-icone {
+  background: linear-gradient(145deg, #365d38, #104237 55%, #13332d);
+  box-shadow: inset 0 1px 5px #deed9e40, 0 0 8px #b7de6721;
+}
+
+/* Mabel: horizonte aberto v1 */
+.mabel-home .home-hero {
+  min-height: 0;
+  padding: clamp(1rem, 2.2vw, 2.25rem) 0 clamp(2.1rem, 4.2vw, 4.1rem);
+  background:
+    radial-gradient(ellipse 55% 24% at 55% 103%, #f1c995 0%, #5d9891 36%, transparent 76%),
+    radial-gradient(ellipse at 18% 69%, #145954, transparent 45%),
+    linear-gradient(158deg, #031c24 0%, #041923 54%, #0a343c 79%, #306666 100%);
+}
+.mabel-home .home-hero .home-hero-grid {
+  width: min(94%, 1480px);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+}
+.mabel-paisagem .mabel-planeta {
+  top: 4%;
+  left: 4%;
+  width: clamp(12rem, 24vw, 24rem);
+  opacity: .86;
+  filter: saturate(.78) brightness(.72);
+}
+.mabel-planeta > g:last-child,
+.mabel-planeta > g:last-child path:first-child,
+.mabel-planeta g[clip-path] > path { filter: none; }
+
+.mabel-home .home-hero .home-hero-art {
+  align-self: end;
+  justify-self: end;
+  width: 100%;
+}
+.mabel-home .home-hero .mabel-character {
+  display: block;
+  width: min(100%, 30rem);
+  max-height: clamp(25rem, 64vh, 38rem);
+  margin: 0 4% 0 auto;
+}
+.mabel-home .home-hero .home-mascot-caption { display: none; }
+
+/* O texto fica direto no ceu: remove tambem a estrela da antiga moldura. */
+.mabel-home .home-hero .home-hero-copy {
+  align-self: center;
+  width: 100%;
+  padding: clamp(1rem, 2.8vw, 2.8rem) clamp(.8rem, 2.1vw, 2.2rem);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.mabel-home .home-hero .home-hero-copy::before,
+.mabel-home .home-hero .home-hero-copy::after { content: none; }
+.mabel-home .home-hero .home-hero-copy .home-eyebrow {
+  margin: 0 auto clamp(1.2rem, 1.9vw, 2rem);
+  color: #e8e6a0;
+  letter-spacing: .21em;
+  font: 650 clamp(.65rem, .85vw, .86rem)/1.5 system-ui, sans-serif;
+  letter-spacing: .21em;
+}
+.mabel-home .home-hero .home-hero-title { margin: 0; }
+.mabel-home .home-hero .home-name.mabel-wordmark {
+  position: relative;
+  margin: .02em auto .07em;
+  filter: drop-shadow(0 1px 1px #091a1d) drop-shadow(0 0 6px #ecdc941f);
+}
+/* Tres riscos dourados ao lado da assinatura, como na referencia. */
+.mabel-home .home-hero .home-name.mabel-wordmark::after {
+  content: "";
+  position: absolute;
+  right: -.16em;
+  top: .02em;
+  width: .37em;
+  height: .34em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='m3 18 6-15m7 23 19-14m-14 21 13-2' fill='none' stroke='%23efdf7e' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.mabel-home .home-hero .home-hero-description {
+  max-width: 46ch;
+  margin: .75rem auto clamp(1.45rem, 2.1vw, 2rem);
+  color: #e1e7e2;
+  line-height: 1.55;
+}
+.mabel-home .home-hero .home-hero-copy .home-hero-actions {
+  width: min(100%, 468px);
+  margin-inline: auto;
+  gap: .95rem clamp(.65rem, 1.4vw, 1.35rem);
+}
+.mabel-home .home-hero .home-hero-actions > a.button {
+  min-height: 48px;
+  border-radius: 999px;
+  font-size: clamp(.82rem, 1vw, .97rem);
+}
+.mabel-home .home-hero .home-hero-actions > a.home-add-button {
+  width: min(100%, 332px);
+  min-height: 54px;
+  justify-self: center;
+  justify-content: space-evenly;
+  background: linear-gradient(#edfa83, #add957);
+  color: #12281c;
+}
+.mabel-home .home-add-button::before { content: "+"; font-size: 1.45em; }
+.mabel-home .home-add-button::after { content: "\2192"; font-size: 1.35em; }
+.mabel-home .home-hero .home-hero-actions > a:is(.home-about-button,.home-dashboard-button) {
+  color: #f3f6df;
+  background: linear-gradient(160deg, #0d393b, #082b31);
+  border: 1px solid #a0b88a9c;
+}
+.mabel-home .home-about-button::before { content: "\2726"; color: #efeb83; }
+.mabel-home .home-dashboard-button::before { content: "\2699"; color: #e5eb7c; }
+.mabel-home .home-header #mabel-area-switch > a.home-login {
+  background: linear-gradient(165deg, #542b65, #371b4d 65%, #662a70);
+  border: 1px solid #c383ca;
+  color: #fff4ff;
+}
+.mabel-home #mabel-recursos-capa {
+  width: min(90%, 1324px);
+  margin-inline: auto;
+  background:
+    linear-gradient(105deg, #0d3739, #0b2b33 65%, #172c39) padding-box,
+    linear-gradient(110deg, #6ca58f, #8e9b71, #587a7d, #99878f) border-box;
+}
+
+/* No celular, mantem a leitura sem apertar a arte ou os botoes. */
+@media (max-width: 850px) {
+  .mabel-home .home-hero .home-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+  }
+  .mabel-home .home-hero .mabel-character {
+    width: min(72%, 21rem);
+    max-height: 44vh;
+    margin-inline: auto;
+  }
+  .mabel-home .home-hero .home-hero-copy {
+    justify-self: center;
+    max-width: 41rem;
+  }
+  .mabel-paisagem .mabel-planeta {
+    width: clamp(8rem, 28vw, 13rem);
+    left: 1%;
+    top: 1%;
+  }
+}
+@media (max-width: 480px) {
+  .mabel-home .home-hero .home-hero-copy { padding-inline: .45rem; }
+  .mabel-home .home-hero .home-hero-actions > a.button { min-height: 44px; }
+  .mabel-home .home-hero .home-name.mabel-wordmark::after { right: -.08em; }
+}
+
+/* Mabel: grade comum da pagina inicial */
+.mabel-home {
+  --mabel-largura: 1380px;
+  --mabel-margem: clamp(16px, 4vw, 64px);
+}
+
+/* Os tres blocos comecam e terminam nas mesmas linhas verticais. */
+.mabel-home .home-header .home-header-content,
+.mabel-home .home-hero .home-hero-grid,
+.mabel-home #mabel-recursos-capa {
+  box-sizing: border-box;
+  width: min(var(--mabel-largura),
+             calc(100% - var(--mabel-margem) - var(--mabel-margem)));
+  max-width: none;
+  margin-inline: auto;
+}
+.mabel-home .home-header .home-header-content,
+.mabel-home .home-hero .home-hero-grid {
+  padding-inline: 0;
+}
+
+/* A Mabel e o texto ficam centrados em suas respectivas metades. */
+@media (min-width: 851px) {
+  .mabel-home .home-hero .home-hero-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    column-gap: clamp(24px, 4vw, 64px);
+  }
+  .mabel-home .home-hero .home-hero-art {
+    justify-self: stretch;
+    align-self: end;
+    width: 100%;
+    margin: 0;
+  }
+  .mabel-home .home-hero .home-hero-art .mabel-character {
+    display: block;
+    margin-inline: auto;
+  }
+  .mabel-home .home-hero .home-hero-copy {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 580px;
+    justify-self: center;
+    padding-inline: 0;
+    text-align: center;
+  }
+  .mabel-home .home-hero .home-hero-actions {
+    margin-inline: auto;
+  }
+}
+
+/* Navegacao no centro mesmo com a marca mais larga que os botoes. */
+@media (min-width: 1250px) {
+  .mabel-home .home-header .home-header-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+  }
+  .mabel-home .home-header .home-brand { justify-self: start; }
+  .mabel-home .home-header .home-navigation { justify-self: center; }
+  .mabel-home .home-header #mabel-area-switch { justify-self: end; }
+}
+
+/* A faixa ganha respiro e quatro colunas de largura identica. */
+.mabel-home #mabel-recursos-capa {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0;
+  margin-block: clamp(16px, 2vw, 28px) 0;
+  padding: clamp(18px, 2vw, 28px) clamp(8px, 1.2vw, 18px);
+}
+.mabel-home #mabel-recursos-capa .mabel-recurso {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  column-gap: 14px;
+  min-width: 0;
+  padding: 0 clamp(12px, 1.6vw, 24px);
+  text-align: left;
+}
+.mabel-home #mabel-recursos-capa .mabel-recurso-icone {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+.mabel-home #mabel-recursos-capa .mabel-recurso strong {
+  display: block;
+  line-height: 1.25;
+}
+.mabel-home #mabel-recursos-capa .mabel-recurso p {
+  margin: 5px 0 0;
+  line-height: 1.45;
+}
+
+/* Em telas altas, o fundo continua ate o fim da janela. */
+.mabel-home main {
+  box-sizing: border-box;
+  min-height: calc(100vh - 76px);
+  min-height: calc(100svh - 76px);
+  padding-bottom: clamp(24px, 3vw, 44px);
+}
+
+@media (max-width: 900px) {
+  .mabel-home #mabel-recursos-capa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 22px;
+  }
+  .mabel-home #mabel-recursos-capa .mabel-recurso:nth-child(3) {
+    border-left: 0;
+  }
+}
+@media (max-width: 520px) {
+  .mabel-home #mabel-recursos-capa {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 4px 16px;
+  }
+  .mabel-home #mabel-recursos-capa .mabel-recurso {
+    padding: 14px 0;
+    border-left: 0;
+  }
+  .mabel-home #mabel-recursos-capa .mabel-recurso + .mabel-recurso {
+    border-top: 1px solid #83aa9e35;
+  }
+}
+
+/* Mabel: horizonte turquesa */
+
+/* A cor onde a capa termina e a cor onde a faixa comeca sao a mesma. */
+.mabel-home main {
+  --horizonte: #28656e;
+  min-height: calc(100svh - 70px);
+  padding-bottom: clamp(28px, 3.2vw, 52px);
+  background:
+    radial-gradient(ellipse at 0% 100%, #69a99f70, transparent 35%),
+    radial-gradient(ellipse at 100% 100%, #6a9ba060, transparent 32%),
+    linear-gradient(to bottom, #0a303d, var(--horizonte) 78%, #39858a);
+}
+.mabel-home .home-hero {
+  border: 0;
+  box-shadow: none;
+  background:
+    radial-gradient(ellipse 65% 34% at 48% 90%, #93c9b36b, transparent 80%),
+    linear-gradient(to bottom,
+      #082d39 0%, #0c3c49 23%, #15525e 48%,
+      #317b82 73%, #59999a 87%, var(--horizonte) 100%);
+}
+
+/* O ceu e o relevo desaparecem suavemente na base, sem uma emenda reta. */
+.mabel-home .mabel-paisagem .mabel-ceu {
+  mask-image: linear-gradient(to bottom, #000 0%, #000 85%, transparent 100%);
+}
+.mabel-home .mabel-ceu use[href="#mh-cloud-bank"] {
+  opacity: .24;
+}
+.mabel-home .mabel-ceu > path {
+  opacity: .42;
+}
+.mabel-home .mabel-ceu > path[fill="url(#mh-rock)"] {
+  fill: #245965;
+  opacity: .80;
+}
+.mabel-home .mabel-ceu > path[fill="url(#mh-rim)"] {
+  fill: #76a7a1;
+  opacity: .26;
+}
+.mabel-home .mabel-ceu > path[fill="#0a3038"] {
+  fill: #265f69;
+  opacity: .88;
+}
+.mabel-home .mabel-ceu use[href="#mh-galaxy"] {
+  opacity: .72;
+}
+.mabel-home .mabel-paisagem .mabel-planeta {
+  opacity: .48;
+  filter: saturate(.60) contrast(.83);
+}
+
+/* O cabecalho e mais largo do que a faixa de recursos, como na referencia. */
+@media (min-width: 1100px) {
+  .mabel-home .home-header .home-header-content {
+    width: min(92%, 1480px);
+    min-height: 70px;
+  }
+  .mabel-home .home-header .home-navigation > a[href="/dashboard"] {
+    display: none;
+  }
+}
+
+/* No desktop, os centros da personagem e do texto ficam a 30% e 70% da tela. */
+@media (min-width: 851px) {
+  .mabel-home .home-hero {
+    padding: clamp(14px, 1.6vw, 26px) 0 clamp(44px, 4vw, 64px);
+  }
+  .mabel-home .home-hero .home-hero-grid {
+    width: min(82%, 1310px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    align-items: center;
+  }
+  .mabel-home .home-hero .home-hero-art {
+    align-self: end;
+    margin: 0;
+  }
+  .mabel-home .home-hero .home-hero-art .mabel-character {
+    width: auto;
+    height: clamp(400px, 35.5vw, 572px);
+    max-width: 100%;
+    max-height: none;
+    margin-inline: auto;
+  }
+  .mabel-home .home-hero .home-hero-copy {
+    width: 100%;
+    max-width: 575px;
+    padding: 0 12px;
+    justify-self: center;
+    align-self: center;
+  }
+  .mabel-home .mabel-paisagem .mabel-planeta {
+    top: 4%;
+    left: 4.5%;
+    width: min(24vw, 384px);
+  }
+}
+
+/* Ritmo vertical: frase, saudacao, nome, descricao e botoes. */
+.mabel-home .home-hero .home-hero-copy .home-eyebrow {
+  margin-bottom: clamp(18px, 1.8vw, 28px);
+}
+.mabel-home .home-hero .home-hero-title .home-name.mabel-wordmark {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.mabel-home .home-hero .home-hero-description {
+  max-width: 45ch;
+  margin: clamp(12px, 1.1vw, 18px) auto clamp(22px, 1.7vw, 28px);
+  color: #e0eeeb;
+}
+.mabel-home .home-hero .home-hero-actions > a:is(.home-about-button,.home-dashboard-button) {
+  background: linear-gradient(145deg, #195653bf, #10434bc9);
+  border-color: #aed0a89c;
+  box-shadow: inset 0 1px 2px #eaffcc21;
+}
+
+/* Uma faixa de vidro, com quatro icones grandes e divisores discretos. */
+.mabel-home #mabel-recursos-capa {
+  width: min(83%, 1324px);
+  margin: 0 auto;
+  padding: clamp(18px, 1.8vw, 29px) clamp(8px, 1.2vw, 20px);
+  border: 1px solid #a8d4ca85;
+  border-radius: 25px;
+  background: linear-gradient(105deg, #285f61bd, #124950c9 55%, #285761b8);
+  box-shadow: inset 0 1px 0 #ddfff31a, 0 8px 22px #082d3626;
+}
+.mabel-home #mabel-recursos-capa .mabel-recurso {
+  grid-template-columns: clamp(46px, 4.4vw, 70px) minmax(0, 1fr);
+  column-gap: clamp(12px, 1.2vw, 20px);
+  align-items: center;
+  align-content: center;
+}
+.mabel-home #mabel-recursos-capa .mabel-recurso-icone {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 24%;
+  color: #e5ee82;
+  border-color: #a4c78875;
+  background: linear-gradient(145deg, #487752, #175447 58%, #386951);
+  box-shadow: inset 0 1px 5px #eff8a82e, 0 3px 9px #092e3238;
+}
+.mabel-home #mabel-recursos-capa .mabel-recurso-icone svg {
+  width: 55%;
+  height: 55%;
+}
+.mabel-home #mabel-recursos-capa .mabel-recurso p {
+  color: #dfede9;
+}
+
+@media (max-width: 850px) {
+  .mabel-home #mabel-recursos-capa { width: calc(100% - 32px); }
+  .mabel-home .home-hero { padding-bottom: 28px; }
+}
+@media (max-width: 520px) {
+  .mabel-home #mabel-recursos-capa { padding: 4px 16px; }
+  .mabel-home #mabel-recursos-capa .mabel-recurso {
+    grid-template-columns: 46px minmax(0, 1fr);
+  }
+}
+
+/* Mabel: ajuste do rodape da capa */
+
+/* A faixa encerra a pagina; a area do cenario absorve a altura livre. */
+.mabel-home main {
+  --horizonte: #28656e;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: calc(100svh - 70px);
+  padding-bottom: 24px;
+  background: var(--horizonte);
+}
+
+.mabel-home main > .home-hero {
+  flex: 1 0 auto;
+  display: grid;
+  align-content: center;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+/* A paisagem dissolve na mesma cor que continua atras dos recursos. */
+.mabel-home .home-hero .mabel-paisagem {
+  mask-image: linear-gradient(to bottom, #000 0%, #000 83%, transparent 100%);
+}
+.mabel-home .home-hero .mabel-paisagem .mabel-ceu {
+  mask-image: none;
+}
+.mabel-home main > .home-hero {
+  background:
+    linear-gradient(to top, var(--horizonte), transparent 18%),
+    radial-gradient(ellipse 65% 34% at 48% 90%, #93c9b36b, transparent 80%),
+    linear-gradient(to bottom, #082d39, #15525e 48%, #317b82 73%, #59999a);
+}
+
+.mabel-home main > #mabel-recursos-capa {
+  flex: 0 0 auto;
+  margin: 0 auto;
+}
+
+@media (max-width: 850px) {
+  .mabel-home main {
+    min-height: auto;
+    padding-bottom: 16px;
+  }
+}
+
+/* Mabel: referencia 1600x900 */
+
+/* O fundo abaixo das montanhas continua ate o fim da tela. */
+.mabel-home main {
+  --fundo-base: #092a36;
+  display: block;
+  min-height: calc(100svh - 70px);
+  box-sizing: border-box;
+  padding-bottom: clamp(24px, 3.125vw, 50px);
+  background:
+    radial-gradient(ellipse 27% 15% at 0% 100%, #298f73 0%, transparent 95%),
+    radial-gradient(ellipse 21% 12% at 100% 100%, #774b78 0%, transparent 95%),
+    var(--fundo-base);
+}
+
+/* Ceu escuro em cima, luz baixa atras dos morros e base escura. */
+.mabel-home main > .home-hero {
+  display: grid;
+  align-content: end;
+  isolation: isolate;
+  box-sizing: border-box;
+  border: 0;
+  margin: 0;
+  background:
+    radial-gradient(ellipse 52% 20% at 55% 94%, #95b5ac80, transparent 93%),
+    radial-gradient(ellipse 35% 24% at 98% 91%, #a982a25e, transparent 88%),
+    linear-gradient(180deg, #051d29 0%, #092c37 34%, #144955 64%,
+                            #397880 84%, #345568 94%, #092a36 100%);
+}
+
+/* Preserva a silhueta das rochas e dissolve so a emenda do ultimo trecho. */
+.mabel-home .home-hero .mabel-paisagem {
+  mask-image: linear-gradient(#000 0 97%, transparent 100%);
+}
+.mabel-home .home-hero .mabel-paisagem .mabel-ceu {
+  mask-image: none;
+}
+.mabel-home .mabel-ceu > path { opacity: .87; }
+.mabel-home .mabel-ceu > path[fill="url(#mh-rock)"] {
+  fill: url(#mh-rock);
+  opacity: 1;
+}
+.mabel-home .mabel-ceu > path[fill="url(#mh-rim)"] {
+  fill: url(#mh-rim);
+  opacity: .95;
+}
+.mabel-home .mabel-ceu > path[fill="#0a3038"] {
+  fill: #0b2b38;
+  opacity: 1;
+}
+.mabel-home .mabel-ceu use[href="#mh-cloud-bank"] {
+  opacity: .43;
+  filter: saturate(.58);
+}
+.mabel-home .mabel-ceu use[href="#mh-galaxy"] {
+  opacity: .66;
+  filter: blur(2px);
+}
+.mabel-home .mabel-paisagem .mabel-planeta {
+  opacity: .58;
+  filter: saturate(.65) brightness(.68);
+}
+
+/* A faixa tem quatro colunas; icones, titulos e descricoes compartilham o eixo. */
+.mabel-home #mabel-recursos-capa {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0 auto;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(105deg, #103a40ee, #0c2c38f5 55%, #182f40ed) padding-box,
+    linear-gradient(110deg, #77aead, #7a9b74 38%, #537785 76%, #897995) border-box;
+  box-shadow: inset 0 1px 0 #e0fff01a, 0 5px 16px #03192533;
+}
+.mabel-home #mabel-recursos-capa .mabel-recurso {
+  align-items: center;
+  align-content: center;
+}
+.mabel-home #mabel-recursos-capa .mabel-recurso strong {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.mabel-home #mabel-recursos-capa .mabel-recurso p {
+  margin: .32rem 0 0;
+  line-height: 1.42;
+}
+
+/* Medidas do mockup: limitadas em telas grandes e fluidas nas menores. */
+@media (min-width: 1100px) {
+  .mabel-home .home-header .home-header-content {
+    width: min(92.5%, 1480px);
+    min-height: 70px;
+    margin-inline: auto;
+    padding-block: 0;
+  }
+
+  .mabel-home main > .home-hero {
+    min-height: clamp(475px, 40.75vw, 652px);
+    padding: 0 0 clamp(50px, 4.45vw, 71px);
+  }
+  .mabel-home .home-hero .home-hero-grid {
+    width: min(82%, 1312px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 0;
+    margin-inline: auto;
+    padding: 0;
+  }
+  .mabel-home .home-hero .home-hero-art {
+    align-self: end;
+    margin: 0;
+  }
+  .mabel-home .home-hero .home-hero-art .mabel-character {
+    display: block;
+    width: auto;
+    height: clamp(385px, 35vw, 560px);
+    max-width: 100%;
+    max-height: none;
+    margin: 0 auto;
+  }
+  .mabel-home .mabel-paisagem .mabel-planeta {
+    top: 4%;
+    left: 4.6%;
+    width: min(24vw, 384px);
+  }
+
+  .mabel-home .home-hero .home-hero-copy {
+    align-self: center;
+    justify-self: center;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 590px;
+    padding: 0 12px;
+    text-align: center;
+  }
+  .mabel-home .home-hero .home-hero-copy .home-eyebrow {
+    margin-bottom: clamp(18px, 1.75vw, 28px);
+  }
+  .mabel-home .home-hero .home-hero-description {
+    max-width: 510px;
+    margin: 14px auto 26px;
+    font-size: clamp(1.05rem, 1.3vw, 1.3rem);
+    line-height: 1.5;
+  }
+  .mabel-home .home-hero .home-hero-copy .home-hero-actions {
+    width: min(100%, 468px);
+    margin-inline: auto;
+    gap: 17px 22px;
+  }
+  .mabel-home .home-hero .home-hero-actions > a.home-add-button {
+    width: min(100%, 332px);
+    min-height: 54px;
+    justify-self: center;
+  }
+  .mabel-home .home-hero .home-hero-actions > a:is(.home-about-button,.home-dashboard-button) {
+    min-height: 48px;
+  }
+
+  .mabel-home #mabel-recursos-capa {
+    width: min(82.75%, 1324px);
+    min-height: clamp(108px, 8vw, 128px);
+    padding: 16px clamp(14px, 1.25vw, 20px);
+    border-radius: 25px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+  }
+  .mabel-home #mabel-recursos-capa .mabel-recurso {
+    grid-template-columns: clamp(48px, 4.4vw, 70px) minmax(0, 1fr);
+    min-height: 70px;
+    padding-inline: clamp(10px, 1.45vw, 23px);
+    gap: clamp(10px, 1.2vw, 19px);
+  }
+}
+
+/* No celular o cenario acompanha o conteudo, sem forcar a altura do desktop. */
+@media (max-width: 850px) {
+  .mabel-home main { min-height: auto; padding-bottom: 20px; }
+  .mabel-home main > .home-hero {
+    min-height: 0;
+    padding-block: 18px 30px;
+  }
+  .mabel-home #mabel-recursos-capa { width: calc(100% - 32px); }
+}
+
+/* Mabel: margem final de 16px */
+.mabel-home main {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 70px);
+  padding-bottom: 16px;
+}
+
+/* Em telas altas, a folga fica no cenario, nao abaixo dos cards. */
+.mabel-home main > .home-hero {
+  flex: 1 0 auto;
+}
+
+.mabel-home main > #mabel-recursos-capa {
+  flex: 0 0 auto;
+  margin-block: 0;
+}
+
+@media (max-width: 850px) {
+  .mabel-home main {
+    min-height: 0;
+    padding-bottom: 12px;
+  }
+}
