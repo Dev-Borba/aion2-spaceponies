@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handlePersonagem, lerNome, linkBuscaOficial } from '../src/modules/aion2/characters/character-search.js';
+import { enderecoDoSite, handlePersonagem, lerNome, linkBuscaOficial, linkDoSite } from '../src/modules/aion2/characters/character-search.js';
 import { personagemCommand } from '../src/commands/personagem-definition.js';
 
 const interacao = (nome, regiao = null) => {
@@ -47,4 +47,30 @@ test('/personagem recusa nome vazio e ignora outros comandos', async () => {
   assert.ok(r.flags);
   assert.equal(await handlePersonagem({ isChatInputCommand: () => true, commandName: 'sala' }), false);
   assert.equal(personagemCommand.toJSON().options[1].choices.length, 5);
+});
+
+test('link do site usa PORTAL_URL só se for https', () => {
+  assert.equal(enderecoDoSite('https://exemplo.com.br/qualquer'), 'https://exemplo.com.br');
+  assert.equal(enderecoDoSite('http://exemplo.com.br'), null);
+  assert.equal(enderecoDoSite(''), null);
+  const u = new URL(linkDoSite('Liion', 'eu', 'https://exemplo.com.br'));
+  assert.equal(u.pathname, '/aion2/personagens');
+  assert.equal(u.searchParams.get('nome'), 'Liion');
+  assert.equal(u.searchParams.get('regiao'), 'eu');
+  assert.equal(linkDoSite('Liion', 'la', null), null);
+});
+
+test('/personagem com PORTAL_URL mostra o botão do site primeiro', async () => {
+  const antes = process.env.PORTAL_URL;
+  process.env.PORTAL_URL = 'https://exemplo.com.br';
+  try {
+    const { i, r } = interacao('Liion');
+    await handlePersonagem(i);
+    const [site, oficial] = r.components[0].toJSON().components;
+    assert.equal(new URL(site.url).origin, 'https://exemplo.com.br');
+    assert.equal(new URL(oficial.url).hostname, 'aion2.plaync.com');
+  } finally {
+    if (antes === undefined) delete process.env.PORTAL_URL;
+    else process.env.PORTAL_URL = antes;
+  }
 });

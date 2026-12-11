@@ -12,6 +12,8 @@ const schema = z.object({
   DATABASE_URL: z.string().optional().default(""),
   /** ID do servidor Discord da SpacePonies: só membros dele cadastram personagens. Vazio = qualquer login (desenvolvimento). */
   SPACEPONIES_GUILD_ID: z.string().regex(/^(\d{5,25})?$/).optional().default(""),
+  /** "off" desliga a busca de personagens dentro do site (volta a só abrir a busca oficial). */
+  AION2_BUSCA_OFICIAL: z.enum(["on", "off"]).optional().default("on"),
 });
 
 export const env = schema.parse(process.env);
