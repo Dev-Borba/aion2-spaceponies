@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, RotateCcw, Save } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, Loader2, MessageSquareText, RotateCcw, Save } from "lucide-react";
+import { AlertEmbedEditor, type AlertEmbed } from "@/components/dashboard/AlertEmbedEditor";
 import { cn } from "@/lib/cn";
 
 type Alert = { eventId: string; name: string; configured: boolean; enabled: boolean; channelId: string | null; roleId: string | null; leadMinutes: number; updatedAt: string | null };
@@ -41,6 +42,8 @@ export function AlertSettingsForm({ guildId }: { guildId: string }) {
   const [res, setRes] = useState<Resources | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [rows, setRows] = useState<Record<string, RowState>>({});
+  const [embeds, setEmbeds] = useState<{ list: AlertEmbed[]; names: Record<string, string> } | { error: string } | null>(null);
+  const [aberto, setAberto] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -55,6 +58,13 @@ export function AlertSettingsForm({ guildId }: { guildId: string }) {
         setRes(r);
       })
       .catch(() => alive && setError("Falha ao carregar os alertas."));
+    fetch(`/api/dashboard/guilds/${guildId}/alerts/embeds`)
+      .then(async (r) => {
+        const d = await r.json().catch(() => ({}));
+        if (!alive) return;
+        setEmbeds(r.ok ? { list: d.embeds, names: d.eventNames } : { error: d.error ?? "Não foi possível carregar as mensagens." });
+      })
+      .catch(() => alive && setEmbeds({ error: "Não foi possível carregar as mensagens." }));
     return () => {
       alive = false;
     };
@@ -90,18 +100,24 @@ export function AlertSettingsForm({ guildId }: { guildId: string }) {
           Não foi possível listar canais e cargos ({res.reason}). Informe os IDs manualmente.
         </p>
       )}
+      {embeds && "error" in embeds && <p className="rounded border border-antenna/40 bg-antenna/10 px-4 py-3 text-sm text-mist">{embeds.error}</p>}
       <ul className="divide-y divide-tide/60 border-y border-tide/60">
         {draft.map((a) => {
           const original = saved.find((s) => s.eventId === a.eventId)!;
           const dirty = !same(a, original);
           const st = rows[a.eventId] ?? { kind: "idle" };
+          const embed = embeds && "list" in embeds ? embeds.list.find((e) => e.eventId === a.eventId) : undefined;
+          const editando = aberto === a.eventId;
           return (
             <li key={a.eventId} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 py-5">
               <div className="flex items-center gap-3">
                 <Toggle checked={a.enabled} onChange={(v) => patch(a.eventId, { enabled: v })} label={`Ativar alerta de ${a.name}`} />
                 <div>
                   <p className="font-medium text-mist">{a.name}</p>
-                  <p className="text-xs text-dim">{a.configured ? (original.enabled ? "Ativo no Discord" : "Pausado") : "Nunca configurado"}</p>
+                  <p className="text-xs text-dim">
+                    {a.configured ? (original.enabled ? "Ativo no Discord" : "Pausado") : "Nunca configurado"}
+                    {embed?.template.enabled && <span className="text-lime"> · mensagem personalizada</span>}
+                  </p>
                 </div>
               </div>
               <div className="order-last col-span-2 grid gap-3 sm:grid-cols-[1fr_1fr_7rem]">
@@ -113,7 +129,7 @@ export function AlertSettingsForm({ guildId }: { guildId: string }) {
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-dim">min</span>
                 </label>
               </div>
-              <div className="flex items-center justify-end gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 {st.kind !== "idle" && st.kind !== "saving" && (
                   <span role="status" className={cn("flex items-center gap-1 text-xs", st.kind === "ok" ? "text-lime" : "text-danger")}>
                     {st.kind === "ok" ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : <AlertCircle className="h-3.5 w-3.5" aria-hidden />}
@@ -125,10 +141,24 @@ export function AlertSettingsForm({ guildId }: { guildId: string }) {
                     <RotateCcw className="h-4 w-4" aria-hidden />
                   </button>
                 )}
+                <button type="button" aria-expanded={editando} disabled={!embed} onClick={() => setAberto(editando ? null : a.eventId)} className={cn("btn btn-ghost min-h-9 px-3 text-sm disabled:opacity-40", editando && "border-lime text-lime")}>
+                  <MessageSquareText className="h-4 w-4" aria-hidden /> Mensagem <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", editando && "rotate-180")} aria-hidden />
+                </button>
                 <button type="button" disabled={!dirty || st.kind === "saving"} onClick={() => send(a, "PUT")} className="btn btn-primary min-h-9 px-4 text-sm disabled:opacity-40">
                   {st.kind === "saving" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />} Salvar
                 </button>
               </div>
+              {editando && embed && embeds && "list" in embeds && (
+                <div className="order-last col-span-2">
+                  <AlertEmbedEditor
+                    guildId={guildId}
+                    eventName={embeds.names[a.eventId] ?? a.name}
+                    saved={embed}
+                    leadMinutes={a.leadMinutes}
+                    onSaved={(e) => setEmbeds((x) => (x && "list" in x ? { ...x, list: x.list.map((y) => (y.eventId === e.eventId ? e : y)) } : x))}
+                  />
+                </div>
+              )}
             </li>
           );
         })}

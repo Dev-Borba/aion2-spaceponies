@@ -40,7 +40,7 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 
 ## Em construção
 
-- configuração de tudo pelo site, incluindo respostas automáticas e a mensagem de cada alerta;
+- configuração de tudo pelo site, incluindo as respostas automáticas;
 - boas-vindas e despedidas;
 - cargos por botões;
 - tickets de atendimento;
@@ -69,7 +69,7 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 
 Em **[mabelspace.com.br](https://mabelspace.com.br)** fica a casa da MABEL na internet: uma abertura animada, o hub de AION 2 com a mesma agenda que dispara os alertas no Discord, o ranking da legião e o cadastro de personagens dos membros.
 
-A administração entra com a conta do Discord e configura os alertas de eventos e cria sorteios pelo próprio site. Toda mudança fica registrada, com quem fez e quando.
+A administração entra com a conta do Discord e configura os alertas de eventos (inclusive a mensagem de cada um) e cria sorteios pelo próprio site. Toda mudança fica registrada, com quem fez e quando.
 
 ---
 

@@ -14,7 +14,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
   const selected = fixed ? guilds.find((g) => g.id === fixed) : (guilds.find((g) => g.id === guild) ?? (guilds.length === 1 ? guilds[0] : undefined));
   return (
     <>
-      <DashboardHeading title="Alertas de AION 2" description="Os mesmos alertas do comando /alertas da MABEL: por evento, escolha o canal, o cargo mencionado e a antecedência. O bot passa a usar na hora." />
+      <DashboardHeading title="Alertas de AION 2" description="Os mesmos alertas do comando /alertas da MABEL: por evento, escolha o canal, o cargo mencionado e a antecedência. Em “Mensagem”, personalize o texto de cada alerta. O bot passa a usar na hora." />
       {error && <p role="alert" className="mb-6 rounded border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-mist">{error}</p>}
       {!fixed && (
         <div className="mb-8">
