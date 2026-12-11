@@ -116,6 +116,7 @@ const TEXT = 'text/plain; charset=utf-8';
 const JSON_TYPE = 'application/json; charset=utf-8';
 
 const routes = new Map([
+  ['/mabel-fundo', { file: 'shared/images/mabel-fundo.jpg', contentType: 'image/jpeg' }],
   ['/mabel-capa.jpg', { file: 'shared/images/mabel-capa.jpg', contentType: 'image/jpeg' }],
   ['/sorteios.js',{file:'admin/sorteios.js',contentType:JS}],
   ['/sorteios.css',{file:'admin/sorteios.css',contentType:CSS}],

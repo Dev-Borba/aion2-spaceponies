@@ -3565,3 +3565,82 @@ body .mabel-color-row input[type=color] {
     padding-bottom: 12px;
   }
 }
+
+/* Mabel: inicio do fundo fotografico */
+
+/* Desktop: uma unica paisagem continua ate a faixa de recursos. */
+.mabel-home main {
+  background-color: #062b37;
+  background-image: url("/mabel-fundo");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center 54%;
+}
+.mabel-home main > .home-hero {
+  background: transparent;
+}
+.mabel-home .home-hero .mabel-paisagem,
+.mabel-home .home-hero .home-hero-background {
+  display: none;
+}
+
+/* A faixa conserva contraste mesmo sobre as montanhas iluminadas. */
+.mabel-home #mabel-recursos-capa {
+  background:
+    linear-gradient(105deg, #10383cf2, #0b2934f5 65%, #182e3df2) padding-box,
+    linear-gradient(110deg, #77aead, #849678 42%, #607885, #927b92) border-box;
+}
+
+/* Celular e tablet: o fundo acompanha a personagem, nao a altura do texto. */
+@media (max-width: 850px) {
+  .mabel-home main {
+    background: linear-gradient(180deg, #042432, #082d39 68%, #092934);
+  }
+  .mabel-home main > .home-hero {
+    padding-top: 0;
+    overflow: hidden;
+  }
+  .mabel-home .home-hero .home-hero-grid {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mabel-home .home-hero .home-hero-art {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 16px 0 clamp(22px, 6vw, 44px);
+    display: grid;
+    place-items: center;
+    background-color: #042432;
+    background-image:
+      linear-gradient(to bottom, transparent 80%, #082d39 100%),
+      url("/mabel-fundo");
+    background-size: 100% 100%, cover;
+    background-position: center, 18% 60%;
+    background-repeat: no-repeat;
+  }
+  .mabel-home .home-hero .home-hero-art .mabel-character {
+    display: block;
+    width: auto;
+    height: clamp(245px, 65vw, 360px);
+    max-width: 88%;
+    max-height: none;
+    margin: 0 auto;
+  }
+  .mabel-home .home-hero .home-hero-copy {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 42rem;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 16px clamp(16px, 4vw, 32px) 24px;
+  }
+  .mabel-home .home-hero .home-hero-copy .home-hero-actions > a {
+    min-height: 44px;
+  }
+}
+/* Mabel: fim do fundo fotografico */
