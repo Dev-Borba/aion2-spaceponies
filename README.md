@@ -1,167 +1,85 @@
-# 🪐 MABEL — SpacePonies
+<div align="center">
 
-A **MABEL** é a companheira da Legião **SpacePonies** em AION 2 (região América do Sul).
-Este repositório reúne as duas partes do projeto:
+<a href="https://mabelspace.com.br">
+  <img src="docs/media/mabel-intro.webp" alt="MABEL, a pônei alienígena verde da Legião SpacePonies, olhando o céu estrelado" width="800">
+</a>
 
-| Parte | Pasta | O que faz | Endereço |
-| --- | --- | --- | --- |
-| **Bot do Discord** | raiz (`src/`) | Alertas de eventos, painéis, PTs, sorteios, moderação, boas-vindas, tickets | — |
-| **Painel do bot** | raiz (`src/web/`) | Administração do servidor pelo navegador | https://painel.mabelspace.com.br |
-| **Portal** | [`portal/`](portal/) | Site público com introdução animada, hub de AION 2, ranking da legião e dashboard de alertas | https://mabelspace.com.br |
+# MABEL
 
-Os três usam o **mesmo banco PostgreSQL**. O bot sincroniza a agenda de eventos e dispara os alertas; o portal lê essa agenda e grava as configurações de alerta nas mesmas tabelas.
+**A companheira da Legião SpacePonies em AION 2**
 
-```text
-                 ┌──────────────┐
-  Discord  ◄─────┤     bot      │──┐
-                 └──────────────┘  │
-                 ┌──────────────┐  │   ┌──────────────┐
-  painel.…  ◄────┤  web (3000)  │──┼──►│  PostgreSQL  │
-                 └──────────────┘  │   └──────────────┘
-                 ┌──────────────┐  │
-  mabelspace ◄───┤ portal (3001)│──┘
-                 └──────────────┘
-         (Caddy na frente cuida do HTTPS)
-```
+[mabelspace.com.br](https://mabelspace.com.br) · [Painel](https://painel.mabelspace.com.br)
+
+</div>
 
 ---
 
-## Bot do Discord
+## Quem é a MABEL
 
-Node.js 24 · discord.js 14 · PostgreSQL 17 · Luxon · Docker
+A MABEL é uma pônei alienígena que vive no Discord da **SpacePonies**, legião de AION 2 na região **América do Sul**.
+Ela avisa a legião antes dos eventos, ajuda a montar grupos para dungeons e cuida dos sorteios, tudo em português.
 
-### Comandos
+Ela foi feita só para a SpacePonies e não é um bot público para outros servidores.
+
+---
+
+## O que ela já faz
+
+### AION 2
+
+- **Alertas do Shugo**: acompanha a agenda dos eventos e avisa no canal escolhido, com a antecedência e o cargo que a administração definir. Cada evento pode ter a sua própria mensagem.
+- **Agenda**: mostra os próximos eventos de SA a qualquer membro.
+- **Eventos próprios**: a administração cadastra world bosses, Abismo e outros horários. Eles só passam a gerar alertas depois que alguém confere e confirma os horários no jogo.
+- **PTs para dungeons**: monta grupos com vagas de tank, healer e DPS, e cada membro entra pelos botões da mensagem.
+
+### Comunidade
+
+- **Sorteios**: editor completo no Discord e no painel, que valida os participantes e mostra quantos estão concorrendo.
+- **Respostas automáticas** para as perguntas que mais aparecem.
+- **Painel da SpacePonies**: uma mensagem fixa no canal com atalhos para a agenda e o status dos alertas.
+
+## Em construção
+
+Estas partes já têm tela de configuração no painel, mas a MABEL ainda não age sozinha com elas no Discord:
+
+- boas-vindas e despedidas;
+- cargos por botões;
+- tickets de atendimento;
+- advertências e histórico de casos (`/advertir` e `/casos`);
+- anúncios e registros do servidor.
+
+---
+
+## Comandos
 
 | Comando | Quem usa | O que faz |
 | --- | --- | --- |
 | `/agenda` | todos | Próximos eventos de SA |
-| `/status` | todos | Situação dos alertas e cronogramas |
+| `/status` | todos | Situação dos alertas |
+| `/pt criar` | todos | Abre um grupo para dungeon |
 | `/shugo` | administração | Painel e alertas dos eventos do Shugo |
-| `/pt criar` | todos | Monta grupos para dungeons (tank, healer, DPS) |
-| `/pt configurar` | administração | Define os cargos de cada função |
-| `/sorteio` | administração | Editor privado de sorteios |
-| `/painel` | administração | Publica o painel SpacePonies no canal |
-| `/alertas` | administração | Canal, antecedência (0–120 min), cargo e ativação |
-| `/evento` | administração | Cronogramas próprios: cadastrar, verificar, pausar, listar |
-| `/advertir`, `/casos` | moderação | Advertências e histórico de casos |
-
-Comandos de administração exigem **Gerenciar Servidor**; os de moderação, **Moderar Membros**. O bot atende só o servidor definido em `DISCORD_GUILD_ID`.
-
-### Módulos
-
-```text
-src/modules/aion2/shugo/     agenda do Shugo, painel e alertas (sincroniza a cada 30 min)
-src/modules/aion2/events/    cronogramas próprios e entrega de alertas
-src/modules/aion2/parties/   PTs para dungeons
-src/modules/discord/         anúncios, auto-respostas, logs de eventos, saída, moderação,
-                             painéis de cargos, sorteios, tickets, boas-vindas, auditoria
-src/web/                     painel web (login Discord, administração, Central AION 2)
-src/db/                      conexão, schema e auditoria
-src/commands/                definições e handlers dos comandos
-test/                        testes (node --test)
-```
-
-### Variáveis de ambiente (`.env` na raiz)
-
-| Variável | Para quê |
-| --- | --- |
-| `DISCORD_TOKEN` | Token do bot |
-| `DISCORD_CLIENT_ID` | ID da aplicação |
-| `DISCORD_CLIENT_SECRET` | Login no painel web |
-| `DISCORD_GUILD_ID` | ID do servidor SpacePonies |
-| `POSTGRES_PASSWORD` | Senha do banco (use só letras e números, por exemplo hexadecimal longo) |
-| `WEB_BASE_URL` | Endereço público do painel, ex.: `https://painel.mabelspace.com.br` |
-| `DATABASE_URL` | Só para rodar fora do Docker |
-
-Nunca faça commit do `.env`.
-
-### Rodar com Docker
-
-```bash
-docker compose up -d --build
-docker compose exec bot node src/deploy.js   # registra os comandos no servidor
-docker compose logs -f bot
-```
-
-O banco fica num volume persistente e sem porta exposta. **Não use `docker compose down -v`**: isso apaga os dados.
-
-### Desenvolvimento local
-
-Requer Node.js ≥ 24.17 e um PostgreSQL acessível (ajuste `DATABASE_URL` no `.env`).
-
-```bash
-npm ci
-npm test
-npm run deploy     # registra os comandos
-npm start          # bot
-npm run start:web  # painel web
-```
-
-O schema é aplicado sozinho na inicialização. Detalhes da entrega de alertas em [`docs/VERIFICACAO.md`](docs/VERIFICACAO.md).
+| `/alertas` | administração | Canal, antecedência, cargo e ativação dos alertas |
+| `/evento` | administração | Eventos próprios da legião |
+| `/painel` | administração | Publica o painel da SpacePonies |
+| `/pt configurar` | administração | Cargos de tank, healer e DPS |
+| `/sorteio` | administração | Cria e edita sorteios |
 
 ---
+
+## Painel
+
+Em **[painel.mabelspace.com.br](https://painel.mabelspace.com.br)** a administração entra com a conta do Discord e configura a MABEL pelo navegador. Lá ficam os sorteios e a **Central AION 2**, que reúne agenda, alertas do Shugo, checklist e classes. Toda mudança de configuração fica registrada, com quem fez e quando.
 
 ## Portal
 
-Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · GSAP + ScrollTrigger · Lenis
-
-Tudo sobre o portal está em [`portal/README.md`](portal/README.md). Resumo:
-
-```bash
-cd portal
-npm install
-npm run dev        # http://localhost:3000 (sem .env usa dados de exemplo)
-```
-
-Em produção ele entra na rede Docker do bot e usa o mesmo banco. Suas tabelas ficam no schema `portal` e são criadas sozinhas.
+Em **[mabelspace.com.br](https://mabelspace.com.br)** fica a casa da MABEL na internet: uma abertura animada, o hub de AION 2 com a mesma agenda que dispara os alertas no Discord, o ranking da legião e o cadastro de personagens dos membros.
 
 ---
 
-## Produção (VPS)
+<div align="center">
 
-Ubuntu 24.04 com Docker. Tudo fica em `/opt`:
+Feita com Node.js · discord.js · PostgreSQL · Next.js · React · GSAP
 
-| Pasta na VPS | Conteúdo |
-| --- | --- |
-| `/opt/aion2-spaceponies` | bot + painel + banco (este repositório) |
-| `/opt/mabel-portal` | portal (conteúdo da pasta `portal/`) |
-| `/opt/mabel-proxy/Caddyfile` | Caddy: HTTPS automático e encaminhamento dos domínios |
+**SpacePonies** · AION 2 · América do Sul
 
-```text
-mabelspace.com.br         → 127.0.0.1:3001  (portal)
-www.mabelspace.com.br     → redireciona para mabelspace.com.br
-painel.mabelspace.com.br  → 127.0.0.1:3000  (painel do bot)
-```
-
-**Atualizar o bot:**
-
-```bash
-cd /opt/aion2-spaceponies && git pull && docker compose up -d --build
-```
-
-**Atualizar o portal** (sobe primeiro o bot, que cria o banco e a rede):
-
-```bash
-cd /opt/mabel-portal && docker compose up -d --build
-```
-
-O `.env` do portal na VPS é montado a partir do `.env` do bot (mesmo token, mesma aplicação do Discord, senha do banco).
-
-### Discord OAuth2
-
-Na aplicação do bot, em **OAuth2 → Redirects**, ficam os dois endereços:
-
-```text
-https://mabelspace.com.br/api/auth/discord/callback        (portal)
-https://painel.mabelspace.com.br/auth/discord/callback     (painel do bot)
-```
-
----
-
-## Segurança
-
-- Tokens, senhas e segredos só no `.env` (fora do Git) e nunca no navegador.
-- O banco não tem porta aberta para a internet.
-- Containers rodam sem privilégios extras (`no-new-privileges`) e, no bot, com sistema de arquivos só de leitura.
-- Toda mudança de configuração feita pelo painel ou pelo portal fica registrada na tabela `audit`.
-- Faça backup do volume do PostgreSQL.
+</div>
