@@ -83,6 +83,14 @@ async function botApi<T>(path: string) {
 export type GuildChannel = { id: string; name: string; type: number; position: number; parent_id: string | null };
 export type GuildRole = { id: string; name: string; color: number; position: number; managed: boolean };
 
+export type GuildEmoji = { id: string; name: string; animated?: boolean; available?: boolean };
+
+/** Emojis próprios do servidor, para o botão dos sorteios. */
+export async function guildEmojis(guildId: string) {
+  const list = await botApi<GuildEmoji[]>(`/guilds/${guildId}/emojis`);
+  return list.filter((e) => e.available !== false).map((e) => ({ id: e.id, name: e.name, animated: Boolean(e.animated) }));
+}
+
 export async function guildResources(guildId: string) {
   const [channels, roles] = await Promise.all([botApi<GuildChannel[]>(`/guilds/${guildId}/channels`), botApi<GuildRole[]>(`/guilds/${guildId}/roles`)]);
   return {
