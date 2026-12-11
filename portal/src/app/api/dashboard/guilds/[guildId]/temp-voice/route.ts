@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: Ctx) {
     await requireGuildAccess(guildId);
     const [configs, rooms, r] = await Promise.all([listTempVoice(guildId), listTempRooms(guildId), recursos(guildId).catch(() => null)]);
     const names = await memberNames(guildId, rooms.map((x) => x.ownerId)).catch(() => ({}));
-    return NextResponse.json({ configs, rooms, names, voices: r?.voices ?? null, categories: r?.categories ?? null }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ configs, rooms, names, voices: r?.voices ?? null, categories: r?.categories ?? null, channels: r?.channels.map(({ id, name }) => ({ id, name })) ?? null }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return errorResponse(e);
   }

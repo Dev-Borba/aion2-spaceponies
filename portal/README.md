@@ -50,7 +50,7 @@ A administração entra com a conta do Discord e pode:
 - escolher os **registros do servidor**: quais dos 28 tipos de evento a MABEL anota e em qual canal;
 - cuidar da **moderação**: regras automáticas (convites, links, menções e excesso de mensagens) e o histórico de advertências e castigos, com revogação de advertências;
 - escolher **quais cargos têm acesso ao painel**, além de quem já tem Gerenciar Servidor (só a administração muda essa lista);
-- configurar as **salas de voz temporárias**: o canal de criar sala (pode ser criado pelo próprio site), a categoria, o nome e o limite de pessoas, e ver as salas abertas;
+- configurar as **salas de voz temporárias**: o canal de criar sala (pode ser criado pelo próprio site), a categoria, o nome e o limite de pessoas, os botões de controle no chat de cada sala, publicar o painel com o botão "Criar sala", e ver as salas abertas;
 - escolher o **canal de avisos** da MABEL (com cargo para mencionar e aviso de teste) e ver o histórico de avisos;
 - acompanhar o **status** da MABEL.
 

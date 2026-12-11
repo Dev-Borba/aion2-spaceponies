@@ -37,6 +37,7 @@ import { registerEventLogs } from './modules/discord/event-logs/event-log-runtim
 import { createModerationHandler } from './modules/discord/moderation/moderation-runtime.js';
 
 import { registerTempVoice } from './modules/discord/temp-voice/temp-voice-runtime.js';
+import { handleTempVoiceInteraction } from './modules/discord/temp-voice/temp-voice-controls.js';
 
 import { avisarAdmin, registerNotices } from './modules/discord/notices/notices.js';
 
@@ -137,6 +138,9 @@ async function processInteraction(interaction) {
 
     // Botões dos tickets (abrir, fechar, reabrir e apagar).
     if (await handleTicketButton(interaction, db)) return;
+
+    // Salas de voz: botões do painel e /sala.
+    if (await handleTempVoiceInteraction(interaction, db)) return;
 
     if ((interaction.isButton() || interaction.isModalSubmit() || interaction.isStringSelectMenu()) &&
         interaction.customId.startsWith('sgedit:')) {

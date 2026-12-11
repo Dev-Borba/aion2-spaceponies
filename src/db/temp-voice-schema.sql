@@ -62,3 +62,21 @@ CREATE TABLE IF NOT EXISTS temp_voice_channels (
 
 CREATE INDEX IF NOT EXISTS temp_voice_channels_guild_idx
   ON temp_voice_channels (guild_id);
+
+-- Controles das salas (painel com botões e /sala).
+-- room_panel: manda os botões no chat de cada sala criada.
+-- panel_*: painel fixo publicado pelo site num canal de texto.
+ALTER TABLE temp_voice_configs
+  ADD COLUMN IF NOT EXISTS room_panel BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE temp_voice_configs
+  ADD COLUMN IF NOT EXISTS panel_channel_id TEXT
+    CHECK (panel_channel_id IS NULL OR panel_channel_id ~ '^[0-9]{17,20}$');
+ALTER TABLE temp_voice_configs
+  ADD COLUMN IF NOT EXISTS panel_message_id TEXT
+    CHECK (panel_message_id IS NULL OR panel_message_id ~ '^[0-9]{17,20}$');
+
+-- Estado de cada sala aberta (para refazer as permissões certas).
+ALTER TABLE temp_voice_channels
+  ADD COLUMN IF NOT EXISTS locked BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE temp_voice_channels
+  ADD COLUMN IF NOT EXISTS hidden BOOLEAN NOT NULL DEFAULT FALSE;

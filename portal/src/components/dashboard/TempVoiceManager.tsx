@@ -1,16 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Pencil, Plus, Trash2, Volume2, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, EyeOff, LayoutPanelTop, Loader2, Lock, Pencil, Plus, Trash2, Volume2, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-type Dados = { hubChannelId: string; categoryId: string | null; nameTemplate: string; userLimit: number; enabled: boolean };
-type Config = Dados & { id: string; revision: number };
+type Dados = { hubChannelId: string; categoryId: string | null; nameTemplate: string; userLimit: number; enabled: boolean; roomPanel: boolean };
+type Config = Dados & { id: string; revision: number; panelChannelId: string | null; panelMessageId: string | null };
 type Voz = { id: string; name: string; parentId: string | null };
 type Item = { id: string; name: string };
-type Sala = { channelId: string; ownerId: string; configId: string | null; createdAt: string };
+type Sala = { channelId: string; ownerId: string; configId: string | null; createdAt: string; locked?: boolean; hidden?: boolean };
 
-const novo = (): Dados => ({ hubChannelId: "", categoryId: null, nameTemplate: "Sala de {nome}", userLimit: 0, enabled: true });
+const novo = (): Dados => ({ hubChannelId: "", categoryId: null, nameTemplate: "Sala de {nome}", userLimit: 0, enabled: true, roomPanel: true });
 const exemplo = (t: string) => t.replace(/\{nome\}/gi, "Ana").trim().slice(0, 100) || "Sala de Ana";
 
 const Aviso = ({ tipo, children, onClose }: { tipo: "ok" | "erro"; children: React.ReactNode; onClose?: () => void }) => (
@@ -160,6 +160,14 @@ function Editor({
         </label>
       </div>
 
+      <label className="flex items-start gap-3 text-sm text-mist">
+        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-lime" checked={d.roomPanel} onChange={(e) => setD({ ...d, roomPanel: e.target.checked })} />
+        <span>
+          Mandar os botões de controle no chat de cada sala
+          <span className="mt-0.5 block text-xs text-dim">Trancar, esconder, nome, limite, permitir, bloquear e pegar a sala. O comando /sala funciona de qualquer jeito.</span>
+        </span>
+      </label>
+
       <label className="flex items-center gap-3 text-sm text-mist">
         <input type="checkbox" className="h-4 w-4 accent-lime" checked={d.enabled} onChange={(e) => setD({ ...d, enabled: e.target.checked })} /> Ligado
       </label>
@@ -177,6 +185,77 @@ function Editor({
   );
 }
 
+/** Painel fixo num canal de texto, com o botão "Criar sala" e os controles. */
+function PainelBotoes({ c, canais, base, onPronto }: { c: Config; canais: Item[] | null; base: string; onPronto: (erro: string | null, ok?: string) => void }) {
+  const [escolhendo, setEscolhendo] = useState(false);
+  const [canal, setCanal] = useState(c.panelChannelId ?? "");
+  const [ocupado, setOcupado] = useState(false);
+  const nomeCanal = (id: string | null) => (id ? (canais ?? []).find((x) => x.id === id)?.name : undefined);
+
+  const enviar = async (metodo: "POST" | "DELETE") => {
+    setOcupado(true);
+    const r = await fetch(`${base}/${c.id}/panel`, {
+      method: metodo,
+      headers: metodo === "POST" ? { "Content-Type": "application/json" } : undefined,
+      body: metodo === "POST" ? JSON.stringify({ channelId: canal }) : undefined,
+    }).catch(() => null);
+    const res = await r?.json().catch(() => ({}));
+    setOcupado(false);
+    if (!r?.ok) return onPronto(res?.error ?? "Não foi possível mexer no painel.");
+    setEscolhendo(false);
+    onPronto(null, metodo === "POST" ? `Painel publicado em #${nomeCanal(canal) ?? "canal escolhido"}.` : "Painel removido do Discord.");
+  };
+
+  if (escolhendo)
+    return (
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {canais ? (
+          <select aria-label="Canal do painel" className="input max-w-xs py-1.5 text-sm" value={canal} onChange={(e) => setCanal(e.target.value)}>
+            <option value="">Escolha um canal de texto…</option>
+            {canais.map((x) => (
+              <option key={x.id} value={x.id}>
+                #{x.name}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input aria-label="Canal do painel" className="input max-w-xs py-1.5 font-mono text-sm" inputMode="numeric" placeholder="ID do canal de texto" value={canal} onChange={(e) => setCanal(e.target.value.replace(/\D/g, ""))} />
+        )}
+        <button type="button" disabled={!canal || ocupado} onClick={() => void enviar("POST")} className="btn btn-primary min-h-9 px-4 text-sm disabled:opacity-40">
+          {ocupado ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : "Publicar"}
+        </button>
+        <button type="button" disabled={ocupado} onClick={() => setEscolhendo(false)} className="btn btn-ghost min-h-9 px-4 text-sm">
+          Cancelar
+        </button>
+      </div>
+    );
+
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+      <LayoutPanelTop className="h-3.5 w-3.5 text-fog" aria-hidden />
+      {c.panelChannelId ? (
+        <>
+          <span className="text-fog">Painel com botões em #{nomeCanal(c.panelChannelId) ?? "canal removido"}</span>
+          <button type="button" disabled={ocupado} onClick={() => void enviar("POST")} className="font-medium text-lime hover:underline disabled:opacity-50">
+            Atualizar
+          </button>
+          <button type="button" disabled={ocupado} onClick={() => setEscolhendo(true)} className="font-medium text-lime hover:underline disabled:opacity-50">
+            Mudar canal
+          </button>
+          <button type="button" disabled={ocupado} onClick={() => void enviar("DELETE")} className="font-medium text-danger hover:underline disabled:opacity-50">
+            Remover
+          </button>
+          {ocupado && <Loader2 className="h-3.5 w-3.5 animate-spin text-fog" aria-hidden />}
+        </>
+      ) : (
+        <button type="button" onClick={() => setEscolhendo(true)} className="font-medium text-lime hover:underline">
+          Publicar painel com botão “Criar sala”
+        </button>
+      )}
+    </p>
+  );
+}
+
 export function TempVoiceManager({ guildId }: { guildId: string }) {
   const base = `/api/dashboard/guilds/${guildId}/temp-voice`;
   const [lista, setLista] = useState<Config[] | null>(null);
@@ -184,6 +263,7 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
   const [nomes, setNomes] = useState<Record<string, string>>({});
   const [vozes, setVozes] = useState<Voz[] | null>(null);
   const [categorias, setCategorias] = useState<Item[] | null>(null);
+  const [canais, setCanais] = useState<Item[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [editando, setEditando] = useState<Config | "novo" | null>(null);
@@ -203,6 +283,7 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
       setNomes(d.names ?? {});
       setVozes(d.voices);
       setCategorias(d.categories);
+      setCanais(d.channels ?? null);
       setErro(null);
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível carregar as salas.");
@@ -310,6 +391,20 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
                   </p>
                   {abertas > 0 && <p className="mt-0.5 text-xs text-dim">{abertas} {abertas === 1 ? "sala aberta" : "salas abertas"} agora</p>}
                   {vozes && !nomeVoz.has(c.hubChannelId) && <p className="mt-1 text-xs text-danger">O canal de criar sala foi apagado no Discord. Edite e escolha outro.</p>}
+                  <PainelBotoes
+                    key={`${c.id}-${c.panelChannelId}`}
+                    c={c}
+                    canais={canais}
+                    base={base}
+                    onPronto={async (falha, ok) => {
+                      await carregar();
+                      if (falha) setErro(falha);
+                      else {
+                        setErro(null);
+                        setAviso(ok ?? null);
+                      }
+                    }}
+                  />
                 </div>
                 <div className="flex items-center gap-1">
                   {confirmar === c.id ? (
@@ -352,6 +447,8 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
               <li key={s.channelId} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
                 <Volume2 className="h-4 w-4 text-fog" aria-hidden />
                 <span className="text-mist">{nomeVoz.get(s.channelId) ?? "sala"}</span>
+                {s.locked && <Lock className="h-3.5 w-3.5 text-fog" aria-label="Trancada" />}
+                {s.hidden && <EyeOff className="h-3.5 w-3.5 text-fog" aria-label="Escondida" />}
                 <span className="text-xs text-dim">
                   de {nomes[s.ownerId] ?? `usuário ${s.ownerId}`} · desde {new Date(s.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
                 </span>
@@ -362,7 +459,7 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
       )}
 
       <p className="max-w-2xl text-xs leading-relaxed text-dim">
-        A MABEL precisa de <strong className="text-fog">Gerenciar canais</strong> e <strong className="text-fog">Mover membros</strong> na categoria das salas. Cada sala é apagada quando a última pessoa sai, inclusive se a MABEL estava desligada nessa hora.
+        Dá para ganhar uma sala de três jeitos: entrando no canal de criar sala, clicando em <strong className="text-fog">Criar sala</strong> no painel ou usando <strong className="text-fog">/sala criar</strong>. O dono controla a sala pelos botões ou pelo <strong className="text-fog">/sala</strong>; se ele sair, outra pessoa da sala pode pegá-la. A MABEL precisa de <strong className="text-fog">Gerenciar canais</strong>, <strong className="text-fog">Gerenciar permissões</strong> e <strong className="text-fog">Mover membros</strong> na categoria das salas. Cada sala é apagada quando a última pessoa sai, inclusive se a MABEL estava desligada nessa hora.
       </p>
     </div>
   );
