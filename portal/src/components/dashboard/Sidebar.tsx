@@ -33,7 +33,7 @@ export const dashboardNav = [
     { href: "/dashboard/modules/permissions", label: "Permissões", icon: KeyRound },
     { href: "/dashboard/modules/moderation", label: "Moderação", icon: Shield },
     { href: "/dashboard/tickets", label: "Tickets", icon: Ticket },
-    { href: "/dashboard/modules/logs", label: "Logs", icon: FileText },
+    { href: "/dashboard/logs", label: "Logs", icon: FileText },
   ] },
   { group: "Sistema", items: [{ href: "/dashboard/status", label: "Status dos serviços", icon: Activity }] },
 ];

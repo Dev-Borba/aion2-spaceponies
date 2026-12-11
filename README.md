@@ -39,13 +39,14 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 - **Boas-vindas, despedidas e cargo automático**: quem entra recebe uma mensagem no canal escolhido e, se a administração quiser, um cargo; quem sai ganha uma despedida.
 - **Cargos por botões**: mensagens com até cinco botões; cada membro clica e ganha o cargo (ou tira, se a administração deixar). Dá para limitar a um cargo só por painel.
 - **Tickets de atendimento**: o membro clica no botão do painel e a MABEL abre um canal privado com ele e a equipe. Fechar tira o acesso de quem abriu e guarda o histórico; a equipe pode reabrir ou apagar o canal.
+- **Registros do servidor (logs)**: entradas, saídas, banimentos, expulsões, castigos, mensagens editadas e apagadas, cargos, canais, voz, emojis e mudanças no servidor, cada tipo no canal que a administração escolher.
 - **Painel da SpacePonies**: uma mensagem fixa no canal com atalhos para a agenda e o status dos alertas.
 
 ## Em construção
 
 - configuração de tudo pelo site;
 - advertências e histórico de casos (`/advertir` e `/casos`);
-- anúncios e registros do servidor.
+- anúncios.
 
 ---
 

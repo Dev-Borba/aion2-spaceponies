@@ -32,6 +32,8 @@ import { handleLeaveMember } from './modules/discord/leave/leave-members.js';
 
 import { handleRolePanelButton } from './modules/discord/roles/role-panel-buttons.js';
 
+import { registerEventLogs } from './modules/discord/event-logs/event-log-runtime.js';
+
 import {
   handleTicketButton,
   handleTicketChannelDelete,
@@ -54,10 +56,15 @@ const client = new Client({
     // Privilegiada: precisa estar ligada no portal de desenvolvedores
     // (Server Members Intent). Usada pelas boas-vindas e pelo cargo automático.
     GatewayIntentBits.GuildMembers,
+    // Registros do servidor: banimentos, voz e emojis.
+    GatewayIntentBits.GuildModeration,
+    GatewayIntentBits.GuildVoiceStates,
+    GatewayIntentBits.GuildExpressions,
   ],
 
   // Sem isto, a saída de quem não está no cache (a maioria) não é avisada.
-  partials: [Partials.GuildMember],
+  // Message e Channel: avisam exclusões e edições de mensagens antigas.
+  partials: [Partials.GuildMember, Partials.Message, Partials.Channel],
 
   allowedMentions: {
     parse: [],
@@ -353,6 +360,9 @@ client.on(
     });
   },
 );
+
+// Registros do servidor (entradas, saídas, mensagens, cargos, canais, voz...).
+registerEventLogs(client, db);
 
 client.on(Events.ChannelDelete, (channel) => {
   handleTicketChannelDelete(db, channel).catch((error) => {
