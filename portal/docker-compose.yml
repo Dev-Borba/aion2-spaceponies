@@ -1,0 +1,32 @@
+# MABEL — portal (WEB). Roda na mesma VPS do bot e usa o PostgreSQL DELE.
+#
+# 1. Suba primeiro o bot (pasta aion2-spaceponies): docker compose up -d --build
+# 2. Aqui: cp .env.example .env   (preencha; DATABASE_URL aponta para o "db" do bot)
+# 3. docker compose up -d --build
+#
+# O portal entra na rede Docker do bot para enxergar o serviço "db" — o banco continua sem porta exposta.
+
+name: mabel-portal
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+        NEXT_PUBLIC_MABEL_INVITE_URL: ${NEXT_PUBLIC_MABEL_INVITE_URL:-}
+        NEXT_PUBLIC_SPACEPONIES_DISCORD_URL: ${NEXT_PUBLIC_SPACEPONIES_DISCORD_URL:-}
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # 3000 já é do painel web do bot. Publique os dois via proxy reverso (Nginx/Caddy) com TLS.
+      - "127.0.0.1:3001:3000"
+    networks: [bot]
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  bot:
+    # Rede padrão do compose do bot (nome da pasta + "_default"). Ajuste se a pasta tiver outro nome.
+    external: true
+    name: ${BOT_NETWORK:-aion2-spaceponies_default}

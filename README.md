@@ -1,77 +1,167 @@
-# 🪐 SpacePonies — AION 2 Bot V1
+# 🪐 MABEL — SpacePonies
 
-Bot modular em JavaScript, discord.js, PostgreSQL e Docker para um servidor Discord da Legião SpacePonies, região América do Sul (SA).
+A **MABEL** é a companheira da Legião **SpacePonies** em AION 2 (região América do Sul).
+Este repositório reúne as duas partes do projeto:
 
-## Funcionalidades
+| Parte | Pasta | O que faz | Endereço |
+| --- | --- | --- | --- |
+| **Bot do Discord** | raiz (`src/`) | Alertas de eventos, painéis, PTs, sorteios, moderação, boas-vindas, tickets | — |
+| **Painel do bot** | raiz (`src/web/`) | Administração do servidor pelo navegador | https://painel.mabelspace.com.br |
+| **Portal** | [`portal/`](portal/) | Site público com introdução animada, hub de AION 2, ranking da legião e dashboard de alertas | https://mabelspace.com.br |
 
-- `/agenda`: próximos 12 eventos válidos nos próximos sete dias.
-- `/status`: situação dos alertas e dos cronogramas.
-- `/painel`: publica um painel no Discord com botões persistentes de consulta. O conteúdo publicado é uma fotografia da agenda; os botões consultam dados atualizados, em resposta privada.
-- `/alertas canal antecedencia ativo cargo`: configura canal, antecedência de 0 a 120 minutos, ativação e cargo opcional. Omitir cargo remove a menção.
-- `/evento cadastrar nome tipo dias hora`: cadastro pendente, sem disparos.
-- `/evento verificar id fonte evidencia validade`: registra conferência humana e ativa por 1 a 30 dias.
-- `/evento listar` e `/evento pausar id`.
+Os três usam o **mesmo banco PostgreSQL**. O bot sincroniza a agenda de eventos e dispara os alertas; o portal lê essa agenda e grava as configurações de alerta nas mesmas tabelas.
 
-Tipos: `worldboss`, `abismo`, `shugo`, `outro`. Dias: 1=segunda a 7=domingo. Cada cadastro representa um horário semanal recorrente; para vários horários do mesmo evento, cadastre uma regra por horário.
+```text
+                 ┌──────────────┐
+  Discord  ◄─────┤     bot      │──┐
+                 └──────────────┘  │
+                 ┌──────────────┐  │   ┌──────────────┐
+  painel.…  ◄────┤  web (3000)  │──┼──►│  PostgreSQL  │
+                 └──────────────┘  │   └──────────────┘
+                 ┌──────────────┐  │
+  mabelspace ◄───┤ portal (3001)│──┘
+                 └──────────────┘
+         (Caddy na frente cuida do HTTPS)
+```
 
-Administração requer **Gerenciar Servidor**, conferido também durante a execução. Bot restrito a `DISCORD_GUILD_ID`; não precisa de Administrator ou Message Content Intent.
+---
 
-## Instalação com Docker
+## Bot do Discord
 
-1. No [Discord Developer Portal](https://discord.com/developers/applications), crie o aplicativo e o bot. Guarde o token apenas no `.env` local.
-2. Instale no servidor com escopos `bot` e `applications.commands`. Permissões do bot: Ver Canais, Enviar Mensagens e Inserir Links. Se usar cargo de notificação, torne esse cargo mencionável. Nunca configure `@everyone`.
-3. Copie `.env.example` para `.env`; preencha token, ID do aplicativo, ID do servidor e uma senha forte do PostgreSQL. A senha do Compose precisa usar caracteres seguros para uma URL (por exemplo, uma sequência hexadecimal longa). O `DATABASE_URL` local não é usado pelo Compose.
-4. Na pasta do projeto:
+Node.js 24 · discord.js 14 · PostgreSQL 17 · Luxon · Docker
+
+### Comandos
+
+| Comando | Quem usa | O que faz |
+| --- | --- | --- |
+| `/agenda` | todos | Próximos eventos de SA |
+| `/status` | todos | Situação dos alertas e cronogramas |
+| `/shugo` | administração | Painel e alertas dos eventos do Shugo |
+| `/pt criar` | todos | Monta grupos para dungeons (tank, healer, DPS) |
+| `/pt configurar` | administração | Define os cargos de cada função |
+| `/sorteio` | administração | Editor privado de sorteios |
+| `/painel` | administração | Publica o painel SpacePonies no canal |
+| `/alertas` | administração | Canal, antecedência (0–120 min), cargo e ativação |
+| `/evento` | administração | Cronogramas próprios: cadastrar, verificar, pausar, listar |
+| `/advertir`, `/casos` | moderação | Advertências e histórico de casos |
+
+Comandos de administração exigem **Gerenciar Servidor**; os de moderação, **Moderar Membros**. O bot atende só o servidor definido em `DISCORD_GUILD_ID`.
+
+### Módulos
+
+```text
+src/modules/aion2/shugo/     agenda do Shugo, painel e alertas (sincroniza a cada 30 min)
+src/modules/aion2/events/    cronogramas próprios e entrega de alertas
+src/modules/aion2/parties/   PTs para dungeons
+src/modules/discord/         anúncios, auto-respostas, logs de eventos, saída, moderação,
+                             painéis de cargos, sorteios, tickets, boas-vindas, auditoria
+src/web/                     painel web (login Discord, administração, Central AION 2)
+src/db/                      conexão, schema e auditoria
+src/commands/                definições e handlers dos comandos
+test/                        testes (node --test)
+```
+
+### Variáveis de ambiente (`.env` na raiz)
+
+| Variável | Para quê |
+| --- | --- |
+| `DISCORD_TOKEN` | Token do bot |
+| `DISCORD_CLIENT_ID` | ID da aplicação |
+| `DISCORD_CLIENT_SECRET` | Login no painel web |
+| `DISCORD_GUILD_ID` | ID do servidor SpacePonies |
+| `POSTGRES_PASSWORD` | Senha do banco (use só letras e números, por exemplo hexadecimal longo) |
+| `WEB_BASE_URL` | Endereço público do painel, ex.: `https://painel.mabelspace.com.br` |
+| `DATABASE_URL` | Só para rodar fora do Docker |
+
+Nunca faça commit do `.env`.
+
+### Rodar com Docker
 
 ```bash
 docker compose up -d --build
-docker compose exec bot node src/deploy.js
+docker compose exec bot node src/deploy.js   # registra os comandos no servidor
 docker compose logs -f bot
 ```
 
-O registro substitui os comandos de servidor **deste aplicativo** pelo conjunto da V1. Use um aplicativo dedicado. PostgreSQL tem volume persistente e nenhuma porta exposta ao host. Não execute `docker compose down -v` se quiser preservar os dados.
+O banco fica num volume persistente e sem porta exposta. **Não use `docker compose down -v`**: isso apaga os dados.
 
-## Desenvolvimento local
+### Desenvolvimento local
 
-Requer Node.js >=24.17.0 e PostgreSQL disponível. Ajuste `DATABASE_URL` no `.env`.
+Requer Node.js ≥ 24.17 e um PostgreSQL acessível (ajuste `DATABASE_URL` no `.env`).
 
 ```bash
 npm ci
 npm test
-npm run deploy
-npm start
+npm run deploy     # registra os comandos
+npm start          # bot
+npm run start:web  # painel web
 ```
 
-O bot aplica o schema idempotente na inicialização com transação e lock. A conta do banco precisa criar tabelas neste schema. Arquivos de ambiente e dependências não entram na imagem nem no ZIP.
+O schema é aplicado sozinho na inicialização. Detalhes da entrega de alertas em [`docs/VERIFICACAO.md`](docs/VERIFICACAO.md).
 
-## Primeira configuração
+---
 
-1. Execute `/alertas`, escolhendo canal, antecedência e `ativo:false`.
-2. Execute `/evento cadastrar` para cada horário confirmado no relógio de SA.
-3. Confira no jogo SA ou em publicação autorizada: nome do evento, dias, horário e correspondência do fuso do servidor com São Paulo.
-4. Execute `/evento verificar`, indicando fonte, servidor, data observada e evidência concreta. O bot registra sua declaração; **não verifica automaticamente a verdade da evidência**.
-5. Consulte `/agenda` e publique `/painel`.
-6. Ative `/alertas` com `ativo:true`.
+## Portal
 
-Nenhum cronograma real é pré-carregado. Os horários em testes são fixtures fictícias. Evidências vencidas deixam de gerar agenda e alertas até nova conferência. Use validade curta após patches. Para corrigir uma regra, pause a anterior e cadastre outra; edição/exclusão pelo Discord fica para uma versão futura.
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · GSAP + ScrollTrigger · Lenis
 
-## Dados e limites
+Tudo sobre o portal está em [`portal/README.md`](portal/README.md). Resumo:
 
-Não há scraping, consultas ao Questlog ou chamadas externas para obter dados de jogo. A V1 trabalha com agenda própria e não rastreia spawn real, mortes de chefes ou respawn variável. O fuso `America/Sao_Paulo` é uma convenção de cadastro que deve ser confrontada com o relógio do servidor SA.
+```bash
+cd portal
+npm install
+npm run dev        # http://localhost:3000 (sem .env usa dados de exemplo)
+```
 
-Alertas são consultados a cada 15 segundos, com tolerância de 90 segundos. Após indisponibilidade maior, alertas antigos não são repostos. Chave única por evento, ocorrência e antecedência impede repetição entre réplicas. Alterar antecedência pode gerar outro alerta para a mesma ocorrência. Reservas com resultado ambíguo não são reenviadas automaticamente: a V1 prioriza evitar duplicação e pode perder um alerta se cair após reservar e antes de enviar. Consulte `deliveries` e os logs; não existe garantia de entrega exatamente uma vez pela API do Discord.
+Em produção ele entra na rede Docker do bot e usa o mesmo banco. Suas tabelas ficam no schema `portal` e são criadas sozinhas.
 
-Configurações e mudanças de eventos têm auditoria transacional em `audit`. A agenda usa timestamps do Discord para exibição no fuso de cada leitor. Faça backups do volume PostgreSQL e mantenha o relógio do host sincronizado.
+---
 
-## Estrutura
+## Produção (VPS)
+
+Ubuntu 24.04 com Docker. Tudo fica em `/opt`:
+
+| Pasta na VPS | Conteúdo |
+| --- | --- |
+| `/opt/aion2-spaceponies` | bot + painel + banco (este repositório) |
+| `/opt/mabel-portal` | portal (conteúdo da pasta `portal/`) |
+| `/opt/mabel-proxy/Caddyfile` | Caddy: HTTPS automático e encaminhamento dos domínios |
 
 ```text
-src/commands/   Definições slash e autorização
-src/db/         Pool, schema e auditoria
-src/services/   Recorrência, painel e entrega de alertas
-src/index.js    Ciclo do cliente e agendador
-src/deploy.js   Registro dos comandos
- test/          Testes de regras, comandos e reservas
+mabelspace.com.br         → 127.0.0.1:3001  (portal)
+www.mabelspace.com.br     → redireciona para mabelspace.com.br
+painel.mabelspace.com.br  → 127.0.0.1:3000  (painel do bot)
 ```
 
-Consulte `docs/VERIFICACAO.md` para origem dos dados e validação da entrega.
+**Atualizar o bot:**
+
+```bash
+cd /opt/aion2-spaceponies && git pull && docker compose up -d --build
+```
+
+**Atualizar o portal** (sobe primeiro o bot, que cria o banco e a rede):
+
+```bash
+cd /opt/mabel-portal && docker compose up -d --build
+```
+
+O `.env` do portal na VPS é montado a partir do `.env` do bot (mesmo token, mesma aplicação do Discord, senha do banco).
+
+### Discord OAuth2
+
+Na aplicação do bot, em **OAuth2 → Redirects**, ficam os dois endereços:
+
+```text
+https://mabelspace.com.br/api/auth/discord/callback        (portal)
+https://painel.mabelspace.com.br/auth/discord/callback     (painel do bot)
+```
+
+---
+
+## Segurança
+
+- Tokens, senhas e segredos só no `.env` (fora do Git) e nunca no navegador.
+- O banco não tem porta aberta para a internet.
+- Containers rodam sem privilégios extras (`no-new-privileges`) e, no bot, com sistema de arquivos só de leitura.
+- Toda mudança de configuração feita pelo painel ou pelo portal fica registrada na tabela `audit`.
+- Faça backup do volume do PostgreSQL.

@@ -1,0 +1,93 @@
+import "server-only";
+import { env } from "@/lib/env";
+
+/** Endpoints públicos e documentados da API do Discord (v10). */
+const API = "https://discord.com/api/v10";
+export const OAUTH_SCOPES = ["identify", "guilds"];
+const MANAGE_GUILD = BigInt(0x20);
+const ADMINISTRATOR = BigInt(0x8);
+
+export const redirectUri = () => new URL("/api/auth/discord/callback", env.NEXT_PUBLIC_SITE_URL).toString();
+
+export function authorizeUrl(state: string) {
+  const u = new URL("https://discord.com/oauth2/authorize");
+  u.searchParams.set("client_id", env.DISCORD_CLIENT_ID);
+  u.searchParams.set("response_type", "code");
+  u.searchParams.set("redirect_uri", redirectUri());
+  u.searchParams.set("scope", OAUTH_SCOPES.join(" "));
+  u.searchParams.set("state", state);
+  u.searchParams.set("prompt", "none");
+  return u.toString();
+}
+
+export async function exchangeCode(code: string) {
+  const res = await fetch(`${API}/oauth2/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: env.DISCORD_CLIENT_ID,
+      client_secret: env.DISCORD_CLIENT_SECRET,
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: redirectUri(),
+    }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`token exchange failed: ${res.status}`);
+  return (await res.json()) as { access_token: string; expires_in: number; token_type: string; scope: string };
+}
+
+export interface DiscordUser {
+  id: string;
+  username: string;
+  global_name: string | null;
+  avatar: string | null;
+}
+export interface DiscordGuild {
+  id: string;
+  name: string;
+  icon: string | null;
+  owner: boolean;
+  permissions: string;
+}
+
+async function userApi<T>(path: string, token: string) {
+  const res = await fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${token}` }, next: { revalidate: 30 } });
+  if (!res.ok) throw new Error(`discord ${path} ${res.status}`);
+  return (await res.json()) as T;
+}
+
+export const fetchUser = (token: string) => userApi<DiscordUser>("/users/@me", token);
+export const fetchGuilds = (token: string) => userApi<DiscordGuild[]>("/users/@me/guilds", token);
+
+export function canManage(g: DiscordGuild) {
+  const p = BigInt(g.permissions);
+  return g.owner || (p & MANAGE_GUILD) === MANAGE_GUILD || (p & ADMINISTRATOR) === ADMINISTRATOR;
+}
+
+export async function manageableGuilds(token: string) {
+  return (await fetchGuilds(token)).filter(canManage);
+}
+
+export const avatarUrl = (u: DiscordUser) => (u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64` : null);
+export const guildIconUrl = (g: DiscordGuild) => (g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=96` : null);
+
+/** Requisições com o token do BOT (somente servidor) — canais e cargos de uma guild. */
+async function botApi<T>(path: string) {
+  if (!env.DISCORD_BOT_TOKEN) throw new Error("DISCORD_BOT_TOKEN não configurado");
+  const res = await fetch(`${API}${path}`, { headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` }, next: { revalidate: 30 } });
+  if (!res.ok) throw new Error(`discord bot ${path} ${res.status}`);
+  return (await res.json()) as T;
+}
+
+export type GuildChannel = { id: string; name: string; type: number; position: number; parent_id: string | null };
+export type GuildRole = { id: string; name: string; color: number; position: number; managed: boolean };
+
+export async function guildResources(guildId: string) {
+  const [channels, roles] = await Promise.all([botApi<GuildChannel[]>(`/guilds/${guildId}/channels`), botApi<GuildRole[]>(`/guilds/${guildId}/roles`)]);
+  return {
+    // 0 = texto, 5 = anúncios
+    channels: channels.filter((c) => c.type === 0 || c.type === 5).sort((a, b) => a.position - b.position),
+    roles: roles.filter((r) => !r.managed && r.name !== "@everyone").sort((a, b) => b.position - a.position),
+  };
+}

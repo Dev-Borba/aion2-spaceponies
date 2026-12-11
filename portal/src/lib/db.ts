@@ -1,0 +1,75 @@
+import "server-only";
+import { Pool } from "pg";
+import { env } from "@/lib/env";
+
+/**
+ * Conexão única com o PostgreSQL compartilhado com o bot (aion2-spaceponies).
+ * Tabelas do bot ficam no schema public; as do portal, no schema `portal`.
+ * Sem DATABASE_URL (ou com SETTINGS_DRIVER=memory) o portal usa memória do processo.
+ */
+const g = globalThis as unknown as { __mabelPool?: Pool; __mabelSchema?: Promise<void> };
+
+export const dbConfigured = () => env.SETTINGS_DRIVER === "postgres" && Boolean(env.DATABASE_URL);
+
+export function db() {
+  return (g.__mabelPool ??= new Pool({ connectionString: env.DATABASE_URL, max: 5, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 5_000 }));
+}
+
+export async function pingDb() {
+  try {
+    await db().query("select 1");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Schema próprio do portal. Idempotente; roda uma vez por processo, com lock para várias réplicas. */
+const PORTAL_SCHEMA = `
+create schema if not exists portal;
+
+create table if not exists portal.characters (
+  id              uuid primary key default gen_random_uuid(),
+  discord_user_id text        not null check (discord_user_id ~ '^[0-9]{5,25}$'),
+  name            text        not null check (char_length(name) between 2 and 24),
+  region          text        not null check (region in ('SA', 'NAE', 'NAW', 'EU', 'AS')),
+  server          text        not null check (char_length(server) between 2 and 32),
+  faction         text        not null check (faction in ('elyos', 'asmodian')),
+  class_slug      text        not null,
+  level           integer     not null check (level between 1 and 99),
+  combat_power    integer     not null check (combat_power between 0 and 10000000),
+  is_main         boolean     not null default false,
+  is_public       boolean     not null default true,
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now()
+);
+create unique index if not exists characters_identity_uq on portal.characters (region, lower(server), lower(name));
+create index if not exists characters_owner_idx on portal.characters (discord_user_id);
+
+create table if not exists portal.character_snapshots (
+  character_id uuid        not null references portal.characters (id) on delete cascade,
+  combat_power integer     not null,
+  level        integer     not null,
+  recorded_at  timestamptz not null default now()
+);
+create index if not exists character_snapshots_idx on portal.character_snapshots (character_id, recorded_at desc);
+`;
+
+export function ensurePortalSchema() {
+  g.__mabelSchema ??= (async () => {
+    const client = await db().connect();
+    try {
+      await client.query("begin");
+      await client.query("select pg_advisory_xact_lock(hashtext('mabel-portal-schema'))");
+      await client.query(PORTAL_SCHEMA);
+      await client.query("commit");
+    } catch (e) {
+      await client.query("rollback").catch(() => {});
+      g.__mabelSchema = undefined;
+      throw e;
+    } finally {
+      client.release();
+    }
+  })();
+  return g.__mabelSchema;
+}
