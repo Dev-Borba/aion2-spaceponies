@@ -14,6 +14,7 @@ import { ptCommand } from './commands/pt-definition.js';
 import { moderationCaseCommands } from './commands/moderation-case-definition.js';
 import { salaCommand } from './commands/sala-definition.js';
 import { configurarCommand } from './commands/configurar-definition.js';
+import { personagemCommand } from './commands/personagem-definition.js';
 
 const cfg = config();
 
@@ -31,6 +32,7 @@ async function publishCommands() {
     ...moderationCaseCommands,
     salaCommand,
     configurarCommand,
+    personagemCommand,
   ];
 
   const globalNames = new Set();

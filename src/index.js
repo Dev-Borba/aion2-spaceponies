@@ -40,6 +40,7 @@ import { createModerationHandler } from './modules/discord/moderation/moderation
 import { registerTempVoice } from './modules/discord/temp-voice/temp-voice-runtime.js';
 import { handleTempVoiceInteraction } from './modules/discord/temp-voice/temp-voice-controls.js';
 import { handleTempVoiceSetup } from './modules/discord/temp-voice/temp-voice-setup.js';
+import { handlePersonagem } from './modules/aion2/characters/character-search.js';
 
 import { avisarAdmin, registerNotices } from './modules/discord/notices/notices.js';
 
@@ -140,6 +141,9 @@ async function processInteraction(interaction) {
 
     // Botões dos tickets (abrir, fechar, reabrir e apagar).
     if (await handleTicketButton(interaction, db)) return;
+
+    // /personagem: link para a busca oficial do AION 2.
+    if (await handlePersonagem(interaction)) return;
 
     // Salas de voz: /configurar (administração), botões do painel e /sala.
     if (await handleTempVoiceSetup(interaction, db)) return;

@@ -8,6 +8,7 @@ const items = [
   ["/aion2", "Visão geral"],
   ["/aion2/events", "Eventos"],
   ["/aion2/world-bosses", "World Bosses"],
+  ["/aion2/personagens", "Personagens"],
   ["/aion2/classes", "Classes"],
   ["/aion2/database", "Database"],
   ["/aion2/map", "Mapa"],

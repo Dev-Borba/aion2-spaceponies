@@ -33,6 +33,7 @@ export const mainNav: NavItem[] = [
       { href: "/aion2", labelKey: "nav.aion2.overview", descKey: "nav.aion2.overview.d" },
       { href: "/aion2/events", labelKey: "nav.aion2.events", descKey: "nav.aion2.events.d" },
       { href: "/aion2/world-bosses", labelKey: "nav.aion2.bosses", descKey: "nav.aion2.bosses.d" },
+      { href: "/aion2/personagens", labelKey: "nav.aion2.characters", descKey: "nav.aion2.characters.d" },
       { href: "/aion2/classes", labelKey: "nav.aion2.classes", descKey: "nav.aion2.classes.d" },
       { href: "/aion2/database", labelKey: "nav.aion2.database", descKey: "nav.aion2.database.d" },
       { href: "/aion2/map", labelKey: "nav.aion2.map", descKey: "nav.aion2.map.d" },

@@ -7,7 +7,7 @@ import { dbEntries } from "@/content/database";
 import { worldBosses } from "@/content/bosses";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = ["", "/mabel", "/aion2", "/aion2/events", "/aion2/world-bosses", "/aion2/classes", "/aion2/database", "/aion2/map", "/aion2/guides", "/aion2/tools", "/news", "/discord", "/commands", "/spaceponies", "/spaceponies/legiao"];
+  const staticRoutes = ["", "/mabel", "/aion2", "/aion2/events", "/aion2/world-bosses", "/aion2/personagens", "/aion2/classes", "/aion2/database", "/aion2/map", "/aion2/guides", "/aion2/tools", "/news", "/discord", "/commands", "/spaceponies", "/spaceponies/legiao"];
   const dynamicRoutes = [
     ...news.filter((n) => !n.demo).map((n) => `/news/${n.slug}`),
     ...guides.map((g) => `/aion2/guides/${g.slug}`),
