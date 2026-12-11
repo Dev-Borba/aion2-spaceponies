@@ -32,7 +32,10 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  # Painel antigo (painel.mabelspace.com.br), substituído pelo site mabelspace.com.br.
+  # Fica fora do `docker compose up`; só sobe com `--profile painel-antigo`.
   web:
+    profiles: ["painel-antigo"]
     build: .
     command: ["node", "src/web/server.js"]
     environment:
