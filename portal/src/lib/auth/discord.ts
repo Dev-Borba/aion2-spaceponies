@@ -99,3 +99,10 @@ export async function guildResources(guildId: string) {
     roles: roles.filter((r) => !r.managed && r.name !== "@everyone").sort((a, b) => b.position - a.position),
   };
 }
+
+/** Posição do cargo mais alto da MABEL — ela só consegue dar cargos abaixo dele. */
+export async function botTopRolePosition(guildId: string) {
+  const me = await botApi<{ id: string }>("/users/@me");
+  const [member, roles] = await Promise.all([botApi<{ roles: string[] }>(`/guilds/${guildId}/members/${me.id}`), botApi<GuildRole[]>(`/guilds/${guildId}/roles`)]);
+  return Math.max(0, ...roles.filter((r) => member.roles.includes(r.id)).map((r) => r.position));
+}

@@ -36,12 +36,13 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 
 - **Sorteios**: editor completo no Discord e no site, que valida os participantes e mostra quantos estão concorrendo.
 - **Respostas automáticas** para as perguntas que mais aparecem, criadas e testadas pelo site.
+- **Boas-vindas e cargo automático**: quem entra no servidor recebe uma mensagem no canal escolhido e, se a administração quiser, um cargo.
 - **Painel da SpacePonies**: uma mensagem fixa no canal com atalhos para a agenda e o status dos alertas.
 
 ## Em construção
 
 - configuração de tudo pelo site;
-- boas-vindas e despedidas;
+- despedidas;
 - cargos por botões;
 - tickets de atendimento;
 - advertências e histórico de casos (`/advertir` e `/casos`);
@@ -69,7 +70,7 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 
 Em **[mabelspace.com.br](https://mabelspace.com.br)** fica a casa da MABEL na internet: uma abertura animada, o hub de AION 2 com a mesma agenda que dispara os alertas no Discord, o ranking da legião e o cadastro de personagens dos membros.
 
-A administração entra com a conta do Discord e configura os alertas de eventos (inclusive a mensagem de cada um) cria sorteios e cuida das respostas automáticas pelo próprio site. Toda mudança fica registrada, com quem fez e quando.
+A administração entra com a conta do Discord e configura os alertas de eventos (inclusive a mensagem de cada um) cria sorteios e cuida das respostas automáticas e das boas-vindas pelo próprio site. Toda mudança fica registrada, com quem fez e quando.
 
 ---
 

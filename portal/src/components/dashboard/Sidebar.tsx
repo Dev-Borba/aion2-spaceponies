@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Activity, Bell, Cog, FileText, Hash, Home, KeyRound, Menu, Server, Shield, Ticket, Users, X, BellRing, UserRound, Trophy, Gift, MessageSquareReply } from "lucide-react";
+import { Activity, Bell, Cog, FileText, Hash, Home, KeyRound, Menu, Server, Shield, Ticket, Users, X, BellRing, UserRound, Trophy, Gift, MessageSquareReply, UserPlus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Wordmark } from "@/components/ui/Wordmark";
 
@@ -23,6 +23,7 @@ export const dashboardNav = [
   { group: "Comunidade", items: [
     { href: "/dashboard/sorteios", label: "Sorteios", icon: Gift },
     { href: "/dashboard/respostas", label: "Respostas automáticas", icon: MessageSquareReply },
+    { href: "/dashboard/boas-vindas", label: "Boas-vindas", icon: UserPlus },
   ] },
   { group: "Servidor", items: [
     { href: "/dashboard/modules/notifications", label: "Notificações", icon: BellRing },

@@ -22,6 +22,11 @@ import {
   createAutoResponseHandler,
 } from './modules/discord/auto-responses/auto-response-runtime.js';
 
+import {
+  handleWelcomeMember,
+  handleWelcomeScreeningComplete,
+} from './modules/discord/welcome/welcome-members.js';
+
 import { tick } from './modules/aion2/events/alerts.js';
 import { startShugoJobs } from './modules/aion2/shugo/shugo-jobs.js';
 
@@ -36,6 +41,9 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
+    // Privilegiada: precisa estar ligada no portal de desenvolvedores
+    // (Server Members Intent). Usada pelas boas-vindas e pelo cargo automático.
+    GatewayIntentBits.GuildMembers,
   ],
 
   allowedMentions: {
@@ -273,6 +281,41 @@ client.on(
 
     void task.then(() => {
       activeMessages.delete(task);
+    });
+  },
+);
+
+// Boas-vindas e cargo automático (configurados no site).
+client.on(
+  Events.GuildMemberAdd,
+  (member) => {
+    if (stopping || !client.isReady()) return;
+
+    handleWelcomeMember(db, member).catch((error) => {
+      console.error(
+        'Boas-vindas:',
+        error.code ?? error.name,
+      );
+    });
+  },
+);
+
+// Em servidores com triagem, o cargo automático
+// só entra quando o membro aceita as regras.
+client.on(
+  Events.GuildMemberUpdate,
+  (previousMember, member) => {
+    if (stopping || !client.isReady()) return;
+
+    handleWelcomeScreeningComplete(
+      db,
+      previousMember,
+      member,
+    ).catch((error) => {
+      console.error(
+        'Boas-vindas (triagem):',
+        error.code ?? error.name,
+      );
     });
   },
 );
