@@ -8,7 +8,7 @@
 
 **A companheira da Legião SpacePonies em AION 2**
 
-[mabelspace.com.br](https://mabelspace.com.br) · [Painel](https://painel.mabelspace.com.br)
+[mabelspace.com.br](https://mabelspace.com.br)
 
 </div>
 
@@ -34,14 +34,13 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 
 ### Comunidade
 
-- **Sorteios**: editor completo no Discord e no painel, que valida os participantes e mostra quantos estão concorrendo.
+- **Sorteios**: editor completo no Discord, que valida os participantes e mostra quantos estão concorrendo.
 - **Respostas automáticas** para as perguntas que mais aparecem.
 - **Painel da SpacePonies**: uma mensagem fixa no canal com atalhos para a agenda e o status dos alertas.
 
 ## Em construção
 
-Estas partes já têm tela de configuração no painel, mas a MABEL ainda não age sozinha com elas no Discord:
-
+- configuração de tudo pelo site, incluindo sorteios, respostas automáticas e a mensagem de cada alerta;
 - boas-vindas e despedidas;
 - cargos por botões;
 - tickets de atendimento;
@@ -66,13 +65,11 @@ Estas partes já têm tela de configuração no painel, mas a MABEL ainda não a
 
 ---
 
-## Painel
-
-Em **[painel.mabelspace.com.br](https://painel.mabelspace.com.br)** a administração entra com a conta do Discord e configura a MABEL pelo navegador. Lá ficam os sorteios e a **Central AION 2**, que reúne agenda, alertas do Shugo, checklist e classes. Toda mudança de configuração fica registrada, com quem fez e quando.
-
-## Portal
+## Site
 
 Em **[mabelspace.com.br](https://mabelspace.com.br)** fica a casa da MABEL na internet: uma abertura animada, o hub de AION 2 com a mesma agenda que dispara os alertas no Discord, o ranking da legião e o cadastro de personagens dos membros.
+
+A administração entra com a conta do Discord e configura os alertas de eventos pelo próprio site. Toda mudança fica registrada, com quem fez e quando.
 
 ---
 

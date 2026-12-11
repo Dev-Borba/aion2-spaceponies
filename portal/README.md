@@ -57,6 +57,7 @@ Toda mudança fica registrada, com quem fez e quando.
 
 | Área | Situação |
 | --- | --- |
+| Dashboard completo: sorteios, respostas automáticas, mensagem de cada alerta, boas-vindas, tickets e cargos | Em migração para cá |
 | Database de itens, NPCs e monstros | Aguardando autorização para usar dados do jogo |
 | Mapa interativo | Por enquanto é só uma demonstração, com regiões de exemplo |
 | Personagens de todo o jogo | Aguardando autorização para usar dados do jogo |
