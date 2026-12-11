@@ -41,6 +41,7 @@ Ele usa a mesma base de dados da MABEL no Discord. Assim, a agenda que aparece n
 
 A administração entra com a conta do Discord e pode:
 - configurar os **alertas de eventos**: canal, antecedência, cargo, ativação e a mensagem de cada um, com prévia;
+- escrever **anúncios**: texto, quadro com prévia, canal, menção a um cargo ou @everyone, publicar na hora ou agendar, editar depois de publicado, tirar do canal e duplicar;
 - criar **sorteios**: prêmio, canal, prazo, número de ganhadores, mensagens personalizadas, botão de participação e quem pode participar;
 - cuidar das **respostas automáticas**: gatilho, canal, texto, intervalo por pessoa, ligar e desligar, e testar uma mensagem antes de valer;
 - ajustar as **boas-vindas**: canal, texto, embed com prévia e o cargo automático para quem entra;
@@ -68,7 +69,6 @@ Toda mudança fica registrada, com quem fez e quando.
 
 | Área | Situação |
 | --- | --- |
-| Dashboard: anúncios | Em construção |
 | Database de itens, NPCs e monstros | Aguardando autorização para usar dados do jogo |
 | Mapa interativo | Por enquanto é só uma demonstração, com regiões de exemplo |
 | Personagens de todo o jogo | Aguardando autorização para usar dados do jogo |

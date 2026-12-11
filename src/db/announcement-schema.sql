@@ -180,3 +180,31 @@ CREATE TABLE IF NOT EXISTS announcements (
 -- com os mais recentes primeiro.
 CREATE INDEX IF NOT EXISTS announcements_guild_id_idx
   ON announcements (guild_id, id DESC);
+-- Menção e agendamento (configurados no site).
+-- O site publica na hora; os agendados o bot publica
+-- (src/modules/discord/announcements/announcement-scheduler.js).
+-- mention_role_id igual ao guild_id significa @everyone.
+ALTER TABLE announcements
+  ADD COLUMN IF NOT EXISTS mention_role_id TEXT
+    CHECK (mention_role_id ~ '^[0-9]{17,20}$');
+
+-- Rascunho com horário marcado = agendado.
+ALTER TABLE announcements
+  ADD COLUMN IF NOT EXISTS scheduled_at TIMESTAMPTZ;
+
+ALTER TABLE announcements
+  ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ;
+
+-- Tentativas seguidas que falharam por erro passageiro.
+ALTER TABLE announcements
+  ADD COLUMN IF NOT EXISTS send_attempts INTEGER NOT NULL DEFAULT 0
+    CHECK (send_attempts >= 0);
+
+-- Motivo da última falha ao publicar um agendado.
+ALTER TABLE announcements
+  ADD COLUMN IF NOT EXISTS last_error TEXT
+    CHECK (char_length(last_error) <= 500);
+
+CREATE INDEX IF NOT EXISTS announcements_scheduled_idx
+  ON announcements (scheduled_at)
+  WHERE state = 'draft' AND scheduled_at IS NOT NULL;

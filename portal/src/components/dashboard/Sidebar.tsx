@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Activity, Bell, Cog, FileText, Hash, Home, KeyRound, Menu, Server, Shield, Ticket, Users, X, BellRing, UserRound, Trophy, Gift, MessageSquareReply, UserPlus, UserMinus } from "lucide-react";
+import { Activity, Bell, Cog, FileText, Hash, Home, KeyRound, Menu, Server, Shield, Ticket, Users, X, BellRing, UserRound, Trophy, Gift, MessageSquareReply, UserPlus, UserMinus, Megaphone } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Wordmark } from "@/components/ui/Wordmark";
 
@@ -21,6 +21,7 @@ export const dashboardNav = [
     { href: "/dashboard/alerts", label: "Alertas de AION 2", icon: Bell },
   ] },
   { group: "Comunidade", items: [
+    { href: "/dashboard/anuncios", label: "Anúncios", icon: Megaphone },
     { href: "/dashboard/sorteios", label: "Sorteios", icon: Gift },
     { href: "/dashboard/respostas", label: "Respostas automáticas", icon: MessageSquareReply },
     { href: "/dashboard/boas-vindas", label: "Boas-vindas", icon: UserPlus },

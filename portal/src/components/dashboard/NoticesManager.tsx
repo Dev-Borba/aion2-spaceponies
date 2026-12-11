@@ -12,6 +12,7 @@ const areas: Record<string, string> = {
   logs: "Logs",
   moderation: "Moderação",
   voice: "Salas de voz",
+  announcements: "Anúncios",
   tickets: "Tickets",
   roles: "Cargos por botões",
   welcome: "Boas-vindas",

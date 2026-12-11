@@ -6,6 +6,7 @@ import type { Availability } from "@/lib/types";
  */
 export const discordModules: { id: string; name: string; description: string; status: Availability; href?: string }[] = [
   { id: "aion-alerts", name: "Alertas de AION 2", description: "Avisos agendados de eventos, com canal, cargo, antecedência e mensagem por evento.", status: "available", href: "/dashboard/alerts" },
+  { id: "announcements", name: "Anúncios", description: "Mensagens da administração montadas no site, com prévia, menção a um cargo ou @everyone, enviadas na hora ou agendadas.", status: "available", href: "/dashboard/anuncios" },
   { id: "giveaways", name: "Sorteios", description: "Prêmio, canal e prazo escolhidos no site ou pelo /sorteio; inscrição por botão e sorteio na hora marcada.", status: "available", href: "/dashboard/sorteios" },
   { id: "auto-replies", name: "Respostas automáticas", description: "Quando alguém escreve um gatilho, a MABEL responde sozinha.", status: "available", href: "/dashboard/respostas" },
   { id: "welcome", name: "Boas-vindas e cargo automático", description: "Mensagem para quem entra e, se a administração quiser, um cargo na entrada.", status: "available", href: "/dashboard/boas-vindas" },
@@ -17,7 +18,6 @@ export const discordModules: { id: string; name: string; description: string; st
   { id: "temp-voice", name: "Salas de voz temporárias", description: "Canal de criar sala, botão Criar sala e /sala; o dono tranca, esconde, renomeia e escolhe quem entra.", status: "available", href: "/dashboard/canais" },
   { id: "notices", name: "Avisos para a administração", description: "Quando a MABEL não consegue fazer algo, ela avisa no canal escolhido e guarda o histórico.", status: "available", href: "/dashboard/avisos" },
   { id: "permissions", name: "Permissões do painel", description: "Quais cargos podem entrar no painel e configurar a MABEL.", status: "available", href: "/dashboard/permissoes" },
-  { id: "announcements", name: "Anúncios", description: "Mensagens da administração montadas e agendadas pelo site.", status: "planned" },
   { id: "roles", name: "Gerenciamento de cargos", description: "Atribuição em massa e cargos temporários.", status: "planned" },
   { id: "automation", name: "Automação", description: "Regras do tipo “quando X, faça Y” sem programação.", status: "planned" },
   { id: "custom-commands", name: "Comandos personalizados", description: "Comandos com respostas e embeds definidos pela administração do servidor.", status: "planned" },

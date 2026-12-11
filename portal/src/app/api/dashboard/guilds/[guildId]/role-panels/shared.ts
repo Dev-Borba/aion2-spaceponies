@@ -4,6 +4,7 @@ import { botTopRolePosition, guildEmojis, guildResources } from "@/lib/auth/disc
 import { env } from "@/lib/env";
 import type { PanelInput } from "@/lib/data/role-panels";
 import type { TicketPanelInput } from "@/lib/data/ticket-panels";
+import type { AnnouncementInput } from "@/lib/data/announcements";
 
 export function assertBotGuild(guildId: string) {
   if (env.SPACEPONIES_GUILD_ID && guildId !== env.SPACEPONIES_GUILD_ID) throw new HttpError(400, "A MABEL só publica painéis no servidor da SpacePonies.");
@@ -55,4 +56,12 @@ export async function conferirTicketNoServidor(guildId: string, p: TicketPanelIn
   if (p.ticketCategoryId && !r.categories.some((c) => c.id === p.ticketCategoryId)) throw new HttpError(422, "Escolha uma categoria deste servidor.");
   if (p.staffRoleId && !r.roles.some((x) => x.id === p.staffRoleId)) throw new HttpError(422, "Escolha um cargo deste servidor para a equipe.");
   return r.emojis.map((e) => e.id);
+}
+
+/** Confere canal e cargo mencionado de um anúncio contra o servidor real (o ID do servidor = @everyone). */
+export async function conferirAnuncioNoServidor(guildId: string, a: AnnouncementInput) {
+  const r = await lerRecursos(guildId);
+  if (!r) return;
+  if (a.publishChannelId && !r.channels.some((c) => c.id === a.publishChannelId)) throw new HttpError(422, "Escolha um canal de texto deste servidor.");
+  if (a.mentionRoleId && a.mentionRoleId !== guildId && !r.roles.some((x) => x.id === a.mentionRoleId)) throw new HttpError(422, "Escolha um cargo deste servidor para mencionar.");
 }

@@ -92,6 +92,7 @@ const USOS = [
   ['Cargos por botões', 'roles', 'SELECT 1 FROM role_panels WHERE guild_id = $1 AND published_channel_id = $2'],
   ['Tickets (painel)', 'tickets', 'SELECT 1 FROM ticket_panels WHERE guild_id = $1 AND published_channel_id = $2'],
   ['Tickets (categoria)', 'tickets', 'SELECT 1 FROM ticket_panels WHERE guild_id = $1 AND ticket_category_id = $2'],
+  ['Anúncios agendados', 'announcements', "SELECT 1 FROM announcements WHERE guild_id = $1 AND state = 'draft' AND scheduled_at IS NOT NULL AND publish_channel_id = $2"],
   ['Salas de voz', 'voice', 'SELECT 1 FROM temp_voice_configs WHERE guild_id = $1 AND enabled AND (hub_channel_id = $2 OR category_id = $2 OR panel_channel_id = $2)'],
 ];
 

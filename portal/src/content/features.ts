@@ -51,7 +51,7 @@ export const features: Feature[] = [
     title: "Dashboard",
     short: "Configuração pelo navegador",
     description:
-      "Login com Discord, lista dos servidores que você administra e configuração de alertas, sorteios, boas-vindas, cargos, tickets, moderação, logs, salas de voz e avisos sem digitar comandos.",
+      "Login com Discord, lista dos servidores que você administra e configuração de alertas, anúncios, sorteios, boas-vindas, cargos, tickets, moderação, logs, salas de voz e avisos sem digitar comandos.",
     status: "beta",
     href: "/dashboard",
   },

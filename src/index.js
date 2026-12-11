@@ -8,6 +8,7 @@ import {
 } from 'discord.js';
 
 import { processSorteios, handleSorteio } from './modules/discord/sorteios/bot.js';
+import { processAnnouncements } from './modules/discord/announcements/announcement-scheduler.js';
 import { config } from './config.js';
 import { connect } from './db/index.js';
 
@@ -96,7 +97,7 @@ async function runPoll() {
   try {
     // Cronogramas manuais permanecem no servidor original.
     // O Shugo utiliza seu próprio agendador.
-    const jobs=await Promise.allSettled([tick(db,client,cfg.guildId),processSorteios(db,client)]);
+    const jobs=await Promise.allSettled([tick(db,client,cfg.guildId),processSorteios(db,client),processAnnouncements(db,client)]);
     for(const job of jobs)if(job.status==='rejected')console.error('Agendador:',job.reason?.message);
   } catch (error) {
     console.error(
