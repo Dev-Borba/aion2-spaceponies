@@ -95,7 +95,7 @@ export function NoticesManager({ guildId }: { guildId: string }) {
   const testar = async () => {
     setOcupado("testar");
     setOk(null);
-    const r = await fetch(`${url}/test`, { method: "POST" }).catch(() => null);
+    const r = await fetch(`${url}/testar`, { method: "POST" }).catch(() => null);
     const d = await r?.json().catch(() => ({}));
     setOcupado(null);
     await carregar();
