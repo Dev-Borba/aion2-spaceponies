@@ -56,7 +56,7 @@ export type Panel = PanelInput & {
 
 const emojiUnico = new RegExp("^\\p{RGI_Emoji}$", "v");
 
-function texto(v: string, label: string, max: number, obrigatorio = true) {
+export function texto(v: string, label: string, max: number, obrigatorio = true) {
   if (v.includes("\0")) bad(`${label}: informe um texto válido.`);
   const t = v.replace(/\r\n?/g, "\n").trim();
   if (obrigatorio && !t) bad(`${label}: este campo é obrigatório.`);
@@ -64,7 +64,7 @@ function texto(v: string, label: string, max: number, obrigatorio = true) {
   return t;
 }
 
-function imagem(v: string | null, label: string) {
+export function imagem(v: string | null, label: string) {
   if (v === null || !v.trim()) return null;
   const t = v.trim();
   if (t.length > 2048 || /[\u0000- \u007f]/u.test(t)) bad(`${label}: use um endereço HTTPS válido, sem espaços.`);
@@ -78,33 +78,42 @@ function imagem(v: string | null, label: string) {
   return u.href;
 }
 
-/** `emojisDoServidor`: IDs dos emojis do servidor (null = não conferir, sem token). */
-export function validarPainel(p: PanelInput, guildId: string, emojisDoServidor: string[] | null): PanelInput {
+export function validarEmoji(e: string, n: string, emojisDoServidor: string[] | null) {
+  const emoji = e.trim();
+  const custom = emojiServidor.exec(emoji);
+  if (emoji && !custom && (emoji.length > 32 || !emojiUnico.test(emoji))) bad(`${n}: escolha um único emoji ou deixe sem emoji.`);
+  if (custom && emojisDoServidor && !emojisDoServidor.includes(custom[3])) bad(`${n}: esse emoji não pertence a este servidor.`);
+  return emoji;
+}
+
+/** Título, descrição e rodapé da mensagem (mesmas regras nos painéis de cargos e de tickets). */
+export function validarEmbed<T extends { title: string; description: string; embedImageUrl: string | null; embedThumbnailUrl: string | null; embedFooterText: string | null; embedFooterIconUrl: string | null }>(p: T): T {
   const embedFooterText = p.embedFooterText === null ? null : texto(p.embedFooterText, "Texto do rodapé", 2048, false) || null;
   const embedFooterIconUrl = imagem(p.embedFooterIconUrl, "Ícone do rodapé");
   if (embedFooterIconUrl && !embedFooterText) bad("Preencha o texto do rodapé para usar um ícone nele.");
-  const v: PanelInput = {
+  const v = {
     ...p,
-    name: texto(p.name, "Nome do painel", 100),
     title: texto(p.title, "Título", 256),
     description: texto(p.description, "Descrição", 4096, false),
     embedImageUrl: imagem(p.embedImageUrl, "Imagem principal"),
     embedThumbnailUrl: imagem(p.embedThumbnailUrl, "Miniatura"),
     embedFooterText,
     embedFooterIconUrl,
-    options: [],
   };
   if (v.title.length + v.description.length + (embedFooterText?.length ?? 0) > 6000) bad("O título, a descrição e o rodapé juntos podem ter no máximo 6000 caracteres.");
+  return v;
+}
+
+/** `emojisDoServidor`: IDs dos emojis do servidor (null = não conferir, sem token). */
+export function validarPainel(p: PanelInput, guildId: string, emojisDoServidor: string[] | null): PanelInput {
+  const v: PanelInput = { ...validarEmbed(p), name: texto(p.name, "Nome do painel", 100), options: [] };
   const cargos = new Set<string>();
   v.options = p.options.map((o, i) => {
     const n = `Botão ${i + 1}`;
     if (o.roleId === guildId) bad(`${n}: o cargo @everyone não pode ser usado.`);
     if (cargos.has(o.roleId)) bad("Escolha um cargo diferente para cada botão do painel.");
     cargos.add(o.roleId);
-    const emoji = o.emoji.trim();
-    const custom = emojiServidor.exec(emoji);
-    if (emoji && !custom && (emoji.length > 32 || !emojiUnico.test(emoji))) bad(`${n}: escolha um único emoji ou deixe sem emoji.`);
-    if (custom && emojisDoServidor && !emojisDoServidor.includes(custom[3])) bad(`${n}: esse emoji não pertence a este servidor.`);
+    const emoji = validarEmoji(o.emoji, n, emojisDoServidor);
     return { label: texto(o.label, `${n} — texto`, 80), emoji, buttonStyle: o.buttonStyle, roleId: o.roleId };
   });
   return v;
@@ -115,20 +124,24 @@ export function validarPainel(p: PanelInput, guildId: string, emojisDoServidor: 
 /** Mesmo formato de custom_id que o bot espera (role-panel-buttons.js). */
 export const roleButtonId = (panelId: string, roleId: string) => `mabel:cargo:${panelId}:${roleId}`;
 
-function emojiDoBotao(e: string) {
+export function emojiDoBotao(e: string) {
   if (!e) return undefined;
   const c = emojiServidor.exec(e);
   return c ? { id: c[3], name: c[2], animated: c[1] === "a" } : { name: e };
 }
 
-export function mensagemDoPainel(p: Panel) {
+export function embedDoPainel(p: Pick<Panel, "title" | "description" | "embedColor" | "embedImageUrl" | "embedThumbnailUrl" | "embedFooterText" | "embedFooterIconUrl">) {
   const embed: Record<string, unknown> = { title: p.title, color: p.embedColor };
   if (p.description) embed.description = p.description;
   if (p.embedImageUrl) embed.image = { url: p.embedImageUrl };
   if (p.embedThumbnailUrl) embed.thumbnail = { url: p.embedThumbnailUrl };
   if (p.embedFooterText) embed.footer = { text: p.embedFooterText, ...(p.embedFooterIconUrl ? { icon_url: p.embedFooterIconUrl } : {}) };
+  return embed;
+}
+
+export function mensagemDoPainel(p: Panel) {
   return {
-    embeds: [embed],
+    embeds: [embedDoPainel(p)],
     components: [
       {
         type: 1,
@@ -139,7 +152,7 @@ export function mensagemDoPainel(p: Panel) {
   };
 }
 
-function erroDiscord(e: unknown): never {
+export function erroDiscord(e: unknown): never {
   if (e instanceof DiscordWriteError) {
     if (e.status === 403 || e.code === 50001 || e.code === 50013)
       bad("A MABEL não tem permissão nesse canal. Ela precisa de Ver canal, Enviar mensagens e Inserir links.", 422);
@@ -211,7 +224,7 @@ export async function listPanels(guildId: string): Promise<Panel[]> {
   return rows.map(fromRow);
 }
 
-async function tx<T>(fn: (c: PoolClient) => Promise<T>) {
+export async function tx<T>(fn: (c: PoolClient) => Promise<T>) {
   const c = await db().connect();
   try {
     await c.query("begin");
@@ -226,10 +239,10 @@ async function tx<T>(fn: (c: PoolClient) => Promise<T>) {
   }
 }
 
-const audit = (c: PoolClient, guildId: string, actorId: string, action: string, detail: unknown) =>
+export const audit = (c: PoolClient, guildId: string, actorId: string, action: string, detail: unknown) =>
   c.query("insert into audit (guild_id, actor, action, detail) values ($1, $2, $3, $4)", [guildId, actorId, action, JSON.stringify({ ...(detail as object), via: "portal" })]);
 
-const conflito = () => bad("Outra pessoa alterou este painel enquanto você editava. Recarregue antes de continuar.", 409);
+export const conflito = () => bad("Outra pessoa alterou este painel enquanto você editava. Recarregue antes de continuar.", 409);
 
 async function travar(c: PoolClient, guildId: string, panelId: string, expectedRevision: number) {
   const { rows } = await c.query(`${SELECT} where p.guild_id = $1 and p.id = $2 for update of p`, [guildId, panelId]);
@@ -272,7 +285,13 @@ async function publicarNoDiscord(p: Panel): Promise<{ channelId: string; message
   if (!p.publishChannelId) bad("Escolha o canal onde o painel vai ficar.");
   if (!p.options.length) bad("Adicione pelo menos um botão antes de publicar.");
   if (p.options.some((o) => !o.roleId)) bad("Escolha o cargo de cada botão antes de publicar.");
-  const corpo = mensagemDoPainel(p);
+  return enviarPainel(p, mensagemDoPainel(p));
+}
+
+type Publicacao = { publishChannelId: string | null; publishedChannelId: string | null; publishedMessageId: string | null };
+
+/** Envia a mensagem de um painel: edita no mesmo canal, ou posta no novo e apaga a antiga. */
+export async function enviarPainel(p: Publicacao, corpo: unknown): Promise<{ channelId: string; messageId: string }> {
   // Mesmo canal: edita a mensagem que já existe.
   if (p.publishedMessageId && p.publishedChannelId && p.publishedChannelId === p.publishChannelId) {
     try {
@@ -295,7 +314,7 @@ async function publicarNoDiscord(p: Panel): Promise<{ channelId: string; message
   return { channelId: p.publishChannelId!, messageId: msg!.id };
 }
 
-const apagarMensagem = (p: Panel) =>
+export const apagarMensagem = (p: Publicacao) =>
   p.publishedChannelId && p.publishedMessageId ? botWrite("DELETE", `/channels/${p.publishedChannelId}/messages/${p.publishedMessageId}`).catch((e) => {
     if (!(e instanceof DiscordWriteError && e.code === 10008)) erroDiscord(e);
   }) : Promise.resolve();

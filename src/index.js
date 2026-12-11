@@ -32,6 +32,11 @@ import { handleLeaveMember } from './modules/discord/leave/leave-members.js';
 
 import { handleRolePanelButton } from './modules/discord/roles/role-panel-buttons.js';
 
+import {
+  handleTicketButton,
+  handleTicketChannelDelete,
+} from './modules/discord/tickets/ticket-buttons.js';
+
 import { tick } from './modules/aion2/events/alerts.js';
 import { startShugoJobs } from './modules/aion2/shugo/shugo-jobs.js';
 
@@ -114,6 +119,9 @@ async function processInteraction(interaction) {
   try {
     // Botões dos painéis de cargos publicados pelo site.
     if (await handleRolePanelButton(interaction, db)) return;
+
+    // Botões dos tickets (abrir, fechar, reabrir e apagar).
+    if (await handleTicketButton(interaction, db)) return;
 
     if ((interaction.isButton() || interaction.isModalSubmit() || interaction.isStringSelectMenu()) &&
         interaction.customId.startsWith('sgedit:')) {
@@ -345,6 +353,12 @@ client.on(
     });
   },
 );
+
+client.on(Events.ChannelDelete, (channel) => {
+  handleTicketChannelDelete(db, channel).catch((error) => {
+    console.error('Tickets:', error.code ?? error.name);
+  });
+});
 
 client.on(Events.Error, (error) => {
   console.error(

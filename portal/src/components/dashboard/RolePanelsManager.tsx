@@ -6,6 +6,7 @@ import { AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ExternalLink, Loader2, P
 import { cn } from "@/lib/cn";
 
 type Opcao = { label: string; emoji: string; buttonStyle: number; roleId: string };
+type Kind = "cargos" | "tickets";
 type Dados = {
   name: string;
   title: string;
@@ -18,19 +19,48 @@ type Dados = {
   publishChannelId: string | null;
   selectionMode: "multiple" | "single";
   allowRemoval: boolean;
+  // Só nos painéis de tickets.
+  ticketCategoryId: string | null;
+  staffRoleId: string | null;
   options: Opcao[];
 };
 type Painel = Dados & { id: string; state: "draft" | "published" | "archived"; publishedChannelId: string | null; publishedMessageId: string | null; revision: number };
 type Recursos = {
   channels: { id: string; name: string }[];
+  categories?: { id: string; name: string }[];
   roles: { id: string; name: string; color: number; assignable: boolean }[];
   emojis: { id: string; name: string; animated: boolean }[];
 } | null;
 
-const novo = (): Dados => ({
+const KINDS = {
+  cargos: {
+    api: "role-panels",
+    title: "Escolha seus cargos",
+    description: "Use os botões abaixo para escolher seus cargos.",
+    novo: "Novo painel de cargos",
+    nomeExemplo: "Ex.: Classes",
+    botoesAjuda: "Cada botão dá um cargo. Clicar de novo tira o cargo, se você deixar.",
+    botaoExemplo: "Ex.: Templário",
+    nota: "A MABEL só consegue dar cargos que estão abaixo do cargo dela na lista de cargos do servidor. Toda mudança fica registrada no histórico, com quem fez.",
+    vazio: "Nenhum painel ainda. Use “Novo painel” para criar o primeiro.",
+  },
+  tickets: {
+    api: "ticket-panels",
+    title: "Central de atendimento",
+    description: "Escolha abaixo o tipo de atendimento que você precisa.",
+    novo: "Novo painel de atendimento",
+    nomeExemplo: "Ex.: Atendimento",
+    botoesAjuda: "Cada botão abre um ticket com esse assunto, num canal privado que só a pessoa e a equipe veem.",
+    botaoExemplo: "Ex.: Suporte",
+    nota: "Cada pessoa pode ter um ticket aberto por vez. A MABEL precisa poder gerenciar canais e permissões na categoria escolhida. Toda mudança no painel fica registrada no histórico, com quem fez.",
+    vazio: "Nenhum painel de atendimento ainda. Use “Novo painel” para criar o primeiro.",
+  },
+} as const;
+
+const novo = (kind: Kind): Dados => ({
   name: "",
-  title: "Escolha seus cargos",
-  description: "Use os botões abaixo para escolher seus cargos.",
+  title: KINDS[kind].title,
+  description: KINDS[kind].description,
   embedColor: 0x006400,
   embedImageUrl: null,
   embedThumbnailUrl: null,
@@ -39,6 +69,8 @@ const novo = (): Dados => ({
   publishChannelId: null,
   selectionMode: "multiple",
   allowRemoval: true,
+  ticketCategoryId: null,
+  staffRoleId: null,
   options: [{ label: "", emoji: "", buttonStyle: 1, roleId: "" }],
 });
 const dadosDe = (p: Painel): Dados => ({
@@ -51,9 +83,11 @@ const dadosDe = (p: Painel): Dados => ({
   embedFooterText: p.embedFooterText,
   embedFooterIconUrl: p.embedFooterIconUrl,
   publishChannelId: p.publishChannelId,
-  selectionMode: p.selectionMode,
-  allowRemoval: p.allowRemoval,
-  options: p.options.map((o) => ({ ...o })),
+  selectionMode: p.selectionMode ?? "multiple",
+  allowRemoval: p.allowRemoval ?? true,
+  ticketCategoryId: p.ticketCategoryId ?? null,
+  staffRoleId: p.staffRoleId ?? null,
+  options: p.options.map((o) => ({ label: o.label, emoji: o.emoji, buttonStyle: o.buttonStyle, roleId: o.roleId ?? "" })),
 });
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0").toUpperCase()}`;
@@ -123,10 +157,10 @@ function Campo({ label, hint, children }: { label: string; hint?: string; childr
 
 /* ───────── Editor ───────── */
 
-function Editor({ inicial, publicado, rec, onCancel, onSave }: { inicial: Dados; publicado: boolean; rec: Recursos; onCancel: () => void; onSave: (d: Dados, publicar: boolean) => Promise<string | null> }) {
+function Editor({ kind, inicial, erroInicial, publicado, rec, onCancel, onSave }: { kind: Kind; inicial: Dados; erroInicial: string | null; publicado: boolean; rec: Recursos; onCancel: () => void; onSave: (d: Dados, publicar: boolean) => Promise<string | null> }) {
   const [d, setD] = useState(inicial);
   const [salvando, setSalvando] = useState<null | "salvar" | "publicar">(null);
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(erroInicial);
   const [emojiAberto, setEmojiAberto] = useState<number | null>(null);
   const set = <K extends keyof Dados>(k: K, v: Dados[K]) => setD((x) => ({ ...x, [k]: v }));
   const setOp = (i: number, o: Partial<Opcao>) => setD((x) => ({ ...x, options: x.options.map((op, j) => (j === i ? { ...op, ...o } : op)) }));
@@ -155,7 +189,7 @@ function Editor({ inicial, publicado, rec, onCancel, onSave }: { inicial: Dados;
       <div className="min-w-0 space-y-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo label="Nome" hint="Só para a administração se achar na lista.">
-            <input className="input" required maxLength={100} placeholder="Ex.: Classes" value={d.name} onChange={(e) => set("name", e.target.value)} />
+            <input className="input" required maxLength={100} placeholder={KINDS[kind].nomeExemplo} value={d.name} onChange={(e) => set("name", e.target.value)} />
           </Campo>
           <Campo label="Canal" hint="Onde a mensagem com os botões vai ficar.">
             {rec ? (
@@ -173,10 +207,43 @@ function Editor({ inicial, publicado, rec, onCancel, onSave }: { inicial: Dados;
           </Campo>
         </div>
 
+        {kind === "tickets" && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Campo label="Categoria dos tickets" hint="Onde a MABEL cria o canal privado de cada ticket.">
+              {rec ? (
+                <select className="input" value={d.ticketCategoryId ?? ""} onChange={(e) => set("ticketCategoryId", e.target.value || null)}>
+                  <option value="">Escolha uma categoria…</option>
+                  {(rec.categories ?? []).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input className="input font-mono" inputMode="numeric" placeholder="ID da categoria" value={d.ticketCategoryId ?? ""} onChange={(e) => set("ticketCategoryId", e.target.value.replace(/\D/g, "") || null)} />
+              )}
+            </Campo>
+            <Campo label="Cargo da equipe" hint="Quem vê e responde os tickets.">
+              {rec ? (
+                <select className="input" value={d.staffRoleId ?? ""} onChange={(e) => set("staffRoleId", e.target.value || null)}>
+                  <option value="">Escolha um cargo…</option>
+                  {rec.roles.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      @{r.name}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input className="input font-mono" inputMode="numeric" placeholder="ID do cargo" value={d.staffRoleId ?? ""} onChange={(e) => set("staffRoleId", e.target.value.replace(/\D/g, "") || null)} />
+              )}
+            </Campo>
+          </div>
+        )}
+
         {/* Botões */}
         <fieldset className="space-y-3">
           <legend className="text-sm font-medium text-mist">Botões ({d.options.length}/5)</legend>
-          <p className="text-xs text-dim">Cada botão dá um cargo. Clicar de novo tira o cargo, se você deixar.</p>
+          <p className="text-xs text-dim">{KINDS[kind].botoesAjuda}</p>
           {d.options.map((o, i) => (
             <div key={i} className="space-y-3 rounded border border-tide/60 p-3">
               <div className="flex items-center justify-between">
@@ -193,7 +260,8 @@ function Editor({ inicial, publicado, rec, onCancel, onSave }: { inicial: Dados;
                   </button>
                 </span>
               </div>
-              <div className="grid gap-3 sm:grid-cols-[1fr_1fr]">
+              <div className={cn("grid gap-3", kind === "cargos" && "sm:grid-cols-[1fr_1fr]")}>
+                {kind === "cargos" && (
                 <Campo label="Cargo">
                   {rec ? (
                     <select className="input" required value={o.roleId} onChange={(e) => setOp(i, { roleId: e.target.value })}>
@@ -209,8 +277,9 @@ function Editor({ inicial, publicado, rec, onCancel, onSave }: { inicial: Dados;
                     <input className="input font-mono" required inputMode="numeric" placeholder="ID do cargo" value={o.roleId} onChange={(e) => setOp(i, { roleId: e.target.value.replace(/\D/g, "") })} />
                   )}
                 </Campo>
+                )}
                 <Campo label="Texto do botão">
-                  <input className="input" required maxLength={80} placeholder="Ex.: Templário" value={o.label} onChange={(e) => setOp(i, { label: e.target.value })} />
+                  <input className="input" required maxLength={80} placeholder={KINDS[kind].botaoExemplo} value={o.label} onChange={(e) => setOp(i, { label: e.target.value })} />
                 </Campo>
               </div>
               <div className="flex flex-wrap items-end gap-4">
@@ -266,6 +335,8 @@ function Editor({ inicial, publicado, rec, onCancel, onSave }: { inicial: Dados;
           )}
         </fieldset>
 
+        {kind === "cargos" && (
+        <>
         <fieldset>
           <legend className="text-sm font-medium text-mist">Quantos cargos cada pessoa pode ter</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -288,6 +359,8 @@ function Editor({ inicial, publicado, rec, onCancel, onSave }: { inicial: Dados;
         <label className="flex items-center gap-2 text-sm text-fog">
           <input type="checkbox" className="accent-lime" checked={d.allowRemoval} onChange={(e) => set("allowRemoval", e.target.checked)} /> Clicar de novo tira o cargo
         </label>
+        </>
+        )}
 
         {/* Mensagem */}
         <fieldset className="space-y-4 rounded border border-tide/60 p-4">
@@ -358,15 +431,29 @@ function Editor({ inicial, publicado, rec, onCancel, onSave }: { inicial: Dados;
 
 /* ───────── Tela principal ───────── */
 
+export function TicketPanelsManager({ guildId }: { guildId: string }) {
+  return <PanelsManager guildId={guildId} kind="tickets" />;
+}
+
 export function RolePanelsManager({ guildId }: { guildId: string }) {
+  return <PanelsManager guildId={guildId} kind="cargos" />;
+}
+
+function PanelsManager({ guildId, kind }: { guildId: string; kind: Kind }) {
   const [lista, setLista] = useState<Painel[] | null>(null);
   const [rec, setRec] = useState<Recursos>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
-  const [editando, setEditando] = useState<Painel | "novo" | null>(null);
+  const [editando, setEditandoBruto] = useState<Painel | "novo" | null>(null);
+  // Erro que precisa sobreviver quando o editor reabre com a versão nova (rascunho salvo, publicação recusada).
+  const [erroEditor, setErroEditor] = useState<string | null>(null);
+  const setEditando = (p: Painel | "novo" | null, erro: string | null = null) => {
+    setErroEditor(erro);
+    setEditandoBruto(p);
+  };
   const [confirmar, setConfirmar] = useState<{ id: string; acao: "excluir" | "tirar" } | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
-  const base = `/api/dashboard/guilds/${guildId}/role-panels`;
+  const base = `/api/dashboard/guilds/${guildId}/${KINDS[kind].api}`;
 
   const carregar = useCallback(async () => {
     try {
@@ -386,6 +473,7 @@ export function RolePanelsManager({ guildId }: { guildId: string }) {
 
   const canal = useMemo(() => new Map((rec?.channels ?? []).map((c) => [c.id, c.name])), [rec]);
   const cargo = useMemo(() => new Map((rec?.roles ?? []).map((r) => [r.id, r.name])), [rec]);
+  const categoria = useMemo(() => new Map((rec?.categories ?? []).map((c) => [c.id, c.name])), [rec]);
 
   const chamar = async (url: string, init: RequestInit) => {
     const r = await fetch(url, { ...init, headers: { "Content-Type": "application/json", ...init.headers } }).catch(() => null);
@@ -403,8 +491,9 @@ export function RolePanelsManager({ guildId }: { guildId: string }) {
       const p = await chamar(`${base}/${painel.id}/publish`, { method: "POST", body: JSON.stringify({ expectedRevision: painel.revision }) });
       if (!p.ok) {
         // O rascunho ficou salvo; continua no editor com a versão nova para tentar de novo.
-        setEditando(painel);
-        return `Rascunho salvo, mas não publiquei: ${p.erro}`;
+        const msg = `Rascunho salvo, mas não publiquei: ${p.erro}`;
+        setEditando(painel, msg);
+        return msg;
       }
       painel = p.d.panel;
     }
@@ -435,8 +524,8 @@ export function RolePanelsManager({ guildId }: { guildId: string }) {
   if (editando)
     return (
       <div>
-        <h2 className="mb-6 text-lg font-semibold text-mist">{editando === "novo" ? "Novo painel de cargos" : `Editar “${editando.name}”`}</h2>
-        <Editor key={editando === "novo" ? "novo" : `${editando.id}-${editando.revision}`} inicial={editando === "novo" ? novo() : dadosDe(editando)} publicado={editando !== "novo" && editando.state === "published"} rec={rec} onCancel={() => setEditando(null)} onSave={salvar} />
+        <h2 className="mb-6 text-lg font-semibold text-mist">{editando === "novo" ? KINDS[kind].novo : `Editar “${editando.name}”`}</h2>
+        <Editor kind={kind} key={editando === "novo" ? "novo" : `${editando.id}-${editando.revision}`} inicial={editando === "novo" ? novo(kind) : dadosDe(editando)} erroInicial={erroEditor} publicado={editando !== "novo" && editando.state === "published"} rec={rec} onCancel={() => setEditando(null)} onSave={salvar} />
       </div>
     );
 
@@ -482,13 +571,16 @@ export function RolePanelsManager({ guildId }: { guildId: string }) {
                     <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider", pub ? "bg-lime/15 text-lime" : "bg-tide text-fog")}>{pub ? "No Discord" : "Rascunho"}</span>
                   </p>
                   <p className="mt-1 text-xs text-dim">
-                    {pub ? `em #${canal.get(p.publishedChannelId ?? "") ?? "canal"}` : p.publishChannelId ? `vai para #${canal.get(p.publishChannelId) ?? "canal"}` : "sem canal"} · {p.selectionMode === "single" ? "um cargo só" : "vários cargos"}
-                    {p.allowRemoval ? " · clicar de novo tira" : ""}
+                    {pub ? `em #${canal.get(p.publishedChannelId ?? "") ?? "canal"}` : p.publishChannelId ? `vai para #${canal.get(p.publishChannelId) ?? "canal"}` : "sem canal"}
+                    {kind === "cargos"
+                      ? ` · ${p.selectionMode === "single" ? "um cargo só" : "vários cargos"}${p.allowRemoval ? " · clicar de novo tira" : ""}`
+                      : ` · categoria ${p.ticketCategoryId ? (categoria.get(p.ticketCategoryId) ?? "removida") : "não escolhida"} · equipe ${p.staffRoleId ? `@${cargo.get(p.staffRoleId) ?? "cargo removido"}` : "não escolhida"}`}
                   </p>
                   <p className="mt-2 flex flex-wrap gap-1.5">
                     {p.options.map((o, i) => (
                       <span key={i} className="inline-flex items-center gap-1 rounded border border-tide/60 px-2 py-0.5 text-xs text-fog">
-                        <Emoji e={o.emoji} /> {o.label} → @{cargo.get(o.roleId) ?? (o.roleId ? "cargo removido" : "sem cargo")}
+                        <Emoji e={o.emoji} /> {o.label}
+                        {kind === "cargos" && ` → @${cargo.get(o.roleId) ?? (o.roleId ? "cargo removido" : "sem cargo")}`}
                       </span>
                     ))}
                   </p>
@@ -535,9 +627,9 @@ export function RolePanelsManager({ guildId }: { guildId: string }) {
           })}
         </ul>
       ) : (
-        <p className="rounded border border-dashed border-tide px-4 py-8 text-center text-sm text-fog">Nenhum painel ainda. Use “Novo painel” para criar o primeiro.</p>
+        <p className="rounded border border-dashed border-tide px-4 py-8 text-center text-sm text-fog">{KINDS[kind].vazio}</p>
       )}
-      <p className="max-w-2xl text-xs leading-relaxed text-dim">A MABEL só consegue dar cargos que estão abaixo do cargo dela na lista de cargos do servidor. Toda mudança fica registrada no histórico, com quem fez.</p>
+      <p className="max-w-2xl text-xs leading-relaxed text-dim">{KINDS[kind].nota}</p>
     </div>
   );
 }

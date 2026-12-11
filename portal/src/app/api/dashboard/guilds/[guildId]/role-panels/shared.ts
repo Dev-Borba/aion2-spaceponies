@@ -3,6 +3,7 @@ import { HttpError } from "@/lib/auth/guard";
 import { botTopRolePosition, guildEmojis, guildResources } from "@/lib/auth/discord";
 import { env } from "@/lib/env";
 import type { PanelInput } from "@/lib/data/role-panels";
+import type { TicketPanelInput } from "@/lib/data/ticket-panels";
 
 export function assertBotGuild(guildId: string) {
   if (env.SPACEPONIES_GUILD_ID && guildId !== env.SPACEPONIES_GUILD_ID) throw new HttpError(400, "A MABEL só publica painéis no servidor da SpacePonies.");
@@ -19,6 +20,7 @@ export async function recursos(guildId: string) {
   const [res, topo, emojis] = await Promise.all([guildResources(guildId), botTopRolePosition(guildId).catch(() => null), guildEmojis(guildId).catch(() => [])]);
   return {
     channels: res.channels.map(({ id, name }) => ({ id, name })),
+    categories: res.categories.map(({ id, name }) => ({ id, name })),
     roles: res.roles.map(({ id, name, color, position }) => ({ id, name, color, assignable: topo === null ? true : position < topo })),
     emojis,
   };
@@ -36,5 +38,20 @@ export async function conferirNoServidor(guildId: string, p: PanelInput) {
     if (!role) throw new HttpError(422, `Botão ${i + 1}: escolha um cargo deste servidor.`);
     if (!role.assignable) throw new HttpError(422, `Botão ${i + 1}: a MABEL não consegue dar o cargo “${role.name}”, porque ele está acima do cargo dela. Suba o cargo da MABEL nas configurações do servidor.`);
   }
+  return r.emojis.map((e) => e.id);
+}
+
+const lerRecursos = (guildId: string) =>
+  recursos(guildId).catch(() => {
+    throw new HttpError(502, "Não consegui ler os canais e cargos do servidor. Confira se a MABEL está nele.");
+  });
+
+/** Confere canal, categoria e cargo da equipe de um painel de tickets contra o servidor real. */
+export async function conferirTicketNoServidor(guildId: string, p: TicketPanelInput) {
+  const r = await lerRecursos(guildId);
+  if (!r) return null;
+  if (p.publishChannelId && !r.channels.some((c) => c.id === p.publishChannelId)) throw new HttpError(422, "Escolha um canal de texto deste servidor.");
+  if (p.ticketCategoryId && !r.categories.some((c) => c.id === p.ticketCategoryId)) throw new HttpError(422, "Escolha uma categoria deste servidor.");
+  if (p.staffRoleId && !r.roles.some((x) => x.id === p.staffRoleId)) throw new HttpError(422, "Escolha um cargo deste servidor para a equipe.");
   return r.emojis.map((e) => e.id);
 }

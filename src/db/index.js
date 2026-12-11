@@ -18,6 +18,7 @@ export async function connect(url) {
       './pt-schema.sql',
       './welcome-schema.sql',
       './ticket-schema.sql',
+      './ticket-instance-schema.sql',
       './role-panel-schema.sql',
       './announcement-schema.sql',
       './event-log-schema.sql',
