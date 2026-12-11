@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
+  BadgeCheck,
   EyeOff,
+  HelpCircle,
   Loader2,
   Pencil,
   Plus,
@@ -214,7 +217,7 @@ function CharacterForm({
             onChange={(e) => set("server", e.target.value)}
           />
         </Field>
-        <Field label="Nível">
+        <Field label="Nível" hint="Se a MABEL achar o personagem no jogo, nível, classe e combat power se atualizam sozinhos.">
           <input
             className="input"
             type="number"
@@ -421,6 +424,19 @@ export function CharactersManager() {
                         <Star className="h-3 w-3" aria-hidden /> Principal
                       </span>
                     )}
+                    {c.syncStatus === "ok" ? (
+                      <span className="inline-flex items-center gap-1 rounded bg-lime/15 px-1.5 py-0.5 text-[11px] text-lime">
+                        <BadgeCheck className="h-3 w-3" aria-hidden /> Conferido no jogo
+                      </span>
+                    ) : c.syncStatus === "missing" ? (
+                      <span className="inline-flex items-center gap-1 rounded bg-danger/15 px-1.5 py-0.5 text-[11px] text-danger" title="Confira se o nome e o servidor estão exatamente como no jogo.">
+                        <HelpCircle className="h-3 w-3" aria-hidden /> Não achado no jogo
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded bg-tide px-1.5 py-0.5 text-[11px] text-fog">
+                        Ainda não conferido
+                      </span>
+                    )}
                     {!c.isPublic && (
                       <span className="inline-flex items-center gap-1 rounded bg-tide px-1.5 py-0.5 text-[11px] text-fog">
                         <EyeOff className="h-3 w-3" aria-hidden /> Fora do
@@ -434,7 +450,13 @@ export function CharactersManager() {
                   </p>
                   <p className="text-xs text-dim">
                     {c.server} · {regionLabel(c.region)}
+                    {c.legion && ` · ${c.legion}`}
                   </p>
+                  {c.syncStatus === "missing" && (
+                    <p className="mt-1 text-xs text-fog">
+                      Confira se o nome e o servidor estão exatamente como no jogo. Até lá, valem os números que você informou.
+                    </p>
+                  )}
                 </div>
                 <div className="text-right">
                   <p className="font-mono text-lg tabular-nums text-antenna">
@@ -443,6 +465,12 @@ export function CharactersManager() {
                   <p className="text-[11px] uppercase tracking-wider text-dim">
                     combat power
                   </p>
+                  {c.itemLevel !== null && (
+                    <p className="mt-1 font-mono text-sm tabular-nums text-fog">
+                      {nf.format(c.itemLevel)}{" "}
+                      <span className="text-[11px] uppercase tracking-wider text-dim">nível de item</span>
+                    </p>
+                  )}
                   {c.cpDelta7d !== null && c.cpDelta7d !== 0 && (
                     <p
                       className={cn(
@@ -462,8 +490,14 @@ export function CharactersManager() {
               </div>
               <div className="mt-4 flex items-center justify-between gap-3 border-t border-tide/60 pt-3">
                 <p className="text-xs text-dim">
-                  Atualizado em{" "}
-                  {new Date(c.updatedAt).toLocaleDateString("pt-BR")}
+                  {c.verifiedAt ? "Conferido em " : "Atualizado em "}
+                  {new Date(c.verifiedAt ?? c.updatedAt).toLocaleDateString("pt-BR")}
+                  {c.sheetPath && (
+                    <>
+                      {" · "}
+                      <Link href={c.sheetPath} className="text-fog underline-offset-4 hover:text-mist hover:underline">Ver ficha</Link>
+                    </>
+                  )}
                 </p>
                 <div className="flex gap-1">
                   <button

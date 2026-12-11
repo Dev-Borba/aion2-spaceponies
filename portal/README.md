@@ -34,7 +34,7 @@ Ele usa a mesma base de dados da MABEL no Discord. Assim, a agenda que aparece n
 
 ### SpacePonies
 
-- **Ranking da legião**: os personagens dos membros, lado a lado.
+- **Ranking da legião**: os personagens dos membros, lado a lado, conferidos no jogo (classe, nível, combat power e nível de item se atualizam sozinhos).
 - **Cadastro de personagens**: cada membro entra com o Discord e cadastra os próprios personagens.
 
 ### Dashboard

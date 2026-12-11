@@ -52,9 +52,21 @@ export interface PublicCharacter {
   updatedAt: string;
   /** variação de CP nos últimos 7 dias (null = sem histórico suficiente) */
   cpDelta7d: number | null;
+  /** Nível de item lido da ficha oficial (null = ainda não conferido). */
+  itemLevel: number | null;
+  /** Legião que aparece na ficha oficial. */
+  legion: string | null;
+  /** Quando a MABEL conferiu no jogo pela última vez (null = nunca encontrou). */
+  verifiedAt: string | null;
+  /** Ficha do personagem dentro do site, quando ele foi encontrado no jogo. */
+  sheetPath: string | null;
 }
+
+/** ok = encontrado no jogo; missing = não encontrado com esse nome e servidor; null = ainda não conferido. */
+export type SyncStatus = "ok" | "missing" | null;
 
 export interface OwnedCharacter extends PublicCharacter {
   isPublic: boolean;
+  syncStatus: SyncStatus;
   history: Snapshot[];
 }

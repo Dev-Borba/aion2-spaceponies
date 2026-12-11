@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Search, Star } from "lucide-react";
+import { BadgeCheck, Search, Star } from "lucide-react";
 import { ClassCrest } from "@/components/aion2/ClassCrest";
 import { classes } from "@/content/classes";
 import { factionLabel, factions, gameRegions, regionLabel, type PublicCharacter } from "@/content/legion";
@@ -10,6 +10,9 @@ import { cn } from "@/lib/cn";
 
 const nf = new Intl.NumberFormat("pt-BR");
 const classOf = (slug: string) => classes.find((c) => c.slug === slug) ?? classes[0];
+const ORDENS = { cp: "Combat power", il: "Nível de item" } as const;
+type Ordem = keyof typeof ORDENS;
+const valor = (c: PublicCharacter, o: Ordem) => (o === "cp" ? c.combatPower : (c.itemLevel ?? -1));
 
 export function LegionBoard({ characters }: { characters: PublicCharacter[] }) {
   const [cls, setCls] = useState<string | null>(null);
@@ -17,8 +20,9 @@ export function LegionBoard({ characters }: { characters: PublicCharacter[] }) {
   const [region, setRegion] = useState<string>("all");
   const [onlyMain, setOnlyMain] = useState(false);
   const [q, setQ] = useState("");
+  const [ordem, setOrdem] = useState<Ordem>("cp");
 
-  const sorted = useMemo(() => [...characters].sort((a, b) => b.combatPower - a.combatPower), [characters]);
+  const sorted = useMemo(() => [...characters].sort((a, b) => valor(b, ordem) - valor(a, ordem) || b.combatPower - a.combatPower), [characters, ordem]);
   const counts = useMemo(() => Object.fromEntries(classes.map((c) => [c.slug, characters.filter((x) => x.classSlug === c.slug).length])), [characters]);
   const maxCount = Math.max(1, ...Object.values(counts));
   const rows = sorted.filter(
@@ -39,7 +43,8 @@ export function LegionBoard({ characters }: { characters: PublicCharacter[] }) {
       </div>
     );
 
-  const top = sorted[0];
+  const top = [...characters].sort((a, b) => b.combatPower - a.combatPower)[0];
+  const conferidos = characters.filter((c) => c.verifiedAt).length;
   const represented = Object.values(counts).filter((n) => n > 0).length;
 
   return (
@@ -48,6 +53,7 @@ export function LegionBoard({ characters }: { characters: PublicCharacter[] }) {
         <div className="bg-abyss p-6">
           <dt className="hud-label">Personagens</dt>
           <dd className="mt-2 font-display text-4xl text-mist">{characters.length}</dd>
+          <dd className="mt-1 text-sm text-fog">{conferidos} conferido{conferidos === 1 ? "" : "s"} no jogo</dd>
         </div>
         <div className="bg-abyss p-6">
           <dt className="hud-label">Maior combat power</dt>
@@ -80,8 +86,11 @@ export function LegionBoard({ characters }: { characters: PublicCharacter[] }) {
 
       <section aria-labelledby="rank" className="space-y-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <h2 id="rank" className="font-display text-3xl text-mist">Ranking de combat power</h2>
+          <h2 id="rank" className="font-display text-3xl text-mist">Ranking de {ORDENS[ordem].toLowerCase()}</h2>
           <div className="flex flex-wrap items-center gap-3">
+            <select className="input !w-auto" aria-label="Ordenar por" value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)}>
+              {Object.entries(ORDENS).map(([k, label]) => <option key={k} value={k}>Ordenar por {label.toLowerCase()}</option>)}
+            </select>
             <select className="input !w-auto" aria-label="Facção" value={faction} onChange={(e) => setFaction(e.target.value)}>
               <option value="all">Todas as facções</option>
               {factions.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
@@ -102,7 +111,7 @@ export function LegionBoard({ characters }: { characters: PublicCharacter[] }) {
         </div>
 
         <div className="overflow-x-auto" data-lenis-prevent>
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="border-b border-tide text-dim">
               <tr>
                 <th scope="col" className="w-14 py-3 pr-3 font-normal">#</th>
@@ -110,6 +119,7 @@ export function LegionBoard({ characters }: { characters: PublicCharacter[] }) {
                 <th scope="col" className="py-3 pr-4 font-normal">Classe</th>
                 <th scope="col" className="py-3 pr-4 font-normal">Servidor</th>
                 <th scope="col" className="py-3 pr-4 text-right font-normal">Nível</th>
+                <th scope="col" className="py-3 pr-4 text-right font-normal">Nível de item</th>
                 <th scope="col" className="py-3 pr-4 text-right font-normal">Combat power</th>
                 <th scope="col" className="py-3 text-right font-normal">7 dias</th>
               </tr>
@@ -123,10 +133,22 @@ export function LegionBoard({ characters }: { characters: PublicCharacter[] }) {
                     <td className={cn("py-3 pr-3 font-mono tabular-nums", pos <= 3 ? "text-gold" : "text-dim")}>{pos}</td>
                     <td className="py-3 pr-4">
                       <span className="flex items-center gap-2 text-mist">
-                        {c.name}
+                        {c.sheetPath ? (
+                          <Link href={c.sheetPath} className="underline-offset-4 hover:text-antenna hover:underline">{c.name}</Link>
+                        ) : (
+                          c.name
+                        )}
+                        {c.verifiedAt && (
+                          <BadgeCheck className="h-3.5 w-3.5 text-lime" role="img" aria-label="conferido no jogo">
+                            <title>{`Conferido no jogo em ${new Date(c.verifiedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`}</title>
+                          </BadgeCheck>
+                        )}
                         {c.isMain && <Star className="h-3.5 w-3.5 text-gold" aria-label="personagem principal" />}
                       </span>
-                      <span className="text-xs text-dim">{factionLabel(c.faction)}</span>
+                      <span className="text-xs text-dim">
+                        {factionLabel(c.faction)}
+                        {c.legion && ` · ${c.legion}`}
+                      </span>
                     </td>
                     <td className="py-3 pr-4">
                       <span className="flex items-center gap-2 text-fog">
@@ -139,7 +161,8 @@ export function LegionBoard({ characters }: { characters: PublicCharacter[] }) {
                       <span className="block text-xs text-dim">{regionLabel(c.region)}</span>
                     </td>
                     <td className="py-3 pr-4 text-right font-mono tabular-nums text-fog">{c.level}</td>
-                    <td className="py-3 pr-4 text-right font-mono tabular-nums text-antenna">{nf.format(c.combatPower)}</td>
+                    <td className={cn("py-3 pr-4 text-right font-mono tabular-nums", ordem === "il" ? "text-antenna" : "text-fog")}>{c.itemLevel !== null ? nf.format(c.itemLevel) : "—"}</td>
+                    <td className={cn("py-3 pr-4 text-right font-mono tabular-nums", ordem === "cp" ? "text-antenna" : "text-fog")}>{nf.format(c.combatPower)}</td>
                     <td className={cn("py-3 text-right font-mono text-xs tabular-nums", c.cpDelta7d ? (c.cpDelta7d > 0 ? "text-lime" : "text-danger") : "text-dim")}>
                       {c.cpDelta7d ? `${c.cpDelta7d > 0 ? "▲" : "▼"} ${nf.format(Math.abs(c.cpDelta7d))}` : "—"}
                     </td>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { assertSameOrigin, errorResponse, HttpError, requireMember } from "@/lib/auth/guard";
 import { characterInputSchema, charactersRepo } from "@/lib/data/characters";
+import { conferirPersonagem } from "@/lib/data/legion-refresh";
 
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };
@@ -19,7 +20,10 @@ export async function PUT(req: Request, ctx: Ctx) {
     const session = await requireMember();
     const parsed = characterInputSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Dados inválidos");
-    return NextResponse.json({ character: await charactersRepo().update(session.user.id, id, parsed.data) });
+    const updated = await charactersRepo().update(session.user.id, id, parsed.data);
+    await conferirPersonagem(id);
+    const character = (await charactersRepo().listByOwner(session.user.id)).find((c) => c.id === id) ?? updated;
+    return NextResponse.json({ character });
   } catch (e) {
     return errorResponse(e);
   }

@@ -53,6 +53,18 @@ create table if not exists portal.character_snapshots (
   recorded_at  timestamptz not null default now()
 );
 create index if not exists character_snapshots_idx on portal.character_snapshots (character_id, recorded_at desc);
+
+-- Ficha oficial do personagem (ranking da legião confere no jogo).
+alter table portal.characters add column if not exists official_id        text;
+alter table portal.characters add column if not exists official_server_id text;
+alter table portal.characters add column if not exists item_level         integer;
+alter table portal.characters add column if not exists legion             text;
+alter table portal.characters add column if not exists synced_at          timestamptz;
+alter table portal.characters add column if not exists sync_status        text;
+do $$ begin
+  alter table portal.characters add constraint characters_sync_status_chk check (sync_status in ('ok', 'missing'));
+exception when duplicate_object then null; end $$;
+create index if not exists characters_synced_idx on portal.characters (synced_at nulls first);
 `;
 
 export function ensurePortalSchema() {
