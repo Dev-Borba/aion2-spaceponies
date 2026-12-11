@@ -14,7 +14,7 @@ export default async function CanaisPage({ searchParams }: { searchParams: Promi
   const selected = fixed ? guilds.find((g) => g.id === fixed) : (guilds.find((g) => g.id === guild) ?? (guilds.length === 1 ? guilds[0] : undefined));
   return (
     <>
-      <DashboardHeading title="Salas de voz temporárias" description="Quem entra no canal de criar sala ganha uma sala de voz própria, que some quando fica vazia." />
+      <DashboardHeading title="Salas de voz temporárias" description="Quem entra no canal de criar sala, clica em Criar sala no painel ou usa /sala criar ganha uma sala de voz própria, que some quando fica vazia." />
       {error && <p role="alert" className="mb-6 rounded border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-mist">{error}</p>}
       {!fixed && (
         <div className="mb-8">

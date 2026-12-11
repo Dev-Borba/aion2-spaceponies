@@ -24,8 +24,8 @@ export default async function GuildPage({ params }: { params: Promise<{ guildId:
               <p className="text-sm text-fog">{m.description}</p>
             </div>
             <StatusBadge status={m.status} />
-            {m.id === "aion-alerts" ? (
-              <Link href={`/dashboard/alerts?guild=${g.id}`} className="btn btn-primary !min-h-9 !text-xs">Configurar</Link>
+            {m.href ? (
+              <Link href={`${m.href}?guild=${g.id}`} className="btn btn-primary !min-h-9 !text-xs">Configurar</Link>
             ) : (
               <span className="btn btn-ghost !min-h-9 !text-xs" aria-disabled="true">Em breve</span>
             )}

@@ -2,9 +2,7 @@ import type { Availability } from "@/lib/types";
 
 /**
  * Funcionalidades da MABEL.
- * IMPORTANTE: revise o campo `status` com a equipe do bot. Só marque "available"
- * o que de fato está em produção. Por padrão, apenas o sistema de agendamento de
- * alertas (já existente na MABEL) está como disponível.
+ * IMPORTANTE: só marque "available" o que de fato está em produção no bot.
  */
 export interface Feature {
   id: string;
@@ -53,7 +51,7 @@ export const features: Feature[] = [
     title: "Dashboard",
     short: "Configuração pelo navegador",
     description:
-      "Login com Discord, lista dos servidores que você administra e configuração de alertas de AION 2 sem digitar comandos.",
+      "Login com Discord, lista dos servidores que você administra e configuração de alertas, sorteios, boas-vindas, cargos, tickets, moderação, logs, salas de voz e avisos sem digitar comandos.",
     status: "beta",
     href: "/dashboard",
   },
@@ -63,8 +61,8 @@ export const features: Feature[] = [
     title: "Gestão de comunidade",
     short: "Moderação, tickets, cargos",
     description:
-      "Módulos de moderação, tickets, autorole, boas-vindas e logs administrativos para comunidades de MMORPG.",
-    status: "planned",
+      "Moderação automática, tickets, cargo automático, cargos por botões, boas-vindas, despedidas, logs do servidor e salas de voz temporárias.",
+    status: "available",
     href: "/discord",
   },
 ];

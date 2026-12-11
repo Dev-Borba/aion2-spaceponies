@@ -67,6 +67,7 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 | `/sorteio` | administração | Cria e edita sorteios |
 | `/advertir` | moderação | Registra uma advertência para um membro |
 | `/casos` | moderação | Lista, consulta e revoga casos de moderação |
+| `/sala` | todos | Cria a sua sala de voz e controla quem entra, o nome e o limite |
 
 ---
 

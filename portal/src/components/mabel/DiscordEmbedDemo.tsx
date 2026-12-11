@@ -35,7 +35,7 @@ const scenarios: Scenario[] = [
       title: "Bem-vindo(a) à SpacePonies! 🪐",
       description: "Oi, **novo membro**! Eu sou a MABEL. Leia as regras em #regras e escolha seus cargos em #cargos.",
       fields: [["Membros", "—"]],
-      footer: "MABEL · Boas-vindas (planejado)",
+      footer: "MABEL · Boas-vindas (exemplo)",
     },
   },
   {
@@ -50,7 +50,7 @@ const scenarios: Scenario[] = [
         ["Aberto por", "@membro"],
         ["Status", "Aguardando"],
       ],
-      footer: "MABEL · Tickets (planejado)",
+      footer: "MABEL · Tickets (exemplo)",
     },
   },
 ];

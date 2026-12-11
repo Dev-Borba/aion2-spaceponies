@@ -21,7 +21,7 @@ const portalIndex: { href: string; title: string; desc: string; status: Availabi
   { href: "/aion2/world-bosses", title: "World Bosses", desc: "Surgimentos, locais, recompensas e avisos", status: "awaiting-data" },
   { href: "/aion2", title: "Hub AION 2", desc: "Classes, database, mapa e guias", status: "awaiting-data" },
   { href: "/aion2/tools", title: "Ferramentas", desc: "Planejadores e calculadoras para jogadores", status: "planned" },
-  { href: "/discord", title: "Discord", desc: "Módulos de comunidade e documentação de comandos", status: "planned" },
+  { href: "/discord", title: "Discord", desc: "Módulos de comunidade e documentação de comandos", status: "available" },
   { href: "/dashboard", title: "Dashboard", desc: "Configure a MABEL no seu servidor", status: "beta" },
 ];
 
