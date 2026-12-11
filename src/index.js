@@ -4,6 +4,7 @@ import {
   GatewayIntentBits,
   Events,
   MessageFlags,
+  Partials,
 } from 'discord.js';
 
 import { processSorteios, handleSorteio } from './modules/discord/sorteios/bot.js';
@@ -27,6 +28,8 @@ import {
   handleWelcomeScreeningComplete,
 } from './modules/discord/welcome/welcome-members.js';
 
+import { handleLeaveMember } from './modules/discord/leave/leave-members.js';
+
 import { tick } from './modules/aion2/events/alerts.js';
 import { startShugoJobs } from './modules/aion2/shugo/shugo-jobs.js';
 
@@ -45,6 +48,9 @@ const client = new Client({
     // (Server Members Intent). Usada pelas boas-vindas e pelo cargo automático.
     GatewayIntentBits.GuildMembers,
   ],
+
+  // Sem isto, a saída de quem não está no cache (a maioria) não é avisada.
+  partials: [Partials.GuildMember],
 
   allowedMentions: {
     parse: [],
@@ -314,6 +320,21 @@ client.on(
     ).catch((error) => {
       console.error(
         'Boas-vindas (triagem):',
+        error.code ?? error.name,
+      );
+    });
+  },
+);
+
+// Despedidas (configuradas no site).
+client.on(
+  Events.GuildMemberRemove,
+  (member) => {
+    if (stopping || !client.isReady()) return;
+
+    handleLeaveMember(db, member).catch((error) => {
+      console.error(
+        'Despedidas:',
         error.code ?? error.name,
       );
     });

@@ -17,13 +17,14 @@ type Settings = {
   imageUrl: string | null;
   thumbnailUrl: string | null;
   showMemberAvatar: boolean;
-  autoroleEnabled: boolean;
-  autoroleId: string | null;
+  // Só nas boas-vindas.
+  autoroleEnabled?: boolean;
+  autoroleId?: string | null;
 };
 type State = Settings & { revision: number; updatedAt: string | null };
 type Recursos = { channels: { id: string; name: string }[]; roles: { id: string; name: string; color: number; assignable: boolean }[] } | null;
 
-const padrao = (): Settings => ({
+const padraoBoasVindas = (): Settings => ({
   enabled: false,
   channelId: null,
   messageContent: "👋 {membro}",
@@ -38,17 +39,64 @@ const padrao = (): Settings => ({
   autoroleEnabled: false,
   autoroleId: null,
 });
-const CAMPOS = Object.keys(padrao()) as (keyof Settings)[];
-/** Só os campos editáveis, na ordem fixa (para comparar o que mudou). */
-const settingsDe = (x: Settings): Settings => Object.fromEntries(CAMPOS.map((k) => [k, x[k]])) as Settings;
+const padraoDespedida = (): Settings => ({
+  enabled: false,
+  channelId: null,
+  messageContent: "",
+  embedEnabled: true,
+  embedColor: 25600,
+  embedTitle: "Até a próxima, {nome}!",
+  embedDescription: "{nome} saiu do servidor. Agora somos {total_membros} membros.",
+  embedFooter: "",
+  imageUrl: null,
+  thumbnailUrl: null,
+  showMemberAvatar: true,
+});
 
-const variaveis = [
-  ["{membro}", "Menciona quem entrou."],
-  ["{nome}", "Nome exibido de quem entrou."],
-  ["{usuario}", "Nome de usuário no Discord."],
-  ["{servidor}", "Nome do servidor."],
-  ["{total_membros}", "Quantidade de membros."],
-] as const;
+type Kind = "welcome" | "leave";
+/** Textos e padrões de cada tela (as duas usam o mesmo editor). */
+const KINDS = {
+  welcome: {
+    api: "welcome",
+    padrao: padraoBoasVindas,
+    titulo: "Mensagem de boas-vindas",
+    sub: "Enviada no canal escolhido quando alguém entra no servidor.",
+    ligada: "Boas-vindas ligadas",
+    vars: { membro: "Menciona quem entrou.", nome: "Nome exibido de quem entrou.", total: "Quantidade de membros." },
+    carregando: "Carregando boas-vindas…",
+    erroCarregar: "Não foi possível carregar as boas-vindas.",
+    salvoOn: "Salvo. Vale para a próxima pessoa que entrar no servidor.",
+    salvoOff: "Salvo. As boas-vindas estão desligadas.",
+    previa: "Como a mensagem aparece quando alguém entra. Nome e números são só exemplo.",
+    desligada: "Boas-vindas desligadas: a MABEL não manda mensagem quando alguém entra.",
+  },
+  leave: {
+    api: "leave",
+    padrao: padraoDespedida,
+    titulo: "Mensagem de despedida",
+    sub: "Enviada no canal escolhido quando alguém sai do servidor.",
+    ligada: "Despedidas ligadas",
+    vars: { membro: "Identifica quem saiu, sem notificar.", nome: "Nome exibido de quem saiu.", total: "Quantidade de membros depois da saída." },
+    carregando: "Carregando despedidas…",
+    erroCarregar: "Não foi possível carregar as despedidas.",
+    salvoOn: "Salvo. Vale para a próxima pessoa que sair do servidor.",
+    salvoOff: "Salvo. As despedidas estão desligadas.",
+    previa: "Como a mensagem aparece quando alguém sai. Nome e números são só exemplo.",
+    desligada: "Despedidas desligadas: a MABEL não manda mensagem quando alguém sai.",
+  },
+} as const;
+
+/** Só os campos editáveis da tela, na ordem fixa (para comparar o que mudou). */
+const settingsDe = (x: Settings, kind: Kind): Settings => Object.fromEntries((Object.keys(KINDS[kind].padrao()) as (keyof Settings)[]).map((k) => [k, x[k]])) as Settings;
+
+const variaveis = (k: Kind) =>
+  [
+    ["{membro}", KINDS[k].vars.membro],
+    ["{nome}", KINDS[k].vars.nome],
+    ["{usuario}", "Nome de usuário no Discord."],
+    ["{servidor}", "Nome do servidor."],
+    ["{total_membros}", KINDS[k].vars.total],
+  ] as const;
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0").toUpperCase()}`;
 const https = (v: string | null) => Boolean(v && /^https:\/\/[^\s/@]+\.[^\s]+$/i.test(v.trim()));
@@ -142,29 +190,34 @@ function Campo({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-export function WelcomeEditor({ guildId }: { guildId: string }) {
+export function LeaveEditor({ guildId }: { guildId: string }) {
+  return <WelcomeEditor guildId={guildId} kind="leave" />;
+}
+
+export function WelcomeEditor({ guildId, kind = "welcome" }: { guildId: string; kind?: Kind }) {
+  const K = KINDS[kind];
   const [salvo, setSalvo] = useState<State | null>(null);
-  const [s, setS] = useState<Settings>(padrao);
+  const [s, setS] = useState<Settings>(K.padrao);
   const [rec, setRec] = useState<Recursos>(null);
   const [status, setStatus] = useState<{ kind: "idle" | "saving" | "ok" | "erro" | "conflito"; msg?: string }>({ kind: "idle" });
   const [carregando, setCarregando] = useState(true);
-  const url = `/api/dashboard/guilds/${guildId}/welcome`;
+  const url = `/api/dashboard/guilds/${guildId}/${K.api}`;
 
   const carregar = useCallback(async () => {
     setCarregando(true);
     try {
       const r = await fetch(url, { cache: "no-store" });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error ?? "Não foi possível carregar as boas-vindas.");
+      if (!r.ok) throw new Error(d.error ?? K.erroCarregar);
       setSalvo(d.settings);
-      setS(settingsDe(d.settings));
+      setS(settingsDe(d.settings, kind));
       setRec(d.resources);
       setStatus({ kind: "idle" });
     } catch (e) {
-      setStatus({ kind: "erro", msg: e instanceof Error ? e.message : "Não foi possível carregar as boas-vindas." });
+      setStatus({ kind: "erro", msg: e instanceof Error ? e.message : K.erroCarregar });
     }
     setCarregando(false);
-  }, [url]);
+  }, [url, kind, K.erroCarregar]);
   useEffect(() => {
     void carregar();
   }, [carregar]);
@@ -173,7 +226,7 @@ export function WelcomeEditor({ guildId }: { guildId: string }) {
     setS((x) => ({ ...x, [k]: v }));
     if (status.kind === "ok") setStatus({ kind: "idle" });
   };
-  const mudou = useMemo(() => salvo !== null && JSON.stringify(settingsDe(salvo)) !== JSON.stringify(s), [salvo, s]);
+  const mudou = useMemo(() => salvo !== null && JSON.stringify(settingsDe(salvo, kind)) !== JSON.stringify(s), [salvo, s]);
   const cargoSel = rec?.roles.find((r) => r.id === s.autoroleId);
 
   const salvar = async (e: React.FormEvent) => {
@@ -185,14 +238,14 @@ export function WelcomeEditor({ guildId }: { guildId: string }) {
     if (r?.status === 409) return setStatus({ kind: "conflito", msg: d?.error });
     if (!r?.ok) return setStatus({ kind: "erro", msg: d?.error ?? "Não foi possível salvar." });
     setSalvo(d.settings);
-    setS(settingsDe(d.settings));
-    setStatus({ kind: "ok", msg: d.settings.enabled || d.settings.autoroleEnabled ? "Salvo. Vale para a próxima pessoa que entrar no servidor." : "Salvo. As boas-vindas estão desligadas." });
+    setS(settingsDe(d.settings, kind));
+    setStatus({ kind: "ok", msg: d.settings.enabled || d.settings.autoroleEnabled ? K.salvoOn : K.salvoOff });
   };
 
   if (carregando && !salvo)
     return (
       <p className="flex items-center gap-2 text-sm text-fog">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Carregando boas-vindas…
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {K.carregando}
       </p>
     );
   if (!salvo)
@@ -213,11 +266,11 @@ export function WelcomeEditor({ guildId }: { guildId: string }) {
           <div className="flex items-center justify-between gap-4 border-b border-tide/60 pb-3">
             <div>
               <h2 id="bv-msg" className="text-lg font-semibold text-mist">
-                Mensagem de boas-vindas
+                {K.titulo}
               </h2>
-              <p className="text-sm text-fog">Enviada no canal escolhido quando alguém entra no servidor.</p>
+              <p className="text-sm text-fog">{K.sub}</p>
             </div>
-            <Toggle checked={s.enabled} onChange={(v) => set("enabled", v)} label="Boas-vindas ligadas" />
+            <Toggle checked={s.enabled} onChange={(v) => set("enabled", v)} label={K.ligada} />
           </div>
           <Campo label="Canal">
             {rec ? (
@@ -279,7 +332,7 @@ export function WelcomeEditor({ guildId }: { guildId: string }) {
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-dim">Variáveis</p>
             <ul className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-              {variaveis.map(([k, d]) => (
+              {variaveis(kind).map(([k, d]) => (
                 <li key={k} className="flex gap-2">
                   <code className="text-lime">{k}</code>
                   <span className="text-fog">{d}</span>
@@ -289,7 +342,8 @@ export function WelcomeEditor({ guildId }: { guildId: string }) {
           </div>
         </section>
 
-        {/* ── Cargo automático ── */}
+        {/* ── Cargo automático (só nas boas-vindas) ── */}
+        {kind === "welcome" && (
         <section aria-labelledby="bv-cargo" className="space-y-5">
           <div className="flex items-center justify-between gap-4 border-b border-tide/60 pb-3">
             <div>
@@ -298,7 +352,7 @@ export function WelcomeEditor({ guildId }: { guildId: string }) {
               </h2>
               <p className="text-sm text-fog">A MABEL dá este cargo para quem entrar. Se o servidor pede para aceitar as regras, o cargo vem depois de aceitar.</p>
             </div>
-            <Toggle checked={s.autoroleEnabled} onChange={(v) => set("autoroleEnabled", v)} label="Cargo automático ligado" />
+            <Toggle checked={Boolean(s.autoroleEnabled)} onChange={(v) => set("autoroleEnabled", v)} label="Cargo automático ligado" />
           </div>
           <Campo label="Cargo">
             {rec ? (
@@ -321,6 +375,7 @@ export function WelcomeEditor({ guildId }: { guildId: string }) {
             </p>
           )}
         </section>
+        )}
 
         {(status.kind === "erro" || status.kind === "conflito") && (
           <p role="alert" className="flex items-start gap-2 rounded border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-mist">
@@ -344,7 +399,7 @@ export function WelcomeEditor({ guildId }: { guildId: string }) {
           <button type="submit" disabled={status.kind === "saving" || !mudou} className="btn btn-primary min-h-11 px-6 disabled:opacity-40">
             {status.kind === "saving" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <CheckCircle2 className="h-4 w-4" aria-hidden />} Salvar
           </button>
-          <button type="button" disabled={!mudou || status.kind === "saving"} onClick={() => { setS(settingsDe(salvo)); setStatus({ kind: "idle" }); }} className="btn btn-ghost min-h-11 px-6 disabled:opacity-40">
+          <button type="button" disabled={!mudou || status.kind === "saving"} onClick={() => { setS(settingsDe(salvo, kind)); setStatus({ kind: "idle" }); }} className="btn btn-ghost min-h-11 px-6 disabled:opacity-40">
             <RotateCcw className="h-4 w-4" aria-hidden /> Desfazer mudanças
           </button>
         </div>
@@ -354,8 +409,8 @@ export function WelcomeEditor({ guildId }: { guildId: string }) {
         <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-dim">
           <UserPlus className="h-3.5 w-3.5" aria-hidden /> Prévia
         </p>
-        <p className="mb-3 text-sm text-fog">Como a mensagem aparece quando alguém entra. Nome e números são só exemplo.</p>
-        {s.enabled ? <Previa s={s} /> : <div className="rounded border border-dashed border-tide px-4 py-8 text-center text-sm text-fog">Boas-vindas desligadas: a MABEL não manda mensagem quando alguém entra.</div>}
+        <p className="mb-3 text-sm text-fog">{K.previa}</p>
+        {s.enabled ? <Previa s={s} /> : <div className="rounded border border-dashed border-tide px-4 py-8 text-center text-sm text-fog">{K.desligada}</div>}
         {s.enabled && !s.embedEnabled && !s.messageContent.trim() && <p className="mt-2 text-xs text-danger">Escreva o texto ou use o embed.</p>}
       </aside>
     </form>
