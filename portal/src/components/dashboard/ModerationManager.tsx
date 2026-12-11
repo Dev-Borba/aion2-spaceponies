@@ -271,21 +271,21 @@ function Regras({ base }: { base: string }) {
     setOcupado(r.id);
     const { id: _id, revision: _rev, ...dados } = r;
     const e = await enviar(r, { ...dados, enabled: !r.enabled });
-    if (e) setErro(e);
-    else setAviso(`A regra “${r.name}” foi ${r.enabled ? "desligada" : "ligada"}.`);
     setOcupado(null);
     await carregar();
+    if (e) setErro(e);
+    else setAviso(`A regra “${r.name}” foi ${r.enabled ? "desligada" : "ligada"}.`);
   };
 
   const excluir = async (r: RegraSalva) => {
     setOcupado(r.id);
     const res = await fetch(`${url}/${r.id}?revision=${r.revision}`, { method: "DELETE" }).catch(() => null);
     const d = await res?.json().catch(() => ({}));
-    if (!res?.ok) setErro(d?.error ?? "Não foi possível excluir.");
-    else setAviso(`A regra “${r.name}” foi excluída. Os casos que ela gerou continuam no histórico.`);
     setConfirmar(null);
     setOcupado(null);
     await carregar();
+    if (!res?.ok) setErro(d?.error ?? "Não foi possível excluir.");
+    else setAviso(`A regra “${r.name}” foi excluída. Os casos que ela gerou continuam no histórico.`);
   };
 
   if (editando)

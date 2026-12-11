@@ -159,11 +159,11 @@ export function EventLogsManager({ guildId }: { guildId: string }) {
     setOcupado(true);
     const r = await fetch(`${base}/${c.id}?revision=${c.revision}`, { method: "DELETE" }).catch(() => null);
     const res = await r?.json().catch(() => ({}));
-    if (!r?.ok) setErro(res?.error ?? "Não foi possível excluir.");
-    else setAviso(`“${c.name}” foi excluído. A MABEL para de registrar esses eventos em até 30 segundos.`);
     setConfirmar(null);
     setOcupado(false);
     await carregar();
+    if (!r?.ok) setErro(res?.error ?? "Não foi possível excluir.");
+    else setAviso(`“${c.name}” foi excluído. A MABEL para de registrar esses eventos em até 30 segundos.`);
   };
 
   if (editando)

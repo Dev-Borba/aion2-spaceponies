@@ -14,7 +14,7 @@ export function GuildAvatar({ g, size = 40 }: { g: GuildSummary; size?: number }
 }
 
 export function GuildPicker({ guilds, selected, basePath }: { guilds: GuildSummary[]; selected?: string; basePath: string }) {
-  if (guilds.length === 0) return <p className="text-sm text-fog">Você não administra nenhum servidor (permissão “Gerenciar Servidor”).</p>;
+  if (guilds.length === 0) return <p className="text-sm text-fog">Você não tem acesso a nenhum servidor (permissão “Gerenciar Servidor” ou um cargo com acesso ao painel).</p>;
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Selecionar servidor">
       {guilds.map((g) => (

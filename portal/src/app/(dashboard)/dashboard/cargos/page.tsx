@@ -26,7 +26,7 @@ export default async function CargosPage({ searchParams }: { searchParams: Promi
         <RolePanelsManager key={selected.id} guildId={selected.id} />
       ) : fixed ? (
         <p className="rounded border border-tide/60 px-4 py-3 text-sm text-fog">
-          Você precisa da permissão <strong className="text-mist">Gerenciar Servidor</strong> no Discord da SpacePonies para mexer nos cargos por botões.
+          Você precisa da permissão <strong className="text-mist">Gerenciar Servidor</strong> ou de um cargo com acesso ao painel no Discord da SpacePonies para mexer nos cargos por botões.
         </p>
       ) : (
         guilds.length > 0 && <p className="text-sm text-dim">Selecione um servidor.</p>

@@ -1,7 +1,8 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
-import { fetchGuilds, manageableGuilds, type DiscordGuild } from "./discord";
+import { fetchGuilds, type DiscordGuild } from "./discord";
+import { accessFor, type AccessLevel } from "./access";
 import { getSession, type Session } from "./session";
 
 export class HttpError extends Error {
@@ -10,17 +11,32 @@ export class HttpError extends Error {
   }
 }
 
-/** Garante sessão válida e permissão de Gerenciar Servidor na guild. */
-export async function requireGuildAccess(guildId: string): Promise<{ session: Session; guild: DiscordGuild }> {
+/**
+ * Garante sessão válida e acesso ao servidor: Gerenciar Servidor ("admin")
+ * ou um dos cargos com acesso ao site ("role"), conferido pelo bot.
+ */
+export async function requireGuildAccess(guildId: string): Promise<{ session: Session; guild: DiscordGuild; access: AccessLevel }> {
   if (!/^\d{5,25}$/.test(guildId)) throw new HttpError(400, "guildId inválido");
   const session = await getSession();
   if (!session) throw new HttpError(401, "Não autenticado");
-  const guilds = await manageableGuilds(session.accessToken).catch(() => {
+  const guilds = await fetchGuilds(session.accessToken).catch(() => {
     throw new HttpError(502, "Falha ao consultar o Discord");
   });
   const guild = guilds.find((g) => g.id === guildId);
-  if (!guild) throw new HttpError(403, "Sem permissão neste servidor");
-  return { session, guild };
+  const access = guild
+    ? await accessFor(session.user.id, guild).catch(() => {
+        throw new HttpError(502, "Falha ao consultar o Discord");
+      })
+    : null;
+  if (!guild || !access) throw new HttpError(403, "Sem permissão neste servidor");
+  return { session, guild, access };
+}
+
+/** Só quem tem Gerenciar Servidor (para mudar quem tem acesso ao site). */
+export async function requireGuildAdmin(guildId: string) {
+  const r = await requireGuildAccess(guildId);
+  if (r.access !== "admin") throw new HttpError(403, "Só quem tem Gerenciar Servidor pode mudar quem tem acesso ao site.");
+  return r;
 }
 
 /** Garante sessão válida e, se SPACEPONIES_GUILD_ID estiver configurado, que o usuário é membro do servidor. */

@@ -17,7 +17,7 @@ function Lista({ guilds }: { guilds: GuildSummary[] }) {
               <span className="truncate">{g.name}</span>
               {g.botIn && <span className="shrink-0 rounded bg-lime/15 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-lime">MABEL está aqui</span>}
             </p>
-            <p className="text-xs text-dim">{g.owner ? "Proprietário" : "Administrador"} · ID {g.id}</p>
+            <p className="text-xs text-dim">{g.owner ? "Proprietário" : g.access === "role" ? "Acesso por cargo" : "Administrador"} · ID {g.id}</p>
           </div>
           <div className="flex gap-2">
             {site.inviteUrl && g.botIn === false && (
@@ -55,7 +55,7 @@ export default async function ServersPage() {
   const sem = guilds.filter((g) => !g.botIn);
   return (
     <>
-      <DashboardHeading title="Meus servidores" description="Servidores onde você tem a permissão Gerenciar Servidor." />
+      <DashboardHeading title="Meus servidores" description="Servidores onde você tem a permissão Gerenciar Servidor ou um cargo com acesso ao painel." />
       {error && <p role="alert" className="mb-6 rounded border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-mist">{error}</p>}
       {guilds.length === 0 ? (
         !error && <p className="rounded border border-tide/60 p-6 text-sm text-fog">Nenhum servidor gerenciável encontrado.</p>
