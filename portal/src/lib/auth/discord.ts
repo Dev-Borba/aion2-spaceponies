@@ -106,3 +106,29 @@ export async function botTopRolePosition(guildId: string) {
   const [member, roles] = await Promise.all([botApi<{ roles: string[] }>(`/guilds/${guildId}/members/${me.id}`), botApi<GuildRole[]>(`/guilds/${guildId}/roles`)]);
   return Math.max(0, ...roles.filter((r) => member.roles.includes(r.id)).map((r) => r.position));
 }
+
+/** Erro do Discord ao escrever com o token do bot (status e código da API). */
+export class DiscordWriteError extends Error {
+  constructor(
+    public status: number,
+    public code: number | null,
+  ) {
+    super(`discord ${status}${code ? ` (${code})` : ""}`);
+  }
+}
+
+/** Escrita com o token do BOT (somente servidor): enviar, editar e apagar mensagens. */
+export async function botWrite<T = unknown>(method: "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T | null> {
+  if (!env.DISCORD_BOT_TOKEN) throw new Error("DISCORD_BOT_TOKEN não configurado");
+  const res = await fetch(`${API}${path}`, {
+    method,
+    headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const err = (await res.json().catch(() => null)) as { code?: number } | null;
+    throw new DiscordWriteError(res.status, err?.code ?? null);
+  }
+  return res.status === 204 ? null : ((await res.json()) as T);
+}

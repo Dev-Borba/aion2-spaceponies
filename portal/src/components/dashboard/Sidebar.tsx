@@ -29,7 +29,7 @@ export const dashboardNav = [
   { group: "Servidor", items: [
     { href: "/dashboard/modules/notifications", label: "Notificações", icon: BellRing },
     { href: "/dashboard/modules/channels", label: "Canais", icon: Hash },
-    { href: "/dashboard/modules/roles", label: "Cargos", icon: Users },
+    { href: "/dashboard/cargos", label: "Cargos por botões", icon: Users },
     { href: "/dashboard/modules/permissions", label: "Permissões", icon: KeyRound },
     { href: "/dashboard/modules/moderation", label: "Moderação", icon: Shield },
     { href: "/dashboard/modules/tickets", label: "Tickets", icon: Ticket },

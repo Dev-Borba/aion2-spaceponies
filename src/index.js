@@ -30,6 +30,8 @@ import {
 
 import { handleLeaveMember } from './modules/discord/leave/leave-members.js';
 
+import { handleRolePanelButton } from './modules/discord/roles/role-panel-buttons.js';
+
 import { tick } from './modules/aion2/events/alerts.js';
 import { startShugoJobs } from './modules/aion2/shugo/shugo-jobs.js';
 
@@ -110,6 +112,9 @@ client.once(Events.ClientReady, () => {
 
 async function processInteraction(interaction) {
   try {
+    // Botões dos painéis de cargos publicados pelo site.
+    if (await handleRolePanelButton(interaction, db)) return;
+
     if ((interaction.isButton() || interaction.isModalSubmit() || interaction.isStringSelectMenu()) &&
         interaction.customId.startsWith('sgedit:')) {
       return await interagirRascunho(interaction, db);

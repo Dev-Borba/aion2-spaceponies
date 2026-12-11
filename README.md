@@ -37,12 +37,12 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 - **Sorteios**: editor completo no Discord e no site, que valida os participantes e mostra quantos estão concorrendo.
 - **Respostas automáticas** para as perguntas que mais aparecem, criadas e testadas pelo site.
 - **Boas-vindas, despedidas e cargo automático**: quem entra recebe uma mensagem no canal escolhido e, se a administração quiser, um cargo; quem sai ganha uma despedida.
+- **Cargos por botões**: mensagens com até cinco botões; cada membro clica e ganha o cargo (ou tira, se a administração deixar). Dá para limitar a um cargo só por painel.
 - **Painel da SpacePonies**: uma mensagem fixa no canal com atalhos para a agenda e o status dos alertas.
 
 ## Em construção
 
 - configuração de tudo pelo site;
-- cargos por botões;
 - tickets de atendimento;
 - advertências e histórico de casos (`/advertir` e `/casos`);
 - anúncios e registros do servidor.

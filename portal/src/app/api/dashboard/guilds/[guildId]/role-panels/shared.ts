@@ -1,0 +1,40 @@
+import "server-only";
+import { HttpError } from "@/lib/auth/guard";
+import { botTopRolePosition, guildEmojis, guildResources } from "@/lib/auth/discord";
+import { env } from "@/lib/env";
+import type { PanelInput } from "@/lib/data/role-panels";
+
+export function assertBotGuild(guildId: string) {
+  if (env.SPACEPONIES_GUILD_ID && guildId !== env.SPACEPONIES_GUILD_ID) throw new HttpError(400, "A MABEL só publica painéis no servidor da SpacePonies.");
+}
+
+export const idValido = (id: string) => {
+  if (!/^[1-9]\d{0,17}$/.test(id)) throw new HttpError(400, "Painel inválido.");
+  return id;
+};
+
+/** Canais, cargos (com quais a MABEL consegue dar) e emojis, lidos com o token do bot. Sem token: null. */
+export async function recursos(guildId: string) {
+  if (!env.DISCORD_BOT_TOKEN) return null;
+  const [res, topo, emojis] = await Promise.all([guildResources(guildId), botTopRolePosition(guildId).catch(() => null), guildEmojis(guildId).catch(() => [])]);
+  return {
+    channels: res.channels.map(({ id, name }) => ({ id, name })),
+    roles: res.roles.map(({ id, name, color, position }) => ({ id, name, color, assignable: topo === null ? true : position < topo })),
+    emojis,
+  };
+}
+
+/** Confere canal e cargos contra o servidor real. */
+export async function conferirNoServidor(guildId: string, p: PanelInput) {
+  const r = await recursos(guildId).catch(() => {
+    throw new HttpError(502, "Não consegui ler os canais e cargos do servidor. Confira se a MABEL está nele.");
+  });
+  if (!r) return null;
+  if (p.publishChannelId && !r.channels.some((c) => c.id === p.publishChannelId)) throw new HttpError(422, "Escolha um canal de texto deste servidor.");
+  for (const [i, o] of p.options.entries()) {
+    const role = r.roles.find((x) => x.id === o.roleId);
+    if (!role) throw new HttpError(422, `Botão ${i + 1}: escolha um cargo deste servidor.`);
+    if (!role.assignable) throw new HttpError(422, `Botão ${i + 1}: a MABEL não consegue dar o cargo “${role.name}”, porque ele está acima do cargo dela. Suba o cargo da MABEL nas configurações do servidor.`);
+  }
+  return r.emojis.map((e) => e.id);
+}

@@ -45,6 +45,7 @@ A administração entra com a conta do Discord e pode:
 - cuidar das **respostas automáticas**: gatilho, canal, texto, intervalo por pessoa, ligar e desligar, e testar uma mensagem antes de valer;
 - ajustar as **boas-vindas**: canal, texto, embed com prévia e o cargo automático para quem entra;
 - ajustar as **despedidas**: canal, texto e embed com prévia para quem sai;
+- montar os **cargos por botões**: mensagem com prévia, até cinco botões com cargo, emoji e cor, publicar, atualizar e tirar do canal;
 - acompanhar o **status** da MABEL.
 
 Toda mudança fica registrada, com quem fez e quando.
@@ -61,7 +62,7 @@ Toda mudança fica registrada, com quem fez e quando.
 
 | Área | Situação |
 | --- | --- |
-| Dashboard completo: tickets e cargos por botões | Em construção |
+| Dashboard completo: tickets | Em construção |
 | Database de itens, NPCs e monstros | Aguardando autorização para usar dados do jogo |
 | Mapa interativo | Por enquanto é só uma demonstração, com regiões de exemplo |
 | Personagens de todo o jogo | Aguardando autorização para usar dados do jogo |

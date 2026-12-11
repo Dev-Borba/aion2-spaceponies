@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 const modules: Record<string, { title: string; description: string; planned: string[] }> = {
   notifications: { title: "Notificações", description: "Preferências gerais de avisos enviados pela MABEL.", planned: ["Silenciar em horários definidos", "Resumo diário de eventos", "Canal padrão de avisos"] },
   channels: { title: "Canais", description: "Gerenciamento de canais do servidor.", planned: ["Canais temporários", "Modelos de categorias", "Sincronização de permissões"] },
-  roles: { title: "Cargos", description: "Gerenciamento e atribuição de cargos.", planned: ["Autorole na entrada", "Cargos por reação/botão", "Cargos temporários"] },
+  roles: { title: "Cargos", description: "Gerenciamento e atribuição de cargos.", planned: ["Cargos temporários"] },
   permissions: { title: "Permissões", description: "Quem pode usar cada comando e configurar a MABEL.", planned: ["Permissões por comando", "Cargos com acesso ao dashboard"] },
   moderation: { title: "Moderação", description: "Ferramentas de moderação automática e manual.", planned: ["Castigos e banimentos", "Filtro de palavras e links", "Histórico de infrações"] },
   tickets: { title: "Tickets", description: "Atendimento privado entre membros e staff.", planned: ["Categorias de ticket", "Transcrições", "Fechamento automático"] },
