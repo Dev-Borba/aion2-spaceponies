@@ -98,6 +98,8 @@ export async function guildResources(guildId: string) {
     channels: channels.filter((c) => c.type === 0 || c.type === 5).sort((a, b) => a.position - b.position),
     // 4 = categoria (onde ficam os canais dos tickets)
     categories: channels.filter((c) => c.type === 4).sort((a, b) => a.position - b.position),
+    // 2 = voz (salas temporárias)
+    voices: channels.filter((c) => c.type === 2).sort((a, b) => a.position - b.position),
     roles: roles.filter((r) => !r.managed && r.name !== "@everyone").sort((a, b) => b.position - a.position),
   };
 }

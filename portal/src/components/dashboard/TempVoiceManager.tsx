@@ -1,0 +1,369 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AlertCircle, CheckCircle2, Loader2, Pencil, Plus, Trash2, Volume2, X } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+type Dados = { hubChannelId: string; categoryId: string | null; nameTemplate: string; userLimit: number; enabled: boolean };
+type Config = Dados & { id: string; revision: number };
+type Voz = { id: string; name: string; parentId: string | null };
+type Item = { id: string; name: string };
+type Sala = { channelId: string; ownerId: string; configId: string | null; createdAt: string };
+
+const novo = (): Dados => ({ hubChannelId: "", categoryId: null, nameTemplate: "Sala de {nome}", userLimit: 0, enabled: true });
+const exemplo = (t: string) => t.replace(/\{nome\}/gi, "Ana").trim().slice(0, 100) || "Sala de Ana";
+
+const Aviso = ({ tipo, children, onClose }: { tipo: "ok" | "erro"; children: React.ReactNode; onClose?: () => void }) => (
+  <p role={tipo === "ok" ? "status" : "alert"} className={cn("flex items-start gap-2 rounded border px-4 py-3 text-sm text-mist", tipo === "ok" ? "border-lime/40 bg-lime/10" : "border-danger/40 bg-danger/10")}>
+    {tipo === "ok" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lime" aria-hidden /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden />}
+    <span className="flex-1">{children}</span>
+    {onClose && (
+      <button type="button" aria-label="Fechar aviso" onClick={onClose} className="text-fog hover:text-mist">
+        <X className="h-4 w-4" aria-hidden />
+      </button>
+    )}
+  </p>
+);
+
+function Editor({
+  inicial,
+  vozes,
+  categorias,
+  usados,
+  base,
+  onCriado,
+  onCancel,
+  onSave,
+}: {
+  inicial: Dados;
+  vozes: Voz[] | null;
+  categorias: Item[] | null;
+  usados: Set<string>;
+  base: string;
+  onCriado: (v: Voz) => void;
+  onCancel: () => void;
+  onSave: (d: Dados) => Promise<string | null>;
+}) {
+  const [d, setD] = useState(inicial);
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [criando, setCriando] = useState<{ name: string; categoryId: string | null } | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const nomeCat = new Map((categorias ?? []).map((c) => [c.id, c.name]));
+
+  const criarCanal = async () => {
+    if (!criando) return;
+    setOcupado(true);
+    const r = await fetch(`${base}/hub`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(criando) }).catch(() => null);
+    const res = await r?.json().catch(() => ({}));
+    setOcupado(false);
+    if (!r?.ok) {
+      setErro(res?.error ?? "Não foi possível criar o canal.");
+      return;
+    }
+    onCriado(res.channel);
+    setD((x) => ({ ...x, hubChannelId: res.channel.id }));
+    setCriando(null);
+    setErro(null);
+  };
+
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setSalvando(true);
+        setErro(await onSave(d));
+        setSalvando(false);
+      }}
+      className="max-w-2xl space-y-7"
+    >
+      <div>
+        <span className="text-sm font-medium text-mist">Canal de criar sala</span>
+        <span className="mt-0.5 block text-xs text-dim">Canal de voz onde a pessoa entra para ganhar a própria sala.</span>
+        {vozes ? (
+          <select aria-label="Canal de criar sala" required className="input mt-1.5" value={d.hubChannelId} onChange={(e) => setD({ ...d, hubChannelId: e.target.value })}>
+            <option value="">Escolha um canal de voz…</option>
+            {vozes
+              .filter((v) => v.id === d.hubChannelId || !usados.has(v.id))
+              .map((v) => (
+                <option key={v.id} value={v.id}>
+                  🔊 {v.name}
+                  {v.parentId && nomeCat.get(v.parentId) ? ` (${nomeCat.get(v.parentId)})` : ""}
+                </option>
+              ))}
+          </select>
+        ) : (
+          <input aria-label="Canal de criar sala" required className="input mt-1.5 font-mono" inputMode="numeric" placeholder="ID do canal de voz" value={d.hubChannelId} onChange={(e) => setD({ ...d, hubChannelId: e.target.value.replace(/\D/g, "") })} />
+        )}
+        {criando ? (
+          <div className="mt-3 space-y-3 rounded border border-tide/60 p-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <span className="text-xs text-dim">Nome do canal novo</span>
+                <input className="input mt-1" maxLength={100} value={criando.name} onChange={(e) => setCriando({ ...criando, name: e.target.value })} />
+              </label>
+              <label className="block">
+                <span className="text-xs text-dim">Categoria</span>
+                <select className="input mt-1" value={criando.categoryId ?? ""} onChange={(e) => setCriando({ ...criando, categoryId: e.target.value || null })}>
+                  <option value="">Sem categoria</option>
+                  {(categorias ?? []).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="flex gap-2">
+              <button type="button" disabled={ocupado || !criando.name.trim()} onClick={() => void criarCanal()} className="btn btn-primary min-h-9 px-4 text-sm disabled:opacity-40">
+                {ocupado ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : "Criar no Discord"}
+              </button>
+              <button type="button" onClick={() => setCriando(null)} className="btn btn-ghost min-h-9 px-4 text-sm">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        ) : (
+          vozes && (
+            <button type="button" onClick={() => setCriando({ name: "➕ Criar sala", categoryId: d.categoryId })} className="mt-2 text-xs font-medium text-lime hover:underline">
+              Ou criar um canal novo para isso
+            </button>
+          )
+        )}
+      </div>
+
+      <label className="block">
+        <span className="text-sm font-medium text-mist">Categoria das salas</span>
+        <select className="input mt-1.5" value={d.categoryId ?? ""} onChange={(e) => setD({ ...d, categoryId: e.target.value || null })}>
+          <option value="">A mesma do canal de criar sala</option>
+          {(categorias ?? []).map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <span className="mt-1 block text-xs text-dim">As salas copiam as permissões da categoria; quem cria pode renomear, mudar o limite e mover pessoas na própria sala.</span>
+      </label>
+
+      <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
+        <label className="block">
+          <span className="text-sm font-medium text-mist">Nome das salas</span>
+          <input className="input mt-1.5" required maxLength={90} value={d.nameTemplate} onChange={(e) => setD({ ...d, nameTemplate: e.target.value })} />
+          <span className="mt-1 block text-xs text-dim">
+            Use <code className="text-fog">{"{nome}"}</code> para o nome de quem criou. Exemplo: <span className="text-fog">🔊 {exemplo(d.nameTemplate)}</span>
+          </span>
+        </label>
+        <label className="block">
+          <span className="text-sm font-medium text-mist">Limite de pessoas</span>
+          <input className="input mt-1.5" type="number" min={0} max={99} required value={d.userLimit} onChange={(e) => setD({ ...d, userLimit: e.target.value === "" ? 0 : Number(e.target.value) })} />
+          <span className="mt-1 block text-xs text-dim">0 = sem limite</span>
+        </label>
+      </div>
+
+      <label className="flex items-center gap-3 text-sm text-mist">
+        <input type="checkbox" className="h-4 w-4 accent-lime" checked={d.enabled} onChange={(e) => setD({ ...d, enabled: e.target.checked })} /> Ligado
+      </label>
+
+      {erro && <Aviso tipo="erro">{erro}</Aviso>}
+      <div className="flex flex-wrap gap-3 border-t border-tide/60 pt-5">
+        <button type="submit" disabled={salvando} className="btn btn-primary min-h-11 px-6 disabled:opacity-40">
+          {salvando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <CheckCircle2 className="h-4 w-4" aria-hidden />} Salvar
+        </button>
+        <button type="button" disabled={salvando} onClick={onCancel} className="btn btn-ghost min-h-11 px-6">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function TempVoiceManager({ guildId }: { guildId: string }) {
+  const base = `/api/dashboard/guilds/${guildId}/temp-voice`;
+  const [lista, setLista] = useState<Config[] | null>(null);
+  const [salas, setSalas] = useState<Sala[]>([]);
+  const [nomes, setNomes] = useState<Record<string, string>>({});
+  const [vozes, setVozes] = useState<Voz[] | null>(null);
+  const [categorias, setCategorias] = useState<Item[] | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [editando, setEditando] = useState<Config | "novo" | null>(null);
+  const [confirmar, setConfirmar] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState<string | null>(null);
+
+  const nomeVoz = useMemo(() => new Map((vozes ?? []).map((v) => [v.id, v.name])), [vozes]);
+  const nomeCat = useMemo(() => new Map((categorias ?? []).map((c) => [c.id, c.name])), [categorias]);
+
+  const carregar = useCallback(async () => {
+    try {
+      const r = await fetch(base, { cache: "no-store" });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error ?? "Não foi possível carregar as salas.");
+      setLista(d.configs);
+      setSalas(d.rooms);
+      setNomes(d.names ?? {});
+      setVozes(d.voices);
+      setCategorias(d.categories);
+      setErro(null);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível carregar as salas.");
+    }
+  }, [base]);
+  useEffect(() => {
+    void carregar();
+  }, [carregar]);
+
+  const enviar = async (atual: Config | null, d: Dados) => {
+    const r = await fetch(atual ? `${base}/${atual.id}` : base, {
+      method: atual ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(atual ? { expectedRevision: atual.revision, settings: d } : d),
+    }).catch(() => null);
+    const res = await r?.json().catch(() => ({}));
+    return r?.ok ? null : { erro: (res?.error as string) ?? "Não foi possível salvar.", status: r?.status };
+  };
+
+  const salvar = async (d: Dados) => {
+    const atual = editando && editando !== "novo" ? editando : null;
+    const falha = await enviar(atual, d);
+    if (falha) {
+      if (falha.status === 409) void carregar();
+      return falha.erro;
+    }
+    setEditando(null);
+    await carregar();
+    setAviso(`Salvo. Quem entrar em 🔊 ${nomeVoz.get(d.hubChannelId) ?? "canal escolhido"} ganha uma sala (vale em até 30 segundos).`);
+    return null;
+  };
+
+  const alternar = async (c: Config) => {
+    setOcupado(c.id);
+    const { id: _id, revision: _rev, ...dados } = c;
+    const falha = await enviar(c, { ...dados, enabled: !c.enabled });
+    setOcupado(null);
+    await carregar();
+    if (falha) setErro(falha.erro);
+    else setAviso(c.enabled ? "Desligado. As salas que já estão abertas somem quando esvaziarem." : "Ligado.");
+  };
+
+  const excluir = async (c: Config) => {
+    setOcupado(c.id);
+    const r = await fetch(`${base}/${c.id}?revision=${c.revision}`, { method: "DELETE" }).catch(() => null);
+    const res = await r?.json().catch(() => ({}));
+    setConfirmar(null);
+    setOcupado(null);
+    await carregar();
+    if (!r?.ok) setErro(res?.error ?? "Não foi possível excluir.");
+    else setAviso("Configuração excluída. O canal de criar sala continua no Discord; as salas abertas somem quando esvaziarem.");
+  };
+
+  if (editando)
+    return (
+      <div>
+        <h2 className="mb-6 text-lg font-semibold text-mist">{editando === "novo" ? "Novo canal de criar sala" : "Editar salas temporárias"}</h2>
+        <Editor
+          key={editando === "novo" ? "novo" : `${editando.id}-${editando.revision}`}
+          inicial={editando === "novo" ? novo() : editando}
+          vozes={vozes}
+          categorias={categorias}
+          usados={new Set([...(lista ?? []).map((c) => c.hubChannelId), ...salas.map((s) => s.channelId)])}
+          base={base}
+          onCriado={(v) => setVozes((x) => [...(x ?? []), v])}
+          onCancel={() => setEditando(null)}
+          onSave={salvar}
+        />
+      </div>
+    );
+
+  return (
+    <div className="space-y-6">
+      {aviso && (
+        <Aviso tipo="ok" onClose={() => setAviso(null)}>
+          {aviso}
+        </Aviso>
+      )}
+      {erro && <Aviso tipo="erro">{erro}</Aviso>}
+      <div className="flex justify-end">
+        <button type="button" disabled={!lista} onClick={() => { setAviso(null); setEditando("novo"); }} className="btn btn-primary min-h-10 px-4 text-sm disabled:opacity-40">
+          <Plus className="h-4 w-4" aria-hidden /> Novo canal de criar sala
+        </button>
+      </div>
+
+      {!lista ? (
+        !erro && (
+          <p className="flex items-center gap-2 text-sm text-fog">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Carregando…
+          </p>
+        )
+      ) : lista.length ? (
+        <ul className="divide-y divide-tide/60 border-y border-tide/60">
+          {lista.map((c) => {
+            const abertas = salas.filter((s) => s.configId === c.id).length;
+            return (
+              <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
+                <div className="min-w-0 flex-1 basis-64">
+                  <p className="flex flex-wrap items-center gap-2 font-medium text-mist">
+                    🔊 {nomeVoz.get(c.hubChannelId) ?? "canal removido"}
+                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", c.enabled ? "bg-lime/15 text-lime" : "bg-night text-dim")}>{c.enabled ? "Ligado" : "Desligado"}</span>
+                  </p>
+                  <p className="mt-1 text-xs text-fog">
+                    Salas “{exemplo(c.nameTemplate)}” {c.categoryId ? `em ${nomeCat.get(c.categoryId) ?? "categoria removida"}` : "na mesma categoria"} · {c.userLimit ? `até ${c.userLimit} pessoas` : "sem limite de pessoas"}
+                  </p>
+                  {abertas > 0 && <p className="mt-0.5 text-xs text-dim">{abertas} {abertas === 1 ? "sala aberta" : "salas abertas"} agora</p>}
+                  {vozes && !nomeVoz.has(c.hubChannelId) && <p className="mt-1 text-xs text-danger">O canal de criar sala foi apagado no Discord. Edite e escolha outro.</p>}
+                </div>
+                <div className="flex items-center gap-1">
+                  {confirmar === c.id ? (
+                    <>
+                      <span className="mr-1 text-xs text-danger">Excluir?</span>
+                      <button type="button" disabled={ocupado === c.id} onClick={() => void excluir(c)} className="min-h-9 rounded bg-danger/90 px-3 text-sm font-medium text-white hover:bg-danger disabled:opacity-50">
+                        {ocupado === c.id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : "Confirmar"}
+                      </button>
+                      <button type="button" onClick={() => setConfirmar(null)} className="min-h-9 rounded px-3 text-sm text-fog hover:bg-night">
+                        Cancelar
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button type="button" disabled={ocupado === c.id} onClick={() => void alternar(c)} className="min-h-9 rounded px-3 text-sm text-fog hover:bg-night hover:text-mist disabled:opacity-50">
+                        {ocupado === c.id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : c.enabled ? "Desligar" : "Ligar"}
+                      </button>
+                      <button type="button" aria-label="Editar" onClick={() => { setAviso(null); setEditando(c); }} className="flex h-9 w-9 items-center justify-center rounded text-fog hover:bg-night hover:text-mist">
+                        <Pencil className="h-4 w-4" aria-hidden />
+                      </button>
+                      <button type="button" aria-label="Excluir" onClick={() => setConfirmar(c.id)} className="flex h-9 w-9 items-center justify-center rounded text-fog hover:bg-night hover:text-danger">
+                        <Trash2 className="h-4 w-4" aria-hidden />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="rounded border border-dashed border-tide px-4 py-8 text-center text-sm text-fog">Nenhum canal de criar sala ainda. Use “Novo canal de criar sala” para escolher um canal de voz (ou criar um).</p>
+      )}
+
+      {salas.length > 0 && (
+        <section>
+          <h2 className="text-sm font-semibold text-mist">Salas abertas agora</h2>
+          <ul className="mt-2 divide-y divide-tide/40 rounded border border-tide/60">
+            {salas.map((s) => (
+              <li key={s.channelId} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
+                <Volume2 className="h-4 w-4 text-fog" aria-hidden />
+                <span className="text-mist">{nomeVoz.get(s.channelId) ?? "sala"}</span>
+                <span className="text-xs text-dim">
+                  de {nomes[s.ownerId] ?? `usuário ${s.ownerId}`} · desde {new Date(s.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <p className="max-w-2xl text-xs leading-relaxed text-dim">
+        A MABEL precisa de <strong className="text-fog">Gerenciar canais</strong> e <strong className="text-fog">Mover membros</strong> na categoria das salas. Cada sala é apagada quando a última pessoa sai, inclusive se a MABEL estava desligada nessa hora.
+      </p>
+    </div>
+  );
+}

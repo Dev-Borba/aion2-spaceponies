@@ -41,6 +41,7 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 - **Tickets de atendimento**: o membro clica no botão do painel e a MABEL abre um canal privado com ele e a equipe. Fechar tira o acesso de quem abriu e guarda o histórico; a equipe pode reabrir ou apagar o canal.
 - **Registros do servidor (logs)**: entradas, saídas, banimentos, expulsões, castigos, mensagens editadas e apagadas, cargos, canais, voz, emojis e mudanças no servidor, cada tipo no canal que a administração escolher.
 - **Moderação automática**: regras contra convites, links externos, menções em massa e excesso de mensagens, que apagam, advertem ou aplicam castigo temporário. A equipe nunca é afetada, e cada advertência ou castigo vira um caso no histórico.
+- **Salas de voz temporárias**: quem entra no canal de criar sala ganha uma sala de voz própria, que a MABEL apaga quando fica vazia.
 - **Painel da SpacePonies**: uma mensagem fixa no canal com atalhos para a agenda e o status dos alertas.
 
 ## Em construção

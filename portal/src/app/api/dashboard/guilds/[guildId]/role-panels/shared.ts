@@ -21,6 +21,7 @@ export async function recursos(guildId: string) {
   return {
     channels: res.channels.map(({ id, name }) => ({ id, name })),
     categories: res.categories.map(({ id, name }) => ({ id, name })),
+    voices: res.voices.map(({ id, name, parent_id }) => ({ id, name, parentId: parent_id })),
     roles: res.roles.map(({ id, name, color, position }) => ({ id, name, color, assignable: topo === null ? true : position < topo })),
     emojis,
   };

@@ -50,6 +50,7 @@ A administração entra com a conta do Discord e pode:
 - escolher os **registros do servidor**: quais dos 28 tipos de evento a MABEL anota e em qual canal;
 - cuidar da **moderação**: regras automáticas (convites, links, menções e excesso de mensagens) e o histórico de advertências e castigos, com revogação de advertências;
 - escolher **quais cargos têm acesso ao painel**, além de quem já tem Gerenciar Servidor (só a administração muda essa lista);
+- configurar as **salas de voz temporárias**: o canal de criar sala (pode ser criado pelo próprio site), a categoria, o nome e o limite de pessoas, e ver as salas abertas;
 - acompanhar o **status** da MABEL.
 
 Toda mudança fica registrada, com quem fez e quando.
@@ -66,7 +67,7 @@ Toda mudança fica registrada, com quem fez e quando.
 
 | Área | Situação |
 | --- | --- |
-| Dashboard: canais de voz temporários, avisos e anúncios | Em construção |
+| Dashboard: avisos e anúncios | Em construção |
 | Database de itens, NPCs e monstros | Aguardando autorização para usar dados do jogo |
 | Mapa interativo | Por enquanto é só uma demonstração, com regiões de exemplo |
 | Personagens de todo o jogo | Aguardando autorização para usar dados do jogo |

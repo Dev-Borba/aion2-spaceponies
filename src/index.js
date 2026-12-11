@@ -36,6 +36,8 @@ import { registerEventLogs } from './modules/discord/event-logs/event-log-runtim
 
 import { createModerationHandler } from './modules/discord/moderation/moderation-runtime.js';
 
+import { registerTempVoice } from './modules/discord/temp-voice/temp-voice-runtime.js';
+
 import {
   handleTicketButton,
   handleTicketChannelDelete,
@@ -380,6 +382,7 @@ client.on(
 
 // Registros do servidor (entradas, saídas, mensagens, cargos, canais, voz...).
 registerEventLogs(client, db);
+registerTempVoice(client, db);
 
 client.on(Events.ChannelDelete, (channel) => {
   handleTicketChannelDelete(db, channel).catch((error) => {
