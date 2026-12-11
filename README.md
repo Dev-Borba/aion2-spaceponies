@@ -41,7 +41,7 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 - **Tickets de atendimento**: o membro clica no botão do painel e a MABEL abre um canal privado com ele e a equipe. Fechar tira o acesso de quem abriu e guarda o histórico; a equipe pode reabrir ou apagar o canal.
 - **Registros do servidor (logs)**: entradas, saídas, banimentos, expulsões, castigos, mensagens editadas e apagadas, cargos, canais, voz, emojis e mudanças no servidor, cada tipo no canal que a administração escolher.
 - **Moderação automática**: regras contra convites, links externos, menções em massa e excesso de mensagens, que apagam, advertem ou aplicam castigo temporário. A equipe nunca é afetada, e cada advertência ou castigo vira um caso no histórico.
-- **Salas de voz temporárias**: quem entra no canal de criar sala, clica em **Criar sala** no painel ou usa `/sala criar` ganha uma sala de voz própria, que a MABEL apaga quando fica vazia. O dono controla a sala pelos botões ou pelo `/sala` (trancar, esconder, nome, limite, permitir, bloquear, passar ou pegar a sala).
+- **Salas de voz temporárias**: quem entra no canal de criar sala, clica em **Criar sala** no painel ou usa `/sala criar` ganha uma sala de voz própria, que a MABEL apaga quando fica vazia. O dono controla a sala pelos botões ou pelo `/sala` (trancar, esconder, nome, limite, permitir, bloquear, passar ou pegar a sala). A administração monta as salas pelo site ou pelo `/configurar`, em três tipos: **padrão**, **clonar** (a sala copia o canal de criar) e **dinâmico** (sempre fica uma sala vazia na categoria; quem entra vira dono). O nome das salas aceita `{nome}`, `{seq}`, `{animal}` e `{cor}`.
 - **Anúncios**: a administração escreve o anúncio no site, vê a prévia, escolhe o canal e se menciona um cargo ou @everyone, e manda na hora ou agenda para um dia e hora. Dá para editar depois de publicado, tirar do Discord ou duplicar.
 - **Avisos para a administração**: quando a MABEL não consegue fazer algo (falta de permissão, canal apagado que estava em uso, mensagem ou alerta que não foi enviado), ela avisa no canal escolhido e guarda o histórico no site.
 - **Painel da SpacePonies**: uma mensagem fixa no canal com atalhos para a agenda e o status dos alertas.
@@ -68,6 +68,7 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 | `/advertir` | moderação | Registra uma advertência para um membro |
 | `/casos` | moderação | Lista, consulta e revoga casos de moderação |
 | `/sala` | todos | Cria a sua sala de voz e controla quem entra, o nome e o limite |
+| `/configurar` | Gerenciar servidor | Monta as salas de voz: padrao, clonar, dinamico, predefinido, sequencia, config, listar e remover |
 
 ---
 

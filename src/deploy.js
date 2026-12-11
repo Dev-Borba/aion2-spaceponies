@@ -13,6 +13,7 @@ import { shugoCommand } from './commands/shugo-definition.js';
 import { ptCommand } from './commands/pt-definition.js';
 import { moderationCaseCommands } from './commands/moderation-case-definition.js';
 import { salaCommand } from './commands/sala-definition.js';
+import { configurarCommand } from './commands/configurar-definition.js';
 
 const cfg = config();
 
@@ -29,6 +30,7 @@ async function publishCommands() {
     sorteioCommand,
     ...moderationCaseCommands,
     salaCommand,
+    configurarCommand,
   ];
 
   const globalNames = new Set();

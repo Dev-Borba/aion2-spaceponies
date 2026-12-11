@@ -6,6 +6,7 @@ import {
 import { avisarAdmin } from '../notices/notices.js';
 import {
   AvisoSala,
+  baseDaSala,
   criarSalaPedida,
   salaDe,
   salaDoDono,
@@ -102,13 +103,13 @@ async function refazer(guild, channel, estado, membros = new Map(), motivo = 'Co
     lista.set(o.id, { id: o.id, type: o.type, allow: o.allow.bitfield, deny: o.deny.bitfield });
   }
 
-  // Cargos: Ver e Conectar voltam a ser os da categoria.
+  // Cargos: Ver e Conectar voltam a ser os da categoria (ou do canal de criar, no tipo clonar).
   for (const o of lista.values()) {
     if (o.type !== OverwriteType.Role) continue;
     o.allow &= ~VER_ENTRAR;
     o.deny &= ~VER_ENTRAR;
   }
-  for (const o of channel.parent?.permissionOverwrites.cache.values() ?? []) {
+  for (const o of baseDaSala(guild, channel)?.permissionOverwrites.cache.values() ?? []) {
     if (o.type !== OverwriteType.Role) continue;
     const r = lista.get(o.id) ?? { id: o.id, type: OverwriteType.Role, allow: 0n, deny: 0n };
     r.allow |= o.allow.bitfield & VER_ENTRAR;
@@ -283,11 +284,9 @@ async function permitirOuBloquear(db, guild, member, channelId, acao, ids) {
 
 async function passarSala(db, guild, channel, sala, novoDono, motivo) {
   const antigo = sala.ownerId;
-  const membros = new Map([
-    // O dono antigo continua podendo entrar, mas sem controlar a sala.
-    [antigo, (o) => ({ ...o, allow: (o.allow & ~DONO) | VER_ENTRAR, deny: o.deny & ~VER_ENTRAR })],
-    [novoDono, liberar(DONO)],
-  ]);
+  const membros = new Map([[novoDono, liberar(DONO)]]);
+  // O dono antigo continua podendo entrar, mas sem controlar a sala.
+  if (antigo) membros.set(antigo, (o) => ({ ...o, allow: (o.allow & ~DONO) | VER_ENTRAR, deny: o.deny & ~VER_ENTRAR }));
   await refazer(guild, channel, sala, membros, motivo).catch((e) => traduzirErro(guild, channel, e));
   await salvarSala(db, channel.id, { ownerId: novoDono });
 }
@@ -296,7 +295,7 @@ async function pegar(db, guild, member, channelId) {
   const { sala, channel } = salaParaMexer(guild, member, channelId, { soDono: false });
   if (sala.ownerId === member.id) return `${channel} já é sua.`;
   if (!channel.members.has(member.id)) throw new AvisoSala(`Entre em ${channel} para poder pegar a sala.`);
-  if (channel.members.has(sala.ownerId)) throw new AvisoSala(`O dono, <@${sala.ownerId}>, ainda está na sala.`);
+  if (sala.ownerId && channel.members.has(sala.ownerId)) throw new AvisoSala(`O dono, <@${sala.ownerId}>, ainda está na sala.`);
   conferirPermissao(guild, channel);
 
   return naFila(channel.id, async () => {
@@ -325,7 +324,9 @@ function info(guild, channelId) {
   const pessoas = channel.userLimit ? `${channel.members.size}/${channel.userLimit}` : `${channel.members.size} (sem limite)`;
   return [
     `🎙️ **${channel.name}** — ${channel}`,
-    `👑 Dono: <@${sala.ownerId}>${channel.members.has(sala.ownerId) ? '' : ' (fora da sala)'}`,
+    sala.ownerId
+      ? `👑 Dono: <@${sala.ownerId}>${channel.members.has(sala.ownerId) ? '' : ' (fora da sala)'}`
+      : '👑 Dono: ninguém ainda (quem entrar primeiro vira o dono)',
     `👥 Pessoas: ${pessoas}`,
     `${sala.locked ? '🔒 Trancada' : '🔓 Aberta'} · ${sala.hidden ? '🙈 Escondida' : '👀 Visível'}`,
   ].join('\n');

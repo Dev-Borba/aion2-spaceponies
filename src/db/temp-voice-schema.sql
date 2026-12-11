@@ -80,3 +80,33 @@ ALTER TABLE temp_voice_channels
   ADD COLUMN IF NOT EXISTS locked BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE temp_voice_channels
   ADD COLUMN IF NOT EXISTS hidden BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Tipos de configuração (site e /configurar):
+--   padrao   → quem entra no canal de criar ganha uma sala (permissões da categoria);
+--   clonar   → igual, mas a sala copia permissões, áudio e limite do canal de criar;
+--   dinamico → sem canal de criar: a MABEL sempre deixa uma sala vazia na categoria,
+--              quem entra vira dono e outra sala vazia aparece.
+ALTER TABLE temp_voice_configs
+  ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'padrao'
+    CHECK (mode IN ('padrao', 'clonar', 'dinamico'));
+ALTER TABLE temp_voice_configs
+  ALTER COLUMN hub_channel_id DROP NOT NULL;
+
+DO $$
+BEGIN
+  ALTER TABLE temp_voice_configs
+    ADD CONSTRAINT temp_voice_configs_mode_hub
+    CHECK (
+      (mode = 'dinamico' AND hub_channel_id IS NULL AND category_id IS NOT NULL)
+      OR (mode <> 'dinamico' AND hub_channel_id IS NOT NULL)
+    );
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- Sala dinâmica vazia ainda não tem dono.
+ALTER TABLE temp_voice_channels
+  ALTER COLUMN owner_id DROP NOT NULL;
+-- Número da sala dentro da configuração ({seq} no nome).
+ALTER TABLE temp_voice_channels
+  ADD COLUMN IF NOT EXISTS seq INTEGER
+    CHECK (seq IS NULL OR seq BETWEEN 1 AND 999);

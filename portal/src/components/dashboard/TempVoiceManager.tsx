@@ -4,14 +4,35 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, CheckCircle2, EyeOff, LayoutPanelTop, Loader2, Lock, Pencil, Plus, Trash2, Volume2, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-type Dados = { hubChannelId: string; categoryId: string | null; nameTemplate: string; userLimit: number; enabled: boolean; roomPanel: boolean };
+type Modo = "padrao" | "clonar" | "dinamico";
+type Dados = { mode: Modo; hubChannelId: string | null; categoryId: string | null; nameTemplate: string; userLimit: number; enabled: boolean; roomPanel: boolean };
 type Config = Dados & { id: string; revision: number; panelChannelId: string | null; panelMessageId: string | null };
 type Voz = { id: string; name: string; parentId: string | null };
 type Item = { id: string; name: string };
-type Sala = { channelId: string; ownerId: string; configId: string | null; createdAt: string; locked?: boolean; hidden?: boolean };
+type Sala = { channelId: string; ownerId: string | null; configId: string | null; createdAt: string; locked?: boolean; hidden?: boolean };
 
-const novo = (): Dados => ({ hubChannelId: "", categoryId: null, nameTemplate: "Sala de {nome}", userLimit: 0, enabled: true, roomPanel: true });
-const exemplo = (t: string) => t.replace(/\{nome\}/gi, "Ana").trim().slice(0, 100) || "Sala de Ana";
+const novo = (): Dados => ({ mode: "padrao", hubChannelId: "", categoryId: null, nameTemplate: "Sala de {nome}", userLimit: 0, enabled: true, roomPanel: true });
+/** Mesmas variáveis do bot (temp-voice-runtime.js, nomeDaSala). */
+const exemplo = (t: string) =>
+  t
+    .replace(/\{(nome|username|user)\}/gi, "Ana")
+    .replace(/\{(jogo|game)\}/gi, "Geral")
+    .replace(/\{(seq|numero|número)\}/gi, "1")
+    .replace(/\{(animal|animais|animals)\}/gi, "Lobo")
+    .replace(/\{(cor|cores|colors?)\}/gi, "Azul")
+    .trim()
+    .slice(0, 100) || "Sala de Ana";
+const TIPOS: { v: Modo; t: string; h: string }[] = [
+  { v: "padrao", t: "Padrão", h: "Quem entra no canal de criar ganha uma sala, com as permissões da categoria." },
+  { v: "clonar", t: "Clonar o canal", h: "A sala copia as permissões, o áudio e o limite do canal de criar." },
+  { v: "dinamico", t: "Dinâmico", h: "Sem canal de criar: sempre fica uma sala vazia na categoria; quem entra vira dono." },
+];
+const MODELOS = [
+  ["Nome da pessoa", "Sala de {nome}"],
+  ["Numeradas", "Sala {seq}"],
+  ["Animais", "🐾 Sala {animal}"],
+  ["Cores", "🎨 Sala {cor}"],
+] as const;
 
 const Aviso = ({ tipo, children, onClose }: { tipo: "ok" | "erro"; children: React.ReactNode; onClose?: () => void }) => (
   <p role={tipo === "ok" ? "status" : "alert"} className={cn("flex items-start gap-2 rounded border px-4 py-3 text-sm text-mist", tipo === "ok" ? "border-lime/40 bg-lime/10" : "border-danger/40 bg-danger/10")}>
@@ -77,11 +98,33 @@ function Editor({
       }}
       className="max-w-2xl space-y-7"
     >
+      <fieldset>
+        <legend className="text-sm font-medium text-mist">Tipo</legend>
+        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          {TIPOS.map((x) => (
+            <label key={x.v} className={cn("flex cursor-pointer items-start gap-3 rounded border p-3", d.mode === x.v ? "border-lime/70 bg-lime/5" : "border-tide/60 hover:border-tide")}>
+              <input
+                type="radio"
+                name="modo"
+                className="mt-1 accent-lime"
+                checked={d.mode === x.v}
+                onChange={() => setD({ ...d, mode: x.v, nameTemplate: x.v === "dinamico" && d.nameTemplate === "Sala de {nome}" ? "Sala {seq}" : d.nameTemplate })}
+              />
+              <span>
+                <span className="block text-sm text-mist">{x.t}</span>
+                <span className="block text-xs text-dim">{x.h}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {d.mode !== "dinamico" && (
       <div>
         <span className="text-sm font-medium text-mist">Canal de criar sala</span>
         <span className="mt-0.5 block text-xs text-dim">Canal de voz onde a pessoa entra para ganhar a própria sala.</span>
         {vozes ? (
-          <select aria-label="Canal de criar sala" required className="input mt-1.5" value={d.hubChannelId} onChange={(e) => setD({ ...d, hubChannelId: e.target.value })}>
+          <select aria-label="Canal de criar sala" required className="input mt-1.5" value={d.hubChannelId ?? ""} onChange={(e) => setD({ ...d, hubChannelId: e.target.value })}>
             <option value="">Escolha um canal de voz…</option>
             {vozes
               .filter((v) => v.id === d.hubChannelId || !usados.has(v.id))
@@ -93,7 +136,7 @@ function Editor({
               ))}
           </select>
         ) : (
-          <input aria-label="Canal de criar sala" required className="input mt-1.5 font-mono" inputMode="numeric" placeholder="ID do canal de voz" value={d.hubChannelId} onChange={(e) => setD({ ...d, hubChannelId: e.target.value.replace(/\D/g, "") })} />
+          <input aria-label="Canal de criar sala" required className="input mt-1.5 font-mono" inputMode="numeric" placeholder="ID do canal de voz" value={d.hubChannelId ?? ""} onChange={(e) => setD({ ...d, hubChannelId: e.target.value.replace(/\D/g, "") })} />
         )}
         {criando ? (
           <div className="mt-3 space-y-3 rounded border border-tide/60 p-3">
@@ -131,18 +174,25 @@ function Editor({
           )
         )}
       </div>
+      )}
 
       <label className="block">
         <span className="text-sm font-medium text-mist">Categoria das salas</span>
-        <select className="input mt-1.5" value={d.categoryId ?? ""} onChange={(e) => setD({ ...d, categoryId: e.target.value || null })}>
-          <option value="">A mesma do canal de criar sala</option>
+        <select className="input mt-1.5" required={d.mode === "dinamico"} value={d.categoryId ?? ""} onChange={(e) => setD({ ...d, categoryId: e.target.value || null })}>
+          <option value="">{d.mode === "dinamico" ? "Escolha uma categoria…" : "A mesma do canal de criar sala"}</option>
           {(categorias ?? []).map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
           ))}
         </select>
-        <span className="mt-1 block text-xs text-dim">As salas copiam as permissões da categoria; quem cria pode renomear, mudar o limite e mover pessoas na própria sala.</span>
+        <span className="mt-1 block text-xs text-dim">
+          {d.mode === "clonar"
+            ? "As salas copiam as permissões, o áudio e o limite do canal de criar sala (o limite abaixo, se não for 0, vale mais)."
+            : d.mode === "dinamico"
+              ? "A MABEL deixa sempre uma sala vazia aqui. Quando alguém entra, outra vazia aparece; as vazias a mais somem."
+              : "As salas copiam as permissões da categoria; quem cria pode renomear, mudar o limite e mover pessoas na própria sala."}
+        </span>
       </label>
 
       <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
@@ -150,7 +200,14 @@ function Editor({
           <span className="text-sm font-medium text-mist">Nome das salas</span>
           <input className="input mt-1.5" required maxLength={90} value={d.nameTemplate} onChange={(e) => setD({ ...d, nameTemplate: e.target.value })} />
           <span className="mt-1 block text-xs text-dim">
-            Use <code className="text-fog">{"{nome}"}</code> para o nome de quem criou. Exemplo: <span className="text-fog">🔊 {exemplo(d.nameTemplate)}</span>
+            Variáveis: <code className="text-fog">{"{nome}"}</code> quem criou, <code className="text-fog">{"{seq}"}</code> número da sala, <code className="text-fog">{"{animal}"}</code>, <code className="text-fog">{"{cor}"}</code>. Exemplo: <span className="text-fog">🔊 {exemplo(d.nameTemplate)}</span>
+          </span>
+          <span className="mt-2 flex flex-wrap gap-1.5">
+            {MODELOS.map(([rotulo, m]) => (
+              <button key={m} type="button" onClick={() => setD({ ...d, nameTemplate: m })} className={cn("rounded border px-2 py-0.5 text-xs", d.nameTemplate === m ? "border-lime/60 text-lime" : "border-tide/60 text-fog hover:text-mist")}>
+                {rotulo}
+              </button>
+            ))}
           </span>
         </label>
         <label className="block">
@@ -256,6 +313,9 @@ function PainelBotoes({ c, canais, base, onPronto }: { c: Config; canais: Item[]
   );
 }
 
+/** No tipo dinâmico não existe canal de criar. */
+const limpar = (d: Dados): Dados => (d.mode === "dinamico" ? { ...d, hubChannelId: null } : d);
+
 export function TempVoiceManager({ guildId }: { guildId: string }) {
   const base = `/api/dashboard/guilds/${guildId}/temp-voice`;
   const [lista, setLista] = useState<Config[] | null>(null);
@@ -297,7 +357,7 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
     const r = await fetch(atual ? `${base}/${atual.id}` : base, {
       method: atual ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(atual ? { expectedRevision: atual.revision, settings: d } : d),
+      body: JSON.stringify(atual ? { expectedRevision: atual.revision, settings: limpar(d) } : limpar(d)),
     }).catch(() => null);
     const res = await r?.json().catch(() => ({}));
     return r?.ok ? null : { erro: (res?.error as string) ?? "Não foi possível salvar.", status: r?.status };
@@ -312,7 +372,11 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
     }
     setEditando(null);
     await carregar();
-    setAviso(`Salvo. Quem entrar em 🔊 ${nomeVoz.get(d.hubChannelId) ?? "canal escolhido"} ganha uma sala (vale em até 30 segundos).`);
+    setAviso(
+      d.mode === "dinamico"
+        ? `Salvo. A MABEL deixa uma sala vazia em ${nomeCat.get(d.categoryId ?? "") ?? "categoria escolhida"} (em até 1 minuto).`
+        : `Salvo. Quem entrar em 🔊 ${nomeVoz.get(d.hubChannelId ?? "") ?? "canal escolhido"} ganha uma sala (vale em até 30 segundos).`,
+    );
     return null;
   };
 
@@ -340,13 +404,13 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
   if (editando)
     return (
       <div>
-        <h2 className="mb-6 text-lg font-semibold text-mist">{editando === "novo" ? "Novo canal de criar sala" : "Editar salas temporárias"}</h2>
+        <h2 className="mb-6 text-lg font-semibold text-mist">{editando === "novo" ? "Novas salas de voz" : "Editar salas temporárias"}</h2>
         <Editor
           key={editando === "novo" ? "novo" : `${editando.id}-${editando.revision}`}
           inicial={editando === "novo" ? novo() : editando}
           vozes={vozes}
           categorias={categorias}
-          usados={new Set([...(lista ?? []).map((c) => c.hubChannelId), ...salas.map((s) => s.channelId)])}
+          usados={new Set([...(lista ?? []).flatMap((c) => (c.hubChannelId ? [c.hubChannelId] : [])), ...salas.map((s) => s.channelId)])}
           base={base}
           onCriado={(v) => setVozes((x) => [...(x ?? []), v])}
           onCancel={() => setEditando(null)}
@@ -365,7 +429,7 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
       <div className="flex justify-end">
         <button type="button" disabled={!lista} onClick={() => { setAviso(null); setEditando("novo"); }} className="btn btn-primary min-h-10 px-4 text-sm disabled:opacity-40">
-          <Plus className="h-4 w-4" aria-hidden /> Novo canal de criar sala
+          <Plus className="h-4 w-4" aria-hidden /> Novas salas de voz
         </button>
       </div>
 
@@ -383,14 +447,15 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
               <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
                 <div className="min-w-0 flex-1 basis-64">
                   <p className="flex flex-wrap items-center gap-2 font-medium text-mist">
-                    🔊 {nomeVoz.get(c.hubChannelId) ?? "canal removido"}
+                    {c.mode === "dinamico" ? `🔁 Salas dinâmicas em ${nomeCat.get(c.categoryId ?? "") ?? "categoria removida"}` : `🔊 ${nomeVoz.get(c.hubChannelId ?? "") ?? "canal removido"}`}
+                    {c.mode === "clonar" && <span className="rounded-full bg-night px-2 py-0.5 text-[11px] font-medium text-fog">Clona o canal</span>}
                     <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", c.enabled ? "bg-lime/15 text-lime" : "bg-night text-dim")}>{c.enabled ? "Ligado" : "Desligado"}</span>
                   </p>
                   <p className="mt-1 text-xs text-fog">
-                    Salas “{exemplo(c.nameTemplate)}” {c.categoryId ? `em ${nomeCat.get(c.categoryId) ?? "categoria removida"}` : "na mesma categoria"} · {c.userLimit ? `até ${c.userLimit} pessoas` : "sem limite de pessoas"}
+                    Salas “{exemplo(c.nameTemplate)}” {c.mode === "dinamico" ? "· sempre uma vazia" : c.categoryId ? `em ${nomeCat.get(c.categoryId) ?? "categoria removida"}` : "na mesma categoria"} · {c.userLimit ? `até ${c.userLimit} pessoas` : "sem limite de pessoas"}
                   </p>
                   {abertas > 0 && <p className="mt-0.5 text-xs text-dim">{abertas} {abertas === 1 ? "sala aberta" : "salas abertas"} agora</p>}
-                  {vozes && !nomeVoz.has(c.hubChannelId) && <p className="mt-1 text-xs text-danger">O canal de criar sala foi apagado no Discord. Edite e escolha outro.</p>}
+                  {vozes && c.mode !== "dinamico" && !nomeVoz.has(c.hubChannelId ?? "") && <p className="mt-1 text-xs text-danger">O canal de criar sala foi apagado no Discord. Edite e escolha outro.</p>}
                   <PainelBotoes
                     key={`${c.id}-${c.panelChannelId}`}
                     c={c}
@@ -436,7 +501,7 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
           })}
         </ul>
       ) : (
-        <p className="rounded border border-dashed border-tide px-4 py-8 text-center text-sm text-fog">Nenhum canal de criar sala ainda. Use “Novo canal de criar sala” para escolher um canal de voz (ou criar um).</p>
+        <p className="rounded border border-dashed border-tide px-4 py-8 text-center text-sm text-fog">Nenhuma configuração de salas ainda. Use “Novas salas de voz” aqui ou o comando /configurar no Discord.</p>
       )}
 
       {salas.length > 0 && (
@@ -450,7 +515,7 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
                 {s.locked && <Lock className="h-3.5 w-3.5 text-fog" aria-label="Trancada" />}
                 {s.hidden && <EyeOff className="h-3.5 w-3.5 text-fog" aria-label="Escondida" />}
                 <span className="text-xs text-dim">
-                  de {nomes[s.ownerId] ?? `usuário ${s.ownerId}`} · desde {new Date(s.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                  {s.ownerId ? `de ${nomes[s.ownerId] ?? `usuário ${s.ownerId}`}` : "vazia, esperando alguém"} · desde {new Date(s.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
                 </span>
               </li>
             ))}
@@ -459,7 +524,7 @@ export function TempVoiceManager({ guildId }: { guildId: string }) {
       )}
 
       <p className="max-w-2xl text-xs leading-relaxed text-dim">
-        Dá para ganhar uma sala de três jeitos: entrando no canal de criar sala, clicando em <strong className="text-fog">Criar sala</strong> no painel ou usando <strong className="text-fog">/sala criar</strong>. O dono controla a sala pelos botões ou pelo <strong className="text-fog">/sala</strong>; se ele sair, outra pessoa da sala pode pegá-la. A MABEL precisa de <strong className="text-fog">Gerenciar canais</strong>, <strong className="text-fog">Gerenciar permissões</strong> e <strong className="text-fog">Mover membros</strong> na categoria das salas. Cada sala é apagada quando a última pessoa sai, inclusive se a MABEL estava desligada nessa hora.
+        A administração também pode montar tudo pelo Discord com <strong className="text-fog">/configurar</strong> (padrao, clonar, dinamico, predefinido, sequencia, config, listar e remover). Dá para ganhar uma sala de três jeitos: entrando no canal de criar sala (ou na sala vazia, no tipo dinâmico), clicando em <strong className="text-fog">Criar sala</strong> no painel ou usando <strong className="text-fog">/sala criar</strong>. O dono controla a sala pelos botões ou pelo <strong className="text-fog">/sala</strong>; se ele sair, outra pessoa da sala pode pegá-la. A MABEL precisa de <strong className="text-fog">Gerenciar canais</strong>, <strong className="text-fog">Gerenciar permissões</strong> e <strong className="text-fog">Mover membros</strong> na categoria das salas. Cada sala é apagada quando a última pessoa sai, inclusive se a MABEL estava desligada nessa hora.
       </p>
     </div>
   );

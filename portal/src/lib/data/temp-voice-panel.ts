@@ -7,14 +7,18 @@
 
 const B = (custom_id: string, label: string, emoji: string, style = 2) => ({ type: 2, style, custom_id, label, emoji: { name: emoji } });
 
-export function painelFixo(configId: string, hubChannelId: string) {
+/** `hubChannelId` null = salas dinâmicas (sem canal de criar). */
+export function painelFixo(configId: string, hubChannelId: string | null) {
+  const como = hubChannelId
+    ? `Clique em **Criar sala** ou entre em <#${hubChannelId}> para ganhar uma sala só sua. Ela some quando ficar vazia.\n\n`
+    : "Sempre tem uma sala vazia esperando: clique em **Criar sala** para ir até ela. Quem entra primeiro vira o dono.\n\n";
   return {
     embeds: [
       {
         color: 0x5865f2,
         title: "🎙️ Salas de voz",
         description:
-          `Clique em **Criar sala** ou entre em <#${hubChannelId}> para ganhar uma sala só sua. Ela some quando ficar vazia.\n\n` +
+          como +
           "Os outros botões mexem na sala que é sua (ou em que você está). Também dá para usar o comando **/sala**.\n" +
           "🔒 Trancar · 🙈 Esconder · ✏️ Nome · 👥 Limite · ✅ Permitir · ⛔ Bloquear · 👑 Pegar a sala se o dono saiu",
       },
