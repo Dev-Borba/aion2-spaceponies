@@ -28,6 +28,7 @@ export async function connect(url) {
       './auto-response-schema.sql',
       './dashboard-access-schema.sql',
       './temp-voice-schema.sql',
+      './notice-schema.sql',
     ];
 
     const schemas = await Promise.all(

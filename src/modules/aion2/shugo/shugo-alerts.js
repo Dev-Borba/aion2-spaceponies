@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+import { avisarAdmin } from '../../discord/notices/notices.js';
 
 import {
   ChannelType,
@@ -350,6 +351,13 @@ export async function tickShugoAlerts(db, client, guildId) {
         error.name,
         error.message,
       );
+
+      avisarAdmin(guildId, 'shugo', `envio:${setting.channelId}`, 'Alerta do Shugo não foi enviado',
+        error.code === 10003 || error.message === 'Canal de alerta indisponível.'
+          ? 'O canal dos alertas do Shugo não existe mais. Escolha outro no site.'
+          : error.code === 50013 || error.code === 50001 || error.message === 'Bot sem permissão para enviar o alerta.'
+            ? `A MABEL não consegue escrever em <#${setting.channelId}>. Ela precisa de **Ver canal**, **Enviar mensagens** e **Inserir links** lá.`
+            : `O alerta do Shugo falhou: ${String(error.message ?? error.name).slice(0, 300)}`);
 
       if (claimed) {
         // Uma falha de rede pode ocorrer após o Discord receber

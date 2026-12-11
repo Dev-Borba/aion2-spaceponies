@@ -2,6 +2,7 @@ import {
   ChannelType,
   PermissionFlagsBits,
 } from 'discord.js';
+import { avisarAdmin } from '../notices/notices.js';
 
 import { getWelcomeSettings } from './welcome-settings.js';
 
@@ -117,6 +118,10 @@ async function applyAutorole(member, settings) {
 }
 
 function logFailure(guildId, action, error) {
+  const proprio = error?.name === 'Error' && /^(A Mabel|O canal)/.test(error.message ?? '');
+  avisarAdmin(guildId, 'welcome', action, 'Boas-vindas com problema',
+    `Houve ${action}. ${proprio ? error.message : error?.code === 10003 ? 'O canal escolhido não existe mais.' : error?.code === 50013 || error?.code === 50001 ? 'A MABEL não tem permissão para isso.' : `Erro: ${error?.code ?? error?.name}.`} Confira **Boas-vindas** no site.`);
+
   console.error(
     `Boas-vindas: ${action} • servidor ${guildId}:`,
     error.name,

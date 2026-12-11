@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+import { avisarAdmin } from '../../discord/notices/notices.js';
 import { due } from './schedule.js';
 import { alertEmbed } from '../../../shared/discord/embeds.js';
 
@@ -117,6 +118,13 @@ export async function tick(
         event.id,
         error.name,
       );
+
+      avisarAdmin(guildId, 'alerts', `envio:${config.channel_id}`, 'Alerta de evento não foi enviado',
+        error.message === 'Canal de alertas indisponível.' || error.code === 10003
+          ? 'O canal dos alertas de eventos não existe mais. Escolha outro em **Alertas** no site.'
+          : error.code === 50013 || error.code === 50001
+            ? `A MABEL não consegue escrever em <#${config.channel_id}>. Ela precisa de **Ver canal**, **Enviar mensagens** e **Inserir links** lá.`
+            : `O alerta de **${String(event.name ?? event.id).slice(0, 100)}** falhou (${error.code ?? error.name}).`);
     }
   }
 }

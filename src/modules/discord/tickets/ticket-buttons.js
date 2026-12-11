@@ -3,6 +3,7 @@ import {
   MessageFlags,
   PermissionFlagsBits,
 } from 'discord.js';
+import { avisarAdmin } from '../notices/notices.js';
 
 // Botões dos tickets. O painel é publicado pelo site com
 // mabel:ticket:<id do painel>:<id da opção>; os outros botões
@@ -219,6 +220,12 @@ async function abrir(interaction, db, panelId, optionId) {
   } catch (error) {
     await db.query('DELETE FROM tickets WHERE id = $1', [ticket.id]);
     console.error('Tickets: canal não criado', error.code ?? error.name);
+    avisarAdmin(guild.id, 'tickets', `canal:${panelId}`, 'Ticket não foi aberto',
+      error.code === 50013 || error.code === 50001
+        ? `${interaction.user} tentou abrir um ticket em **${panel.label}**, mas a MABEL não pode criar canais na categoria <#${categoria.id}>. Ela precisa de **Gerenciar canais** e **Gerenciar permissões** ali.`
+        : error.code === 50035 || error.code === 30013
+          ? `${interaction.user} tentou abrir um ticket em **${panel.label}**, mas a categoria <#${categoria.id}> chegou ao limite de 50 canais do Discord. Apague tickets fechados ou escolha outra categoria.`
+          : `${interaction.user} tentou abrir um ticket em **${panel.label}**, mas o Discord recusou a criação do canal (código ${error.code ?? error.name}).`);
 
     return respostaPrivada(
       interaction,

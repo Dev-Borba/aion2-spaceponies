@@ -4,6 +4,7 @@ import {
   Events,
   PermissionFlagsBits,
 } from 'discord.js';
+import { avisarAdmin } from '../notices/notices.js';
 
 // Registros do servidor: o site salva em event_log_configs e
 // event_log_config_events quais eventos vão para qual canal
@@ -112,11 +113,15 @@ async function enviar(db, guild, eventType, dados, { pularCanal } = {}) {
       guild.channels.cache.get(id) ??
       (await guild.channels.fetch(id).catch(() => null));
 
-    if (
-      !ch?.isTextBased?.() ||
-      !me ||
-      !ch.permissionsFor(me)?.has([P.ViewChannel, P.SendMessages, P.EmbedLinks])
-    ) {
+    if (!ch?.isTextBased?.()) {
+      avisarAdmin(guild.id, 'logs', `canal:${id}`, 'Logs sem canal',
+        'Um canal escolhido para os logs não existe mais (ou não é de texto). Os eventos que iam para ele não estão sendo registrados. Escolha outro canal em **Logs** no site.');
+      continue;
+    }
+
+    if (!me || !ch.permissionsFor(me)?.has([P.ViewChannel, P.SendMessages, P.EmbedLinks])) {
+      avisarAdmin(guild.id, 'logs', `permissao:${id}`, 'Logs sem permissão',
+        `A MABEL não consegue escrever em <#${id}>. Ela precisa de **Ver canal**, **Enviar mensagens** e **Inserir links** nesse canal.`);
       continue;
     }
 

@@ -2,6 +2,7 @@ import {
   MessageFlags,
   PermissionFlagsBits,
 } from 'discord.js';
+import { avisarAdmin } from '../notices/notices.js';
 
 // Botões publicados pelo site: mabel:cargo:<id do painel>:<id do cargo>.
 // O cargo vai no próprio botão; o bot sempre confere no banco se ele
@@ -102,9 +103,11 @@ export async function handleRolePanelButton(interaction, db) {
       !bot.permissions.has(PermissionFlagsBits.ManageRoles) ||
       bot.roles.highest.comparePositionTo(role) <= 0
     ) {
+      avisarAdmin(guild.id, 'roles', `cargo:${role.id}`, 'Cargo por botão não pôde ser dado',
+        `${interaction.user} clicou para pegar ${role}, mas a MABEL ${!bot.permissions.has(PermissionFlagsBits.ManageRoles) ? 'não tem **Gerenciar cargos**' : 'está com o cargo dela abaixo (ou no mesmo nível) desse cargo'}. Suba o cargo da MABEL em **Configurações do servidor → Cargos**.`);
       await reply(
         interaction,
-        'A MABEL não consegue dar este cargo agora. Avise a administração do servidor.',
+        'A MABEL não consegue dar este cargo agora. A administração já foi avisada.',
       );
       return true;
     }

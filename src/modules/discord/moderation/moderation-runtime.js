@@ -1,4 +1,5 @@
 import { PermissionFlagsBits } from 'discord.js';
+import { avisarAdmin } from '../notices/notices.js';
 import { recordModerationWarning } from './moderation-warnings.js';
 import { moderationRuleTypes } from './moderation-rules.js';
 
@@ -212,6 +213,11 @@ async function agir(db, regra, message) {
     return false;
   }
 
+  if (!podeApagar) {
+    avisarAdmin(guild.id, 'moderation', `apagar:${message.channelId}`, 'Moderação sem permissão para apagar',
+      `A regra **${regra.name}** pegou uma mensagem em <#${message.channelId}>, mas a MABEL não pode apagar mensagens lá. Ela precisa de **Gerenciar mensagens** nesse canal.`);
+  }
+
   const apagou = podeApagar ? await message.delete().then(() => true, () => false) : false;
   const removida = apagou ? `sua mensagem foi removida: ${regraTxt}.` : `${regraTxt}.`;
 
@@ -222,6 +228,11 @@ async function agir(db, regra, message) {
 
   // Castigo temporário.
   const membro = message.member;
+
+  if (!me.permissions.has(P.ModerateMembers)) {
+    avisarAdmin(guild.id, 'moderation', 'castigo', 'Moderação sem permissão para castigar',
+      `A regra **${regra.name}** deveria aplicar castigo temporário, mas a MABEL não tem **Moderar membros**. Por enquanto ela só apaga a mensagem.`);
+  }
 
   if (!membro?.moderatable || !me.permissions.has(P.ModerateMembers)) {
     await avisar(message, removida);

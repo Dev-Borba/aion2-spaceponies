@@ -42,6 +42,7 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 - **Registros do servidor (logs)**: entradas, saídas, banimentos, expulsões, castigos, mensagens editadas e apagadas, cargos, canais, voz, emojis e mudanças no servidor, cada tipo no canal que a administração escolher.
 - **Moderação automática**: regras contra convites, links externos, menções em massa e excesso de mensagens, que apagam, advertem ou aplicam castigo temporário. A equipe nunca é afetada, e cada advertência ou castigo vira um caso no histórico.
 - **Salas de voz temporárias**: quem entra no canal de criar sala ganha uma sala de voz própria, que a MABEL apaga quando fica vazia.
+- **Avisos para a administração**: quando a MABEL não consegue fazer algo (falta de permissão, canal apagado que estava em uso, mensagem ou alerta que não foi enviado), ela avisa no canal escolhido e guarda o histórico no site.
 - **Painel da SpacePonies**: uma mensagem fixa no canal com atalhos para a agenda e o status dos alertas.
 
 ## Em construção

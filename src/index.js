@@ -38,6 +38,8 @@ import { createModerationHandler } from './modules/discord/moderation/moderation
 
 import { registerTempVoice } from './modules/discord/temp-voice/temp-voice-runtime.js';
 
+import { avisarAdmin, registerNotices } from './modules/discord/notices/notices.js';
+
 import {
   handleTicketButton,
   handleTicketChannelDelete,
@@ -376,11 +378,15 @@ client.on(
         'Despedidas:',
         error.code ?? error.name,
       );
+      const proprio = error.name === 'Error' && /^(A Mabel|O canal)/.test(error.message ?? '');
+      avisarAdmin(member.guild.id, 'leave', 'envio', 'Despedida não foi enviada',
+        `${proprio ? error.message : error.code === 10003 ? 'O canal de despedidas não existe mais.' : `Erro: ${error.code ?? error.name}.`} Confira **Despedidas** no site.`);
     });
   },
 );
 
 // Registros do servidor (entradas, saídas, mensagens, cargos, canais, voz...).
+registerNotices(client, db);
 registerEventLogs(client, db);
 registerTempVoice(client, db);
 

@@ -27,7 +27,7 @@ export const dashboardNav = [
     { href: "/dashboard/despedidas", label: "Despedidas", icon: UserMinus },
   ] },
   { group: "Servidor", items: [
-    { href: "/dashboard/modules/notifications", label: "Notificações", icon: BellRing },
+    { href: "/dashboard/avisos", label: "Avisos", icon: BellRing },
     { href: "/dashboard/canais", label: "Salas de voz", icon: Hash },
     { href: "/dashboard/cargos", label: "Cargos por botões", icon: Users },
     { href: "/dashboard/permissoes", label: "Permissões", icon: KeyRound },

@@ -4,6 +4,7 @@ import {
   OverwriteType,
   PermissionFlagsBits,
 } from 'discord.js';
+import { avisarAdmin } from '../notices/notices.js';
 
 // Salas de voz temporárias (configuradas no site, tabela temp_voice_configs).
 // Quem entra no canal "criar sala" ganha uma sala própria e é levado para ela.
@@ -123,11 +124,8 @@ async function criarSala(db, member, hub, config) {
     const lugar = parent ? me.permissionsIn(parent) : me.permissions;
 
     if (!lugar.has([P.ViewChannel, P.ManageChannels, P.MoveMembers, P.Connect])) {
-      console.error(
-        'Salas temporárias: sem permissão para criar salas',
-        guild.id,
-        config.id,
-      );
+      avisarAdmin(guild.id, 'voice', `permissao:${config.id}`, 'Salas de voz sem permissão',
+        `Alguém entrou em <#${hub.id}> para criar uma sala, mas a MABEL não pode criar salas ${parent ? `na categoria **${parent.name}**` : 'no servidor'}. Ela precisa de **Ver canal**, **Gerenciar canais**, **Mover membros** e **Conectar** ali.`);
       return;
     }
 
