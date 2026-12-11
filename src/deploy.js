@@ -11,6 +11,7 @@ import { sorteioCommand } from './modules/discord/sorteios/bot.js';
 import { definitions } from './commands/definitions.js';
 import { shugoCommand } from './commands/shugo-definition.js';
 import { ptCommand } from './commands/pt-definition.js';
+import { moderationCaseCommands } from './commands/moderation-case-definition.js';
 
 const cfg = config();
 
@@ -25,6 +26,7 @@ async function publishCommands() {
     shugoCommand,
     ptCommand,
     sorteioCommand,
+    ...moderationCaseCommands,
   ];
 
   const globalNames = new Set();

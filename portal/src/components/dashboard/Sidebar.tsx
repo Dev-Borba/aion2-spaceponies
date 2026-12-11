@@ -31,7 +31,7 @@ export const dashboardNav = [
     { href: "/dashboard/modules/channels", label: "Canais", icon: Hash },
     { href: "/dashboard/cargos", label: "Cargos por botões", icon: Users },
     { href: "/dashboard/modules/permissions", label: "Permissões", icon: KeyRound },
-    { href: "/dashboard/modules/moderation", label: "Moderação", icon: Shield },
+    { href: "/dashboard/moderacao", label: "Moderação", icon: Shield },
     { href: "/dashboard/tickets", label: "Tickets", icon: Ticket },
     { href: "/dashboard/logs", label: "Logs", icon: FileText },
   ] },

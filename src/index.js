@@ -34,6 +34,8 @@ import { handleRolePanelButton } from './modules/discord/roles/role-panel-button
 
 import { registerEventLogs } from './modules/discord/event-logs/event-log-runtime.js';
 
+import { createModerationHandler } from './modules/discord/moderation/moderation-runtime.js';
+
 import {
   handleTicketButton,
   handleTicketChannelDelete,
@@ -42,8 +44,8 @@ import {
 import { tick } from './modules/aion2/events/alerts.js';
 import { startShugoJobs } from './modules/aion2/shugo/shugo-jobs.js';
 
-// Mantido desativado até sua etapa de integração.
-const MODERATION_CASE_COMMANDS_ENABLED = false;
+// /advertir e /casos (registrados pelo npm run deploy).
+const MODERATION_CASE_COMMANDS_ENABLED = true;
 
 const cfg = config();
 const db = await connect(cfg.databaseUrl);
@@ -77,6 +79,8 @@ const activeMessages = new Set();
 const handleAutoResponse = createAutoResponseHandler({
   db,
 });
+
+const handleModeration = createModerationHandler({ db });
 
 let timer;
 let currentPoll;
@@ -294,14 +298,27 @@ client.on(
     // Limita o trabalho simultâneo em picos de mensagens.
     if (activeMessages.size >= 50) return;
 
-    const task = handleAutoResponse(message).catch(
-      (error) => {
+    // Primeiro as regras de moderação; se a mensagem
+    // foi removida, a resposta automática não responde.
+    const task = handleModeration(message)
+      .catch((error) => {
         console.error(
-          'Resposta automática:',
+          'Moderação automática:',
           error.code ?? error.name,
         );
-      },
-    );
+        return false;
+      })
+      .then((removida) =>
+        removida ? undefined : handleAutoResponse(message),
+      )
+      .catch(
+        (error) => {
+          console.error(
+            'Resposta automática:',
+            error.code ?? error.name,
+          );
+        },
+      );
 
     activeMessages.add(task);
 

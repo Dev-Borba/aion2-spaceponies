@@ -144,3 +144,38 @@ export async function botGuildIds(): Promise<Set<string> | null> {
   botGuildsCache = { at: Date.now(), ids: new Set(list.map((g) => g.id)) };
   return botGuildsCache.ids;
 }
+
+const nomesCache = new Map<string, { at: number; nome: string | null }>();
+
+/** Nomes (apelido no servidor ou nome de usuário) para mostrar nos casos de moderação. Até 50 por vez. */
+export async function memberNames(guildId: string, ids: string[]): Promise<Record<string, string>> {
+  if (!env.DISCORD_BOT_TOKEN) return {};
+  const out: Record<string, string> = {};
+  const faltam = [...new Set(ids)].slice(0, 50).filter((id) => {
+    const c = nomesCache.get(`${guildId}:${id}`);
+    if (c && Date.now() - c.at < 10 * 60_000) {
+      if (c.nome) out[id] = c.nome;
+      return false;
+    }
+    return true;
+  });
+  await Promise.all(
+    faltam.map(async (id) => {
+      const res = await fetch(`${API}/guilds/${guildId}/members/${id}`, { headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` }, cache: "no-store" }).catch(() => null);
+      let nome: string | null = null;
+      if (res?.ok) {
+        const m = (await res.json()) as { nick?: string | null; user: { username: string; global_name?: string | null } };
+        nome = m.nick || m.user.global_name || m.user.username;
+      } else if (res?.status === 404) {
+        const u = await fetch(`${API}/users/${id}`, { headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` }, cache: "no-store" }).catch(() => null);
+        if (u?.ok) {
+          const x = (await u.json()) as { username: string; global_name?: string | null };
+          nome = x.global_name || x.username;
+        }
+      } else return;
+      nomesCache.set(`${guildId}:${id}`, { at: Date.now(), nome });
+      if (nome) out[id] = nome;
+    }),
+  );
+  return out;
+}

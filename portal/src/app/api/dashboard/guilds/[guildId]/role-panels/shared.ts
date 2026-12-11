@@ -9,8 +9,8 @@ export function assertBotGuild(guildId: string) {
   if (env.SPACEPONIES_GUILD_ID && guildId !== env.SPACEPONIES_GUILD_ID) throw new HttpError(400, "A MABEL só publica painéis no servidor da SpacePonies.");
 }
 
-export const idValido = (id: string) => {
-  if (!/^[1-9]\d{0,17}$/.test(id)) throw new HttpError(400, "Painel inválido.");
+export const idValido = (id: string, msg = "Painel inválido.") => {
+  if (!/^[1-9]\d{0,17}$/.test(id)) throw new HttpError(400, msg);
   return id;
 };
 

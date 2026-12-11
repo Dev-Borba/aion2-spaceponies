@@ -40,12 +40,12 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 - **Cargos por botões**: mensagens com até cinco botões; cada membro clica e ganha o cargo (ou tira, se a administração deixar). Dá para limitar a um cargo só por painel.
 - **Tickets de atendimento**: o membro clica no botão do painel e a MABEL abre um canal privado com ele e a equipe. Fechar tira o acesso de quem abriu e guarda o histórico; a equipe pode reabrir ou apagar o canal.
 - **Registros do servidor (logs)**: entradas, saídas, banimentos, expulsões, castigos, mensagens editadas e apagadas, cargos, canais, voz, emojis e mudanças no servidor, cada tipo no canal que a administração escolher.
+- **Moderação automática**: regras contra convites, links externos, menções em massa e excesso de mensagens, que apagam, advertem ou aplicam castigo temporário. A equipe nunca é afetada, e cada advertência ou castigo vira um caso no histórico.
 - **Painel da SpacePonies**: uma mensagem fixa no canal com atalhos para a agenda e o status dos alertas.
 
 ## Em construção
 
 - configuração de tudo pelo site;
-- advertências e histórico de casos (`/advertir` e `/casos`);
 - anúncios.
 
 ---
@@ -63,6 +63,8 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 | `/painel` | administração | Publica o painel da SpacePonies |
 | `/pt configurar` | administração | Cargos de tank, healer e DPS |
 | `/sorteio` | administração | Cria e edita sorteios |
+| `/advertir` | moderação | Registra uma advertência para um membro |
+| `/casos` | moderação | Lista, consulta e revoga casos de moderação |
 
 ---
 
