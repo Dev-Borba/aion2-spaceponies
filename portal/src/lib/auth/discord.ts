@@ -134,3 +134,13 @@ export async function botWrite<T = unknown>(method: "POST" | "PATCH" | "DELETE",
   }
   return res.status === 204 ? null : ((await res.json()) as T);
 }
+
+/** IDs dos servidores onde a MABEL está (token do bot; guardado por 1 minuto). Sem token: null. */
+let botGuildsCache: { at: number; ids: Set<string> } | null = null;
+export async function botGuildIds(): Promise<Set<string> | null> {
+  if (!env.DISCORD_BOT_TOKEN) return null;
+  if (botGuildsCache && Date.now() - botGuildsCache.at < 60_000) return botGuildsCache.ids;
+  const list = await botApi<{ id: string }[]>("/users/@me/guilds?limit=200");
+  botGuildsCache = { at: Date.now(), ids: new Set(list.map((g) => g.id)) };
+  return botGuildsCache.ids;
+}

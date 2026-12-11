@@ -17,11 +17,14 @@ export default async function ServersPage() {
           <li key={g.id} className="flex flex-wrap items-center gap-4 p-4">
             <GuildAvatar g={g} />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium text-mist">{g.name}</p>
+              <p className="flex min-w-0 items-center gap-2 font-medium text-mist">
+                <span className="truncate">{g.name}</span>
+                {g.botIn && <span className="shrink-0 rounded bg-lime/15 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-lime">MABEL está aqui</span>}
+              </p>
               <p className="text-xs text-dim">{g.owner ? "Proprietário" : "Administrador"} · ID {g.id}</p>
             </div>
             <div className="flex gap-2">
-              {site.inviteUrl && (
+              {site.inviteUrl && g.botIn === false && (
                 <a href={`${site.inviteUrl}${site.inviteUrl.includes("?") ? "&" : "?"}guild_id=${g.id}&disable_guild_select=true`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost !min-h-9 !text-xs">
                   Adicionar MABEL
                 </a>
