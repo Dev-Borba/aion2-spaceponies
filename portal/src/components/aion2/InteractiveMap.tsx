@@ -2,16 +2,55 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Crosshair, ImagePlus, Loader2, Minus, Pencil, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
-import { MAP_LIMITS, markerKindLabel, markerKinds, type MapMarker, type MapRegion, type MapViewer, type MarkerKind } from "@/content/map";
+import {
+  Box,
+  Check,
+  Crosshair,
+  Gem,
+  ImagePlus,
+  Link2,
+  Loader2,
+  MapPin,
+  Maximize2,
+  Minimize2,
+  Minus,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Pencil,
+  Plus,
+  RotateCcw,
+  ScrollText,
+  Search,
+  ShoppingBag,
+  Skull,
+  Sparkles,
+  Trash2,
+  User,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { MAP_LIMITS, markerKindColor, markerKindLabel, markerKinds, type MapMarker, type MapRegion, type MapViewer, type MarkerKind } from "@/content/map";
 import { cn } from "@/lib/cn";
 
 /**
- * Mapa da comunidade, aberto: o mapa de cada região tirado do jogo (staff do site) e pontos marcados por quem entrar com o Discord.
- * Coordenadas dos pontos vão de 0 a 1 sobre o print.
+ * Mapa da comunidade, aberto: o mapa de cada região tirado do jogo (staff do site) e pontos marcados
+ * por quem entrar com o Discord. Coordenadas dos pontos vão de 0 a 1 sobre a imagem.
+ * "Já peguei" fica salvo só no navegador de cada pessoa.
  */
 
-const kindColor: Record<MarkerKind, string> = { npc: "#34e3c4", boss: "#ff6b5e", recurso: "#a8dd5c", missao: "#f6d42a", poi: "#c044ee" };
+const KIND_ICON: Record<MarkerKind, LucideIcon> = {
+  boss: Skull,
+  npc: User,
+  vendedor: ShoppingBag,
+  missao: ScrollText,
+  recurso: Gem,
+  cubo: Box,
+  portal: Sparkles,
+  poi: MapPin,
+};
+const PEGUEI_KEY = "mabel_mapa_peguei";
+const MAX_ZOOM = 12;
+
 type Draft = { id?: string; x: number; y: number; kind: MarkerKind; name: string; note: string };
 type View = { x: number; y: number; k: number };
 
@@ -25,6 +64,15 @@ async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
 const json = (method: string, body: unknown): RequestInit => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const quando = (iso: string) => new Date(iso).toLocaleDateString("pt-BR");
 
+function KindIcon({ kind, className }: { kind: MarkerKind; className?: string }) {
+  const Icon = KIND_ICON[kind];
+  return (
+    <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full", className)} style={{ background: markerKindColor[kind] }} aria-hidden>
+      <Icon className="h-3 w-3 text-[#04141a]" strokeWidth={2.5} />
+    </span>
+  );
+}
+
 export default function InteractiveMap() {
   const [regions, setRegions] = useState<MapRegion[] | null>(null);
   const [viewer, setViewer] = useState<MapViewer>({ loggedIn: false, member: false, staff: false });
@@ -32,6 +80,7 @@ export default function InteractiveMap() {
   const [markers, setMarkers] = useState<MapMarker[]>([]);
   const [loadingMarkers, setLoadingMarkers] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const [enabled, setEnabled] = useState<Set<MarkerKind>>(new Set(markerKinds));
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
@@ -39,17 +88,37 @@ export default function InteractiveMap() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 });
+  const [painel, setPainel] = useState(true);
+  const [telaCheia, setTelaCheia] = useState(false);
+  const [peguei, setPeguei] = useState<Set<string>>(new Set());
+  const [esconderPegos, setEsconderPegos] = useState(false);
+  const [larguraTela, setLarguraTela] = useState(1000);
+  const [altaDef, setAltaDef] = useState(false);
+  const raizRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const pontoDaUrl = useRef<string | null>(null);
+  const toques = useRef(new Map<number, { x: number; y: number }>());
+  const pinca = useRef<{ dist: number; k: number; vx: number; vy: number; cx: number; cy: number } | null>(null);
   const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean } | null>(null);
 
   const region = regions?.find((r) => r.id === regionId) ?? null;
   const W = region?.width ?? 1000;
   const H = region?.height ?? 1000;
-  // Unidades do print por pixel da tela: os pontos ficam do mesmo tamanho em qualquer print e zoom.
-  const [larguraTela, setLarguraTela] = useState(1000);
+  // Unidades da imagem por pixel da tela: os pontos ficam do mesmo tamanho em qualquer imagem e zoom.
   const u = W / Math.max(1, larguraTela);
+  const larguraLeve = region?.hasPreview ? Math.round((W * MAP_LIMITS.previewSide) / Math.max(W, H)) : W;
 
   /* ── carregar ── */
+  useEffect(() => {
+    try {
+      setPeguei(new Set(JSON.parse(localStorage.getItem(PEGUEI_KEY) || "[]")));
+    } catch {}
+    pontoDaUrl.current = new URLSearchParams(window.location.search).get("ponto");
+    const sair = () => setTelaCheia(document.fullscreenElement === raizRef.current);
+    document.addEventListener("fullscreenchange", sair);
+    return () => document.removeEventListener("fullscreenchange", sair);
+  }, []);
+
   const carregarRegioes = useCallback(async (escolher?: string) => {
     try {
       const d = await pedir<{ regions: MapRegion[]; viewer: MapViewer }>("/api/map");
@@ -69,80 +138,147 @@ export default function InteractiveMap() {
     carregarRegioes();
   }, [carregarRegioes]);
 
+  const focarEm = useCallback((m: MapMarker, k = 3) => {
+    setSelected(m.id);
+    setDraft(null);
+    // O ponto fica no terço de cima: o cartão do ponto abre embaixo, à esquerda, sem cobrir.
+    setView({ k, x: W * 0.6 - m.x * W * k, y: H * 0.3 - m.y * H * k });
+  }, [W, H]);
+
   useEffect(() => {
     setSelected(null);
     setDraft(null);
     setPlacing(false);
+    setAltaDef(false);
     setView({ x: 0, y: 0, k: 1 });
     if (!regionId) {
       setMarkers([]);
       return;
     }
     const url = new URL(window.location.href);
+    if (url.searchParams.get("regiao") !== regionId) url.searchParams.delete("ponto");
     url.searchParams.set("regiao", regionId);
     window.history.replaceState(null, "", url);
     let vivo = true;
     setLoadingMarkers(true);
     pedir<{ markers: MapMarker[] }>(`/api/map/regions/${regionId}/markers`)
-      .then((d) => vivo && setMarkers(d.markers))
+      .then((d) => {
+        if (!vivo) return;
+        setMarkers(d.markers);
+        // Link de um ponto: abre a região já focada nele.
+        const alvo = pontoDaUrl.current && d.markers.find((m) => m.id === pontoDaUrl.current);
+        pontoDaUrl.current = null;
+        if (alvo) requestAnimationFrame(() => focarEm(alvo, 4));
+      })
       .catch((e) => vivo && setError((e as Error).message))
       .finally(() => vivo && setLoadingMarkers(false));
     return () => {
       vivo = false;
     };
+    // focarEm muda com W/H; aqui só a troca de região importa.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [regionId]);
+
+  // A alta definição só carrega quando a tela pede mais detalhe do que a versão leve tem (e fica depois disso).
+  useEffect(() => {
+    if (region?.hasPreview && !altaDef && larguraTela * view.k > larguraLeve * 1.1) setAltaDef(true);
+  }, [region?.hasPreview, altaDef, larguraTela, view.k, larguraLeve]);
 
   const visible = useMemo(() => {
     const nq = q.trim().toLowerCase();
-    return markers.filter((m) => enabled.has(m.kind) && (!nq || m.name.toLowerCase().includes(nq) || m.note.toLowerCase().includes(nq)));
-  }, [markers, enabled, q]);
-  const counts = useMemo(() => Object.fromEntries(markerKinds.map((k) => [k, markers.filter((m) => m.kind === k).length])), [markers]);
+    return markers.filter(
+      (m) => enabled.has(m.kind) && (!esconderPegos || !peguei.has(m.id)) && (!nq || m.name.toLowerCase().includes(nq) || m.note.toLowerCase().includes(nq)),
+    );
+  }, [markers, enabled, q, esconderPegos, peguei]);
+  const counts = useMemo(
+    () => Object.fromEntries(markerKinds.map((k) => {
+      const da = markers.filter((m) => m.kind === k);
+      return [k, { total: da.length, pegos: da.filter((m) => peguei.has(m.id)).length }];
+    })) as Record<MarkerKind, { total: number; pegos: number }>,
+    [markers, peguei],
+  );
 
-  /* ── zoom e arrasto ── */
-  const zoom = useCallback(
-    (factor: number, cx = W / 2, cy = H / 2) =>
-      setView((v) => {
-        const k = Math.min(8, Math.max(1, v.k * factor));
-        const f = k / v.k;
-        return { k, x: cx - (cx - v.x) * f, y: cy - (cy - v.y) * f };
-      }),
+  /* ── zoom, arrasto e pinça ── */
+  const limitar = useCallback(
+    (v: View): View => {
+      // Não deixa a imagem sumir da tela: pelo menos um quarto dela fica visível.
+      const minX = W / 4 - W * v.k, maxX = (W * 3) / 4;
+      const minY = H / 4 - H * v.k, maxY = (H * 3) / 4;
+      return { k: v.k, x: Math.min(maxX, Math.max(minX, v.x)), y: Math.min(maxY, Math.max(minY, v.y)) };
+    },
     [W, H],
   );
-  const toMap = useCallback(
+  const zoomEm = useCallback(
+    (k: number, cx: number, cy: number, base?: View) =>
+      setView((atual) => {
+        const v = base ?? atual;
+        const nk = Math.min(MAX_ZOOM, Math.max(1, k));
+        const f = nk / v.k;
+        return limitar({ k: nk, x: cx - (cx - v.x) * f, y: cy - (cy - v.y) * f });
+      }),
+    [limitar],
+  );
+  const zoom = useCallback((factor: number, cx = W / 2, cy = H / 2) => setView((v) => {
+    const nk = Math.min(MAX_ZOOM, Math.max(1, v.k * factor));
+    const f = nk / v.k;
+    return limitar({ k: nk, x: cx - (cx - v.x) * f, y: cy - (cy - v.y) * f });
+  }), [W, H, limitar]);
+
+  const naTela = useCallback(
     (clientX: number, clientY: number) => {
       const r = svgRef.current!.getBoundingClientRect();
-      const sx = ((clientX - r.left) / r.width) * W;
-      const sy = ((clientY - r.top) / r.height) * H;
-      return { sx, sy, mx: (sx - view.x) / view.k, my: (sy - view.y) / view.k };
+      return { sx: ((clientX - r.left) / r.width) * W, sy: ((clientY - r.top) / r.height) * H };
     },
-    [W, H, view],
+    [W, H],
   );
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
     const ro = new ResizeObserver(([e]) => setLarguraTela(e.contentRect.width || 1000));
     ro.observe(svg);
-    return () => ro.disconnect();
-  }, [region?.id]);
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const { sx, sy } = toMap(e.clientX, e.clientY);
-      zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, sx, sy);
+      const { sx, sy } = naTela(e.clientX, e.clientY);
+      zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, sx, sy);
     };
     svg.addEventListener("wheel", onWheel, { passive: false });
-    return () => svg.removeEventListener("wheel", onWheel);
-  }, [toMap, zoom]);
+    return () => {
+      ro.disconnect();
+      svg.removeEventListener("wheel", onWheel);
+    };
+  }, [region?.id, naTela, zoom]);
 
-  const focus = (m: MapMarker) => {
-    setSelected(m.id);
-    setDraft(null);
-    setView({ k: 3, x: W / 2 - m.x * W * 3, y: H / 2 - m.y * H * 3 });
+  /* ── ações ── */
+  const marcarPeguei = (id: string) =>
+    setPeguei((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      localStorage.setItem(PEGUEI_KEY, JSON.stringify([...n].slice(-5000)));
+      return n;
+    });
+
+  const copiarLink = async (m: MapMarker) => {
+    const url = new URL(window.location.href);
+    url.search = new URLSearchParams({ regiao: m.regionId, ponto: m.id }).toString();
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      setAviso("Link copiado.");
+    } catch {
+      window.prompt("Copie o link do ponto:", url.toString());
+    }
+    setTimeout(() => setAviso(null), 2500);
   };
 
-  /* ── pontos ── */
+  const alternarTelaCheia = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await raizRef.current?.requestFullscreen();
+    } catch {
+      setError("Seu navegador não deixou abrir em tela cheia.");
+    }
+  };
+
   const salvarPonto = async () => {
     if (!draft || !regionId) return;
     setSaving(true);
@@ -178,16 +314,28 @@ export default function InteractiveMap() {
       setError((e as Error).message);
     }
   };
+  const alternarMarcar = () => {
+    setPlacing((p) => !p);
+    setSelected(null);
+    if (draft && !draft.id) setDraft(null);
+  };
 
   const sel = markers.find((m) => m.id === selected) ?? null;
   const podeMexer = (m: MapMarker) => m.mine || viewer.staff;
+  const total = markers.length;
+  const pegosTotal = markers.filter((m) => peguei.has(m.id)).length;
 
-  if (regions === null)
-    return <div className="aspect-[4/3] w-full animate-pulse border border-tide bg-night/50" aria-label="Carregando mapa" />;
+  if (regions === null) return <div className="aspect-[4/3] w-full animate-pulse border border-tide bg-night/50" aria-label="Carregando mapa" />;
+
+  const botao = "flex h-10 w-10 items-center justify-center bg-abyss text-mist hover:text-antenna";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[17rem_1fr]">
-      <aside className="order-2 space-y-6 lg:order-1">
+    <div
+      ref={raizRef}
+      className={cn("grid gap-6", painel ? "lg:grid-cols-[18rem_1fr]" : "lg:grid-cols-1", telaCheia && "h-screen overflow-y-auto bg-abyss p-4 lg:overflow-hidden")}
+      data-lenis-prevent={telaCheia || undefined}
+    >
+      <aside className={cn("order-2 space-y-6 lg:order-1", !painel && "lg:hidden", telaCheia && "lg:overflow-y-auto lg:pr-2")}>
         {regions.length > 0 && (
           <div>
             <p className="hud-label mb-2">Regiões</p>
@@ -216,10 +364,18 @@ export default function InteractiveMap() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-dim" aria-hidden />
               <input type="search" className="input pl-10" placeholder="Pesquisar ponto…" value={q} onChange={(e) => setQ(e.target.value)} />
             </label>
+
             <fieldset>
-              <legend className="hud-label mb-2">Categorias</legend>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <legend className="hud-label">Categorias</legend>
+                <span className="flex gap-2 text-xs">
+                  <button type="button" className="text-fog hover:text-mist" onClick={() => setEnabled(new Set(markerKinds))}>Todas</button>
+                  <span className="text-dim">·</span>
+                  <button type="button" className="text-fog hover:text-mist" onClick={() => setEnabled(new Set())}>Nenhuma</button>
+                </span>
+              </div>
               {markerKinds.map((k) => (
-                <label key={k} className="flex min-h-10 cursor-pointer items-center gap-3 text-sm text-fog">
+                <label key={k} className={cn("flex min-h-10 cursor-pointer items-center gap-3 text-sm", enabled.has(k) ? "text-fog" : "text-dim")}>
                   <input
                     type="checkbox"
                     checked={enabled.has(k)}
@@ -231,47 +387,56 @@ export default function InteractiveMap() {
                         return n;
                       })
                     }
-                    className="h-4 w-4 accent-[#a8dd5c]"
+                    className="sr-only"
                   />
-                  <span className="h-2.5 w-2.5 rotate-45" style={{ background: kindColor[k] }} aria-hidden />
+                  <KindIcon kind={k} className={cn(!enabled.has(k) && "opacity-35")} />
                   <span className="flex-1">{markerKindLabel[k]}</span>
-                  <span className="font-mono text-xs tabular-nums text-dim">{counts[k]}</span>
+                  <span className="font-mono text-xs tabular-nums text-dim">
+                    {counts[k].pegos > 0 ? `${counts[k].pegos}/${counts[k].total}` : counts[k].total}
+                  </span>
                 </label>
               ))}
             </fieldset>
+
             <div>
-              <p className="hud-label mb-2">Pontos {loadingMarkers && <Loader2 className="ml-1 inline h-3 w-3 animate-spin" aria-label="carregando" />}</p>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="hud-label">
+                  Pontos {loadingMarkers && <Loader2 className="ml-1 inline h-3 w-3 animate-spin" aria-label="carregando" />}
+                </p>
+                {total > 0 && <span className="font-mono text-xs tabular-nums text-dim">{pegosTotal}/{total} pegos</span>}
+              </div>
+              <label className="mb-2 flex min-h-9 cursor-pointer items-center gap-2 text-xs text-fog">
+                <input type="checkbox" className="h-4 w-4 accent-[#a8dd5c]" checked={esconderPegos} onChange={(e) => setEsconderPegos(e.target.checked)} />
+                Esconder os que já peguei
+              </label>
               {visible.length === 0 ? (
                 <p className="text-sm text-dim">{markers.length ? "Nenhum ponto com esses filtros." : "Ninguém marcou nada nesta região ainda."}</p>
               ) : (
-                <ul className="max-h-64 space-y-0.5 overflow-y-auto" data-lenis-prevent>
+                <ul className="max-h-72 space-y-0.5 overflow-y-auto" data-lenis-prevent>
                   {visible.map((m) => (
                     <li key={m.id}>
-                      <button type="button" onClick={() => focus(m)} className={cn("flex min-h-9 w-full items-center gap-2 px-2 text-left text-sm", selected === m.id ? "bg-night text-ember" : "text-fog hover:text-mist")}>
-                        <span className="h-2 w-2 shrink-0 rotate-45" style={{ background: kindColor[m.kind] }} aria-hidden />
-                        <span className="truncate">{m.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => focarEm(m)}
+                        className={cn("flex min-h-9 w-full items-center gap-2 px-2 text-left text-sm", selected === m.id ? "bg-night text-ember" : "text-fog hover:text-mist", peguei.has(m.id) && "opacity-55")}
+                      >
+                        <KindIcon kind={m.kind} className="h-4 w-4 [&_svg]:h-2.5 [&_svg]:w-2.5" />
+                        <span className="flex-1 truncate">{m.name}</span>
+                        {peguei.has(m.id) && <Check className="h-3.5 w-3.5 text-lime" aria-label="já peguei" />}
                       </button>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
+
             <div>
               {viewer.member ? (
                 <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPlacing((p) => !p);
-                      setSelected(null);
-                      if (draft && !draft.id) setDraft(null);
-                    }}
-                    aria-pressed={placing}
-                    className={cn("btn w-full justify-center !min-h-10", placing ? "btn-primary" : "btn-ghost")}
-                  >
+                  <button type="button" onClick={alternarMarcar} aria-pressed={placing} className={cn("btn w-full justify-center !min-h-10", placing ? "btn-primary" : "btn-ghost")}>
                     <Crosshair className="h-4 w-4" aria-hidden /> {placing ? "Clique no mapa…" : draft?.id ? "Escolher outro lugar" : "Marcar um ponto"}
                   </button>
-                  <p className="mt-2 text-xs text-dim">Todo mundo vê os pontos. A staff pode editar ou apagar qualquer um.</p>
+                  <p className="mt-2 text-xs text-dim">Todo mundo vê os pontos. A staff do site pode editar ou apagar qualquer um.</p>
                 </>
               ) : viewer.loggedIn ? (
                 <p className="text-xs text-dim">Sua conta não pode marcar pontos.</p>
@@ -297,7 +462,7 @@ export default function InteractiveMap() {
           <div className="flex aspect-[4/3] w-full flex-col items-center justify-center border border-dashed border-tide p-8 text-center">
             <p className="font-display text-2xl text-mist">O mapa ainda não tem regiões.</p>
             <p className="mt-3 max-w-md text-fog">
-              {viewer.staff ? "Suba o primeiro print do mapa do jogo no painel ao lado." : "O mapa das regiões ainda vai ser colocado. Depois disso, qualquer pessoa que entrar com o Discord pode marcar pontos."}
+              {viewer.staff ? "Suba o mapa da primeira região, tirado do jogo, no painel ao lado." : "O mapa das regiões ainda vai ser colocado. Depois disso, qualquer pessoa que entrar com o Discord pode marcar pontos."}
             </p>
           </div>
         ) : (
@@ -308,53 +473,105 @@ export default function InteractiveMap() {
               role="img"
               aria-label={`Mapa de ${region.name} com ${visible.length} pontos`}
               style={{ aspectRatio: `${W} / ${H}` }}
-              className={cn("max-h-[80vh] w-full touch-none select-none border border-tide bg-[#06191f]", placing ? "cursor-crosshair" : "cursor-grab active:cursor-grabbing")}
+              className={cn(
+                "w-full touch-none select-none border border-tide bg-[#06191f]",
+                telaCheia ? "max-h-[calc(100vh-2rem)]" : "max-h-[80vh]",
+                placing ? "cursor-crosshair" : "cursor-grab active:cursor-grabbing",
+              )}
               onPointerDown={(e) => {
                 (e.target as Element).setPointerCapture?.(e.pointerId);
+                toques.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (toques.current.size === 2) {
+                  // Dois dedos: zoom de pinça em volta do meio dos dedos.
+                  const [a, b] = [...toques.current.values()];
+                  const meio = naTela((a.x + b.x) / 2, (a.y + b.y) / 2);
+                  pinca.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), k: view.k, vx: view.x, vy: view.y, cx: meio.sx, cy: meio.sy };
+                  drag.current = null;
+                  return;
+                }
                 drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
               }}
               onPointerMove={(e) => {
+                if (!toques.current.has(e.pointerId)) return;
+                toques.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                const p = pinca.current;
+                if (p && toques.current.size >= 2) {
+                  const [a, b] = [...toques.current.values()];
+                  const fator = Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, p.dist);
+                  zoomEm(p.k * fator, p.cx, p.cy, { k: p.k, x: p.vx, y: p.vy });
+                  return;
+                }
                 const d = drag.current;
                 if (!d) return;
                 const r = svgRef.current!.getBoundingClientRect();
                 const dx = ((e.clientX - d.x) / r.width) * W;
                 const dy = ((e.clientY - d.y) / r.height) * H;
                 if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 5) d.moved = true;
-                if (d.moved) setView((v) => ({ ...v, x: d.vx + dx, y: d.vy + dy }));
+                if (d.moved) setView((v) => limitar({ ...v, x: d.vx + dx, y: d.vy + dy }));
               }}
               onPointerUp={(e) => {
+                toques.current.delete(e.pointerId);
+                if (pinca.current) {
+                  if (toques.current.size < 2) pinca.current = null;
+                  drag.current = null;
+                  return;
+                }
                 const d = drag.current;
                 drag.current = null;
                 if (!d || d.moved) return;
                 if (placing) {
-                  const { mx, my } = toMap(e.clientX, e.clientY);
-                  const x = Math.min(1, Math.max(0, mx / W));
-                  const y = Math.min(1, Math.max(0, my / H));
+                  const { sx, sy } = naTela(e.clientX, e.clientY);
+                  const x = Math.min(1, Math.max(0, (sx - view.x) / view.k / W));
+                  const y = Math.min(1, Math.max(0, (sy - view.y) / view.k / H));
                   setDraft((dr) => (dr ? { ...dr, x, y } : { x, y, kind: "poi", name: "", note: "" }));
                   setPlacing(false);
                 } else if ((e.target as Element).tagName === "image") setSelected(null);
               }}
+              onPointerCancel={(e) => {
+                toques.current.delete(e.pointerId);
+                pinca.current = null;
+                drag.current = null;
+              }}
+              onDoubleClick={(e) => {
+                if (placing) return;
+                const { sx, sy } = naTela(e.clientX, e.clientY);
+                zoom(2, sx, sy);
+              }}
             >
               <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
-                <image href={`/api/map/regions/${region.id}/image?v=${region.version}`} width={W} height={H} preserveAspectRatio="none" />
-                {visible.map((m) => (
-                  <g
-                    key={m.id}
-                    transform={`translate(${m.x * W} ${m.y * H}) scale(${u / view.k})`}
-                    className="cursor-pointer"
-                    onPointerUp={(e) => {
-                      if (placing || drag.current?.moved) return;
-                      e.stopPropagation();
-                      drag.current = null;
-                      setSelected(m.id);
-                      setDraft(null);
-                    }}
-                  >
-                    <title>{m.name}</title>
-                    <circle r={selected === m.id ? 16 : 0} fill="none" stroke={kindColor[m.kind]} strokeWidth="2" strokeOpacity="0.8" />
-                    <rect x="-7" y="-7" width="14" height="14" transform="rotate(45)" fill={kindColor[m.kind]} stroke="#04141a" strokeWidth="2" />
-                  </g>
-                ))}
+                <image href={`/api/map/regions/${region.id}/image?t=leve&v=${region.version}`} width={W} height={H} preserveAspectRatio="none" />
+                {altaDef && <image href={`/api/map/regions/${region.id}/image?v=${region.version}`} width={W} height={H} preserveAspectRatio="none" />}
+                {visible.map((m) => {
+                  const Icon = KIND_ICON[m.kind];
+                  const pego = peguei.has(m.id);
+                  return (
+                    <g
+                      key={m.id}
+                      transform={`translate(${m.x * W} ${m.y * H}) scale(${u / view.k})`}
+                      className="cursor-pointer"
+                      opacity={pego ? 0.5 : 1}
+                      onPointerUp={(e) => {
+                        if (placing || drag.current?.moved || pinca.current) return;
+                        e.stopPropagation();
+                        toques.current.delete(e.pointerId);
+                        drag.current = null;
+                        setSelected(m.id);
+                        setDraft(null);
+                      }}
+                    >
+                      <title>{m.name}</title>
+                      {selected === m.id && <circle r="19" fill="none" stroke={markerKindColor[m.kind]} strokeWidth="2.5" />}
+                      <circle r="13" fill={markerKindColor[m.kind]} stroke="#04141a" strokeWidth="2.5" />
+                      <Icon x={-8} y={-8} width={16} height={16} color="#04141a" strokeWidth={2.4} />
+                      {pego && (
+                        <g transform="translate(10 -10)">
+                          <circle r="6.5" fill="#a8dd5c" stroke="#04141a" strokeWidth="1.5" />
+                          <path d="M-3 0 L-1 2.2 L3 -2" fill="none" stroke="#04141a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </g>
+                      )}
+                    </g>
+                  );
+                })}
                 {draft && (
                   <g transform={`translate(${draft.x * W} ${draft.y * H}) scale(${u / view.k})`} pointerEvents="none">
                     <circle r="10" fill="#fff" stroke="#04141a" strokeWidth="3" />
@@ -365,19 +582,21 @@ export default function InteractiveMap() {
             </svg>
 
             <div className="absolute right-3 top-3 flex flex-col gap-px bg-tide/60">
-              <button type="button" aria-label="Aproximar" onClick={() => zoom(1.4)} className="flex h-10 w-10 items-center justify-center bg-abyss text-mist hover:text-antenna"><Plus className="h-4 w-4" /></button>
-              <button type="button" aria-label="Afastar" onClick={() => zoom(1 / 1.4)} className="flex h-10 w-10 items-center justify-center bg-abyss text-mist hover:text-antenna"><Minus className="h-4 w-4" /></button>
-              <button type="button" aria-label="Redefinir visão" onClick={() => setView({ x: 0, y: 0, k: 1 })} className="flex h-10 w-10 items-center justify-center bg-abyss text-mist hover:text-antenna"><RotateCcw className="h-4 w-4" /></button>
+              <button type="button" aria-label="Aproximar" onClick={() => zoom(1.5)} className={botao}><Plus className="h-4 w-4" /></button>
+              <button type="button" aria-label="Afastar" onClick={() => zoom(1 / 1.5)} className={botao}><Minus className="h-4 w-4" /></button>
+              <button type="button" aria-label="Redefinir visão" onClick={() => setView({ x: 0, y: 0, k: 1 })} className={botao}><RotateCcw className="h-4 w-4" /></button>
+              <button type="button" aria-label={telaCheia ? "Sair da tela cheia" : "Tela cheia"} onClick={alternarTelaCheia} className={botao}>
+                {telaCheia ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              </button>
+              <button type="button" aria-label={painel ? "Esconder o painel" : "Mostrar o painel"} aria-pressed={!painel} onClick={() => setPainel((p) => !p)} className={cn(botao, "hidden lg:flex")}>
+                {painel ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
+              </button>
               {viewer.member && (
                 <button
                   type="button"
                   aria-label={placing ? "Cancelar: não marcar ponto" : "Marcar um ponto"}
                   aria-pressed={placing}
-                  onClick={() => {
-                    setPlacing((p) => !p);
-                    setSelected(null);
-                    if (draft && !draft.id) setDraft(null);
-                  }}
+                  onClick={alternarMarcar}
                   className={cn("flex h-10 w-10 items-center justify-center", placing ? "bg-lime text-night" : "bg-abyss text-mist hover:text-antenna")}
                 >
                   <Crosshair className="h-4 w-4" />
@@ -385,32 +604,49 @@ export default function InteractiveMap() {
               )}
             </div>
             {placing && <p className="pointer-events-none absolute left-3 top-3 bg-abyss/90 px-3 py-2 text-xs text-mist">Toque no mapa onde fica o ponto</p>}
+            {!placing && !painel && <p className="pointer-events-none absolute left-3 top-3 bg-abyss/80 px-3 py-2 font-mono text-xs tracking-wider text-fog">{region.name.toUpperCase()}</p>}
+            {aviso && <p role="status" className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 bg-lime px-3 py-2 text-xs font-semibold text-night">{aviso}</p>}
 
             {sel && !draft && (
-              <div className="frame mt-3 w-full sm:absolute sm:bottom-3 sm:left-3 sm:mt-0 sm:w-[min(22rem,calc(100%-1.5rem))] p-4 text-sm">
+              <div className="frame mt-3 w-full p-4 text-sm sm:absolute sm:bottom-3 sm:left-3 sm:mt-0 sm:w-[min(22rem,calc(100%-1.5rem))]">
                 <div className="flex items-start justify-between gap-3">
-                  <p className="hud-label" style={{ color: kindColor[sel.kind] }}>{markerKindLabel[sel.kind]}</p>
+                  <p className="hud-label flex items-center gap-2" style={{ color: markerKindColor[sel.kind] }}>
+                    <KindIcon kind={sel.kind} className="h-4 w-4 [&_svg]:h-2.5 [&_svg]:w-2.5" /> {markerKindLabel[sel.kind]}
+                  </p>
                   <button type="button" aria-label="Fechar" onClick={() => setSelected(null)} className="text-dim hover:text-mist"><X className="h-4 w-4" /></button>
                 </div>
                 <p className="mt-1 text-base text-mist">{sel.name}</p>
                 {sel.note && <p className="mt-2 whitespace-pre-line text-fog">{sel.note}</p>}
                 <p className="mt-2 text-xs text-dim">Marcado em {quando(sel.createdAt)}{sel.mine && " · por você"}</p>
-                {podeMexer(sel) && (
-                  <div className="mt-3 flex gap-1 border-t border-tide/60 pt-3">
-                    <button type="button" onClick={() => setDraft({ id: sel.id, x: sel.x, y: sel.y, kind: sel.kind, name: sel.name, note: sel.note })} className="flex min-h-9 items-center gap-1.5 rounded px-3 text-fog hover:bg-night hover:text-mist">
-                      <Pencil className="h-4 w-4" aria-hidden /> Editar
-                    </button>
-                    <button type="button" onClick={() => apagarPonto(sel)} className="flex min-h-9 items-center gap-1.5 rounded px-3 text-fog hover:bg-night hover:text-danger">
-                      <Trash2 className="h-4 w-4" aria-hidden /> Apagar
-                    </button>
-                  </div>
-                )}
+                <div className="mt-3 flex flex-wrap gap-1 border-t border-tide/60 pt-3">
+                  <button
+                    type="button"
+                    aria-pressed={peguei.has(sel.id)}
+                    onClick={() => marcarPeguei(sel.id)}
+                    className={cn("flex min-h-9 items-center gap-1.5 rounded px-3", peguei.has(sel.id) ? "bg-lime/15 text-lime" : "text-fog hover:bg-night hover:text-mist")}
+                  >
+                    <Check className="h-4 w-4" aria-hidden /> {peguei.has(sel.id) ? "Já peguei" : "Marcar como pego"}
+                  </button>
+                  <button type="button" onClick={() => copiarLink(sel)} className="flex min-h-9 items-center gap-1.5 rounded px-3 text-fog hover:bg-night hover:text-mist">
+                    <Link2 className="h-4 w-4" aria-hidden /> Copiar link
+                  </button>
+                  {podeMexer(sel) && (
+                    <>
+                      <button type="button" onClick={() => setDraft({ id: sel.id, x: sel.x, y: sel.y, kind: sel.kind, name: sel.name, note: sel.note })} className="flex min-h-9 items-center gap-1.5 rounded px-3 text-fog hover:bg-night hover:text-mist">
+                        <Pencil className="h-4 w-4" aria-hidden /> Editar
+                      </button>
+                      <button type="button" onClick={() => apagarPonto(sel)} className="flex min-h-9 items-center gap-1.5 rounded px-3 text-fog hover:bg-night hover:text-danger">
+                        <Trash2 className="h-4 w-4" aria-hidden /> Apagar
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
             )}
 
             {draft && (
               <form
-                className="frame mt-3 w-full sm:absolute sm:bottom-3 sm:left-3 sm:mt-0 sm:w-[min(22rem,calc(100%-1.5rem))] space-y-3 p-4 text-sm"
+                className="frame mt-3 w-full space-y-3 p-4 text-sm sm:absolute sm:bottom-3 sm:left-3 sm:mt-0 sm:w-[min(22rem,calc(100%-1.5rem))]"
                 onSubmit={(e) => {
                   e.preventDefault();
                   salvarPonto();
@@ -420,12 +656,24 @@ export default function InteractiveMap() {
                   <p className="hud-label">{draft.id ? "Editar ponto" : "Novo ponto"}</p>
                   <button type="button" aria-label="Cancelar" onClick={() => { setDraft(null); setPlacing(false); }} className="text-dim hover:text-mist"><X className="h-4 w-4" /></button>
                 </div>
-                <label className="block">
-                  <span className="mb-1 block text-xs text-dim">Categoria</span>
-                  <select className="input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as MarkerKind })}>
-                    {markerKinds.map((k) => <option key={k} value={k}>{markerKindLabel[k]}</option>)}
-                  </select>
-                </label>
+                <fieldset>
+                  <legend className="mb-1 block text-xs text-dim">Categoria</legend>
+                  <div className="grid grid-cols-4 gap-1">
+                    {markerKinds.map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        aria-pressed={draft.kind === k}
+                        title={markerKindLabel[k]}
+                        onClick={() => setDraft({ ...draft, kind: k })}
+                        className={cn("flex min-h-10 flex-col items-center justify-center gap-1 rounded border px-1 py-1.5 text-[10px] leading-tight", draft.kind === k ? "border-mist bg-night text-mist" : "border-tide/60 text-dim hover:text-fog")}
+                      >
+                        <KindIcon kind={k} />
+                        <span className="sr-only sm:not-sr-only sm:line-clamp-1">{markerKindLabel[k].split(" ")[0]}</span>
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
                 <label className="block">
                   <span className="mb-1 block text-xs text-dim">Nome</span>
                   <input className="input" required autoFocus minLength={MAP_LIMITS.markerName.min} maxLength={MAP_LIMITS.markerName.max} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Como aparece no jogo" />
@@ -451,7 +699,7 @@ export default function InteractiveMap() {
   );
 }
 
-/** Painel da staff: subir, renomear, trocar o print e apagar regiões. */
+/** Painel da staff: subir, renomear, trocar o mapa e apagar regiões. */
 function RegionsAdmin({ regions, current, onChange, onError }: { regions: MapRegion[]; current: MapRegion | null; onChange: (escolher?: string) => Promise<void>; onError: (m: string | null) => void }) {
   const [name, setName] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -478,7 +726,7 @@ function RegionsAdmin({ regions, current, onChange, onError }: { regions: MapReg
   };
   const grande = (f: File | null) => {
     if (f && f.size > MAP_LIMITS.uploadBytes) {
-      onError("Print grande demais (máximo 15 MB).");
+      onError("Imagem grande demais (máximo 30 MB).");
       return true;
     }
     return false;
@@ -502,9 +750,9 @@ function RegionsAdmin({ regions, current, onChange, onError }: { regions: MapReg
           }
         }}
       >
-        <p className="text-xs text-dim">Print do mapa da região, tirado do jogo (PNG, JPG ou WEBP, até 15 MB).</p>
+        <p className="text-xs text-dim">Mapa da região tirado do jogo (PNG, JPG ou WEBP, até 30 MB). Quanto maior a imagem, mais detalhe ao aproximar.</p>
         <input className="input" required minLength={MAP_LIMITS.regionName.min} maxLength={MAP_LIMITS.regionName.max} placeholder="Nome da região" value={name} onChange={(e) => setName(e.target.value)} aria-label="Nome da região" />
-        <input ref={fileRef} type="file" required accept="image/png,image/jpeg,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full text-xs text-fog file:mr-3 file:rounded file:border-0 file:bg-night file:px-3 file:py-2 file:text-mist" aria-label="Print da região" />
+        <input ref={fileRef} type="file" required accept="image/png,image/jpeg,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full text-xs text-fog file:mr-3 file:rounded file:border-0 file:bg-night file:px-3 file:py-2 file:text-mist" aria-label="Mapa da região" />
         <button type="submit" disabled={busy || regions.length >= MAP_LIMITS.regions} className="btn btn-primary w-full justify-center !min-h-10">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ImagePlus className="h-4 w-4" aria-hidden />} Adicionar região
         </button>
@@ -542,7 +790,7 @@ function RegionsAdmin({ regions, current, onChange, onError }: { regions: MapReg
           />
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={busy} onClick={() => trocaRef.current?.click()} className="btn btn-ghost !min-h-10">
-              <ImagePlus className="h-4 w-4" aria-hidden /> Trocar print
+              <ImagePlus className="h-4 w-4" aria-hidden /> Trocar mapa
             </button>
             <button
               type="button"
@@ -565,7 +813,7 @@ function RegionsAdmin({ regions, current, onChange, onError }: { regions: MapReg
               <Trash2 className="h-4 w-4" aria-hidden /> Apagar região
             </button>
           </div>
-          <p className="text-xs text-dim">Ao trocar o print, os pontos ficam no mesmo lugar relativo. Use um print do mesmo enquadramento.</p>
+          <p className="text-xs text-dim">Ao trocar o mapa, os pontos ficam no mesmo lugar relativo. Use uma imagem com o mesmo enquadramento.</p>
         </div>
       )}
     </details>

@@ -49,24 +49,32 @@ export function lerId(id: string) {
   return id;
 }
 
-export type Print = { image: Buffer; width: number; height: number };
+export type Print = { image: Buffer; preview: Buffer | null; width: number; height: number };
 
-/** Confere e converte o print enviado: só PNG, JPG ou WEBP; vira WEBP sem metadados, lado maior até 4096 px. */
+/**
+ * Confere e converte o mapa enviado: só PNG, JPG ou WEBP; vira WEBP sem metadados, lado maior até 8192 px.
+ * Mapas maiores que 2048 px ganham também uma versão leve, que abre primeiro.
+ */
 export async function prepararPrint(file: FormDataEntryValue | null): Promise<Print> {
   if (!file || typeof file === "string") throw new HttpError(400, "Escolha o print do mapa.");
-  if (file.size > MAP_LIMITS.uploadBytes) throw new HttpError(413, "Print grande demais (máximo 15 MB).");
+  if (file.size > MAP_LIMITS.uploadBytes) throw new HttpError(413, "Imagem grande demais (máximo 30 MB).");
   const entrada = Buffer.from(await file.arrayBuffer());
   try {
     const img = sharp(entrada, { limitInputPixels: 100_000_000 });
     const meta = await img.metadata();
     if (!meta.format || !["png", "jpeg", "webp"].includes(meta.format)) throw new Error("formato");
     const { data, info } = await img
+      .clone()
       .rotate()
       .resize({ width: MAP_LIMITS.imageSide, height: MAP_LIMITS.imageSide, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 86 })
       .toBuffer({ resolveWithObject: true });
-    if (info.width < 64 || info.height < 64) throw new HttpError(400, "Print pequeno demais.");
-    return { image: data, width: info.width, height: info.height };
+    if (info.width < 64 || info.height < 64) throw new HttpError(400, "Imagem pequena demais.");
+    const preview =
+      Math.max(info.width, info.height) > MAP_LIMITS.previewSide
+        ? await sharp(data).resize({ width: MAP_LIMITS.previewSide, height: MAP_LIMITS.previewSide, fit: "inside" }).webp({ quality: 80 }).toBuffer()
+        : null;
+    return { image: data, preview, width: info.width, height: info.height };
   } catch (e) {
     if (e instanceof HttpError) throw e;
     throw new HttpError(400, "Envie uma imagem PNG, JPG ou WEBP.");
@@ -104,7 +112,7 @@ export async function requireMapStaff() {
 
 export interface MapRepo {
   listRegions(): Promise<MapRegion[]>;
-  regionImage(id: string): Promise<{ image: Buffer; version: string } | null>;
+  regionImage(id: string, leve?: boolean): Promise<{ image: Buffer; version: string } | null>;
   createRegion(by: string, name: string, print: Print): Promise<MapRegion>;
   updateRegion(by: string, id: string, change: { name?: string; print?: Print }): Promise<MapRegion>;
   deleteRegion(by: string, id: string): Promise<void>;
@@ -124,12 +132,14 @@ const tooFast = () => new HttpError(429, `Você marcou ${MAP_LIMITS.markersPerHo
 const HOUR = 3_600_000;
 
 /* memória (desenvolvimento) */
-type RegionRow = { id: string; name: string; image: Buffer; width: number; height: number; createdBy: string; createdAt: string; updatedAt: string };
+type RegionRow = { id: string; name: string; image: Buffer; preview: Buffer | null; width: number; height: number; createdBy: string; createdAt: string; updatedAt: string };
 type MarkerRow = { id: string; regionId: string; kind: MarkerKind; name: string; note: string; x: number; y: number; createdBy: string; createdAt: string; updatedAt: string };
 const g = globalThis as unknown as { __mabelMapa?: { regions: Map<string, RegionRow>; markers: Map<string, MarkerRow> } };
 const mem = () => (g.__mabelMapa ??= { regions: new Map(), markers: new Map() });
 
-const regionOut = (r: RegionRow, markers: number): MapRegion => ({ id: r.id, name: r.name, width: r.width, height: r.height, version: String(new Date(r.updatedAt).getTime()), markers });
+const regionOut = (r: RegionRow, markers: number): MapRegion => ({
+  id: r.id, name: r.name, width: r.width, height: r.height, version: String(new Date(r.updatedAt).getTime()), hasPreview: Boolean(r.preview), markers,
+});
 const markerOut = (m: MarkerRow, viewerId: string | null): MapMarker => ({
   id: m.id, regionId: m.regionId, kind: m.kind, name: m.name, note: m.note, x: m.x, y: m.y, mine: m.createdBy === viewerId, createdAt: m.createdAt, updatedAt: m.updatedAt,
 });
@@ -140,9 +150,9 @@ const memoryRepo: MapRepo = {
     const conta = (id: string) => [...markers.values()].filter((m) => m.regionId === id).length;
     return [...regions.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((r) => regionOut(r, conta(r.id)));
   },
-  async regionImage(id) {
+  async regionImage(id, leve) {
     const r = mem().regions.get(id);
-    return r ? { image: r.image, version: String(new Date(r.updatedAt).getTime()) } : null;
+    return r ? { image: (leve && r.preview) || r.image, version: String(new Date(r.updatedAt).getTime()) } : null;
   },
   async createRegion(by, name, print) {
     const { regions } = mem();
@@ -209,11 +219,11 @@ async function audit(actor: string, action: string, detail: Record<string, unkno
     .catch((e) => console.error("[mapa] audit", e));
 }
 
-const REGION_COLS = `r.id, r.name, r.width, r.height, r.updated_at as "updatedAt",
+const REGION_COLS = `r.id, r.name, r.width, r.height, r.updated_at as "updatedAt", r.preview is not null as "hasPreview",
   (select count(*)::int from portal.map_markers m where m.region_id = r.id) as markers`;
 const regionFromDb = (r: Record<string, unknown>): MapRegion => ({
   id: r.id as string, name: r.name as string, width: r.width as number, height: r.height as number,
-  version: String(new Date(r.updatedAt as string).getTime()), markers: r.markers as number,
+  version: String(new Date(r.updatedAt as string).getTime()), hasPreview: Boolean(r.hasPreview), markers: r.markers as number,
 });
 const MARKER_COLS = `id, region_id as "regionId", kind, name, note, x, y, created_by as "createdBy", created_at as "createdAt", updated_at as "updatedAt"`;
 const markerFromDb = (r: Record<string, unknown>, viewerId: string | null): MapMarker =>
@@ -228,9 +238,9 @@ const postgresRepo: MapRepo = {
     const r = await db().query(`select ${REGION_COLS} from portal.map_regions r order by r.created_at`);
     return r.rows.map(regionFromDb);
   },
-  async regionImage(id) {
+  async regionImage(id, leve) {
     await ensurePortalSchema();
-    const r = await db().query(`select image, updated_at from portal.map_regions where id = $1`, [id]);
+    const r = await db().query(`select ${leve ? "coalesce(preview, image)" : "image"} as image, updated_at from portal.map_regions where id = $1`, [id]);
     return r.rows[0] ? { image: r.rows[0].image as Buffer, version: String(new Date(r.rows[0].updated_at).getTime()) } : null;
   },
   async createRegion(by, name, print) {
@@ -242,8 +252,8 @@ const postgresRepo: MapRepo = {
       const n = await client.query("select count(*)::int as n from portal.map_regions");
       if (n.rows[0].n >= MAP_LIMITS.regions) throw tooManyRegions();
       const ins = await client.query(
-        "insert into portal.map_regions (name, image, width, height, created_by) values ($1,$2,$3,$4,$5) returning id",
-        [name, print.image, print.width, print.height, by],
+        "insert into portal.map_regions (name, image, preview, width, height, created_by) values ($1,$2,$3,$4,$5,$6) returning id",
+        [name, print.image, print.preview, print.width, print.height, by],
       );
       await client.query("commit");
       await audit(by, "map.region.create", { id: ins.rows[0].id, name });
@@ -261,9 +271,10 @@ const postgresRepo: MapRepo = {
     await ensurePortalSchema();
     try {
       const r = await db().query(
-        `update portal.map_regions set name = coalesce($2, name), image = coalesce($3, image), width = coalesce($4, width), height = coalesce($5, height), updated_at = now()
+        `update portal.map_regions set name = coalesce($2, name), image = coalesce($3, image), width = coalesce($4, width), height = coalesce($5, height),
+                preview = case when $6::boolean then $7::bytea else preview end, updated_at = now()
          where id = $1 returning id`,
-        [id, change.name ?? null, change.print?.image ?? null, change.print?.width ?? null, change.print?.height ?? null],
+        [id, change.name ?? null, change.print?.image ?? null, change.print?.width ?? null, change.print?.height ?? null, Boolean(change.print), change.print?.preview ?? null],
       );
       if (!r.rowCount) throw regionNotFound();
     } catch (e) {

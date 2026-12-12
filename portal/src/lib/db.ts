@@ -93,6 +93,15 @@ create table if not exists portal.map_markers (
 );
 create index if not exists map_markers_region_idx on portal.map_markers (region_id);
 create index if not exists map_markers_owner_idx on portal.map_markers (created_by, created_at desc);
+
+-- Versão leve do mapa (abre primeiro; a de alta definição carrega ao aproximar).
+alter table portal.map_regions add column if not exists preview bytea;
+-- Categorias ampliadas (v2).
+alter table portal.map_markers drop constraint if exists map_markers_kind_check;
+do $$ begin
+  alter table portal.map_markers add constraint map_markers_kind_v2_chk
+    check (kind in ('boss', 'npc', 'vendedor', 'missao', 'recurso', 'cubo', 'portal', 'poi'));
+exception when duplicate_object then null; end $$;
 `;
 
 export function ensurePortalSchema() {
