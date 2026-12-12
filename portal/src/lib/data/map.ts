@@ -5,12 +5,12 @@ import { z } from "zod";
 import { MAP_LIMITS, markerKinds, type MapMarker, type MapRegion, type MapViewer, type MarkerKind } from "@/content/map";
 import { db, dbConfigured, ensurePortalSchema } from "@/lib/db";
 import { env } from "@/lib/env";
-import { HttpError, requireGuildAccess, requireMember } from "@/lib/auth/guard";
+import { HttpError, requireGuildAccess } from "@/lib/auth/guard";
 import { getSession } from "@/lib/auth/session";
 
 /**
- * Mapa da comunidade. A staff da SpacePonies (quem tem acesso ao painel do servidor) sobe os prints
- * das regiões; membros do Discord da SpacePonies marcam pontos; a staff edita ou apaga qualquer ponto.
+ * Mapa da comunidade, aberto: qualquer pessoa que entrar com o Discord marca pontos. A staff do site
+ * (quem tem acesso ao painel do servidor da SpacePonies) cuida das regiões e edita ou apaga qualquer ponto.
  * Desenvolvimento usa memória do processo; produção usa portal.map_regions e portal.map_markers.
  */
 
@@ -80,25 +80,23 @@ const ok = (p: Promise<unknown>) => p.then(() => true, () => false);
 export async function mapViewer(): Promise<MapViewer & { userId: string | null }> {
   const session = await getSession();
   if (!session) return { loggedIn: false, member: false, staff: false, userId: null };
-  const [member, staff] = await Promise.all([
-    ok(requireMember()),
-    // Sem SPACEPONIES_GUILD_ID só em desenvolvimento: qualquer um logado é staff para testar.
-    env.SPACEPONIES_GUILD_ID ? ok(requireGuildAccess(env.SPACEPONIES_GUILD_ID)) : Promise.resolve(process.env.NODE_ENV !== "production"),
-  ]);
-  return { loggedIn: true, member: member || staff, staff, userId: session.user.id };
+  // Sem SPACEPONIES_GUILD_ID só em desenvolvimento: qualquer um logado é staff para testar.
+  const staff = env.SPACEPONIES_GUILD_ID ? await ok(requireGuildAccess(env.SPACEPONIES_GUILD_ID)) : process.env.NODE_ENV !== "production";
+  // O mapa é aberto: estar logado com o Discord basta para marcar pontos.
+  return { loggedIn: true, member: true, staff, userId: session.user.id };
 }
 
 export async function requireMapMember() {
   const v = await mapViewer();
   if (!v.userId) throw new HttpError(401, "Entre com o Discord para marcar pontos no mapa.");
-  if (!v.member) throw new HttpError(403, "Só membros do Discord da SpacePonies podem marcar pontos no mapa.");
+  if (!v.member) throw new HttpError(403, "Você não pode marcar pontos no mapa.");
   return v as typeof v & { userId: string };
 }
 
 export async function requireMapStaff() {
   const v = await mapViewer();
   if (!v.userId) throw new HttpError(401, "Entre com o Discord para continuar.");
-  if (!v.staff) throw new HttpError(403, "Só a staff da SpacePonies pode mexer nas regiões do mapa.");
+  if (!v.staff) throw new HttpError(403, "Só a staff do site pode mexer nas regiões do mapa.");
   return v as typeof v & { userId: string };
 }
 

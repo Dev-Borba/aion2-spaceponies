@@ -31,11 +31,11 @@ Ele usa a mesma base de dados da MABEL no Discord. Assim, a agenda que aparece n
 - **Classes**: as classes do jogo, com os emblemas oficiais.
 - **Diário de atividades**: um checklist diário e semanal que fica salvo no próprio navegador.
 - **Notícias**: as novidades de AION 2 e do portal.
+- **Mapa**: o mapa do jogo, aberto para todos. Qualquer pessoa que entrar com o Discord marca bosses, NPCs, recursos, missões e pontos de interesse.
 
 ### SpacePonies
 
 - **Ranking da legião**: os personagens dos membros, lado a lado, conferidos no jogo (classe, nível, combat power e nível de item se atualizam sozinhos).
-- **Mapa**: o mapa do jogo marcado pela comunidade. A staff sobe os prints de cada região e os membros marcam bosses, NPCs, recursos, missões e pontos de interesse.
 - **Cadastro de personagens**: cada membro entra com o Discord e cadastra os próprios personagens.
 
 ### Dashboard

@@ -7,7 +7,7 @@ import { MAP_LIMITS, markerKindLabel, markerKinds, type MapMarker, type MapRegio
 import { cn } from "@/lib/cn";
 
 /**
- * Mapa da comunidade: prints das regiões tirados do jogo (staff) e pontos marcados pelos membros.
+ * Mapa da comunidade, aberto: o mapa de cada região tirado do jogo (staff do site) e pontos marcados por quem entrar com o Discord.
  * Coordenadas dos pontos vão de 0 a 1 sobre o print.
  */
 
@@ -274,7 +274,7 @@ export default function InteractiveMap() {
                   <p className="mt-2 text-xs text-dim">Todo mundo vê os pontos. A staff pode editar ou apagar qualquer um.</p>
                 </>
               ) : viewer.loggedIn ? (
-                <p className="text-xs text-dim">Só membros do Discord da SpacePonies podem marcar pontos.</p>
+                <p className="text-xs text-dim">Sua conta não pode marcar pontos.</p>
               ) : (
                 <Link href="/login" className="btn btn-ghost w-full justify-center !min-h-10">Entrar com o Discord para marcar</Link>
               )}
@@ -297,7 +297,7 @@ export default function InteractiveMap() {
           <div className="flex aspect-[4/3] w-full flex-col items-center justify-center border border-dashed border-tide p-8 text-center">
             <p className="font-display text-2xl text-mist">O mapa ainda não tem regiões.</p>
             <p className="mt-3 max-w-md text-fog">
-              {viewer.staff ? "Suba o primeiro print do mapa do jogo no painel ao lado." : "A staff da SpacePonies vai subir os prints do mapa do jogo. Depois disso, os membros marcam os pontos."}
+              {viewer.staff ? "Suba o primeiro print do mapa do jogo no painel ao lado." : "O mapa das regiões ainda vai ser colocado. Depois disso, qualquer pessoa que entrar com o Discord pode marcar pontos."}
             </p>
           </div>
         ) : (
@@ -486,7 +486,7 @@ function RegionsAdmin({ regions, current, onChange, onError }: { regions: MapReg
 
   return (
     <details className="border border-tide/60 p-4" open={regions.length === 0}>
-      <summary className="hud-label cursor-pointer">Staff · regiões do mapa</summary>
+      <summary className="hud-label cursor-pointer">Staff do site · regiões do mapa</summary>
       <form
         className="mt-4 space-y-3"
         onSubmit={async (e) => {

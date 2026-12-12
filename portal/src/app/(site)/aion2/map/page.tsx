@@ -14,7 +14,7 @@ export default function MapPage() {
         <Container className="space-y-8">
           <MapLoader />
           <p className="max-w-2xl text-xs leading-relaxed text-dim">
-            O AION 2 não publica um mapa oficial. Os prints das regiões são tirados do jogo pela staff da SpacePonies e os pontos são marcados pelos membros. Confira no jogo em caso de dúvida.
+            O AION 2 não publica um mapa oficial. O mapa de cada região é tirado do próprio jogo e os pontos são marcados por quem joga. Confira no jogo em caso de dúvida.
           </p>
         </Container>
       </section>

@@ -1,7 +1,7 @@
 /**
  * Mapa da comunidade (seguro para o navegador).
- * O jogo não publica mapa oficial: a staff sobe prints do mapa de cada região, tirados do jogo,
- * e os membros da SpacePonies marcam os pontos. Nada aqui é inventado pelo site.
+ * O jogo não publica mapa oficial: a staff do site sobe o mapa de cada região, tirado do jogo,
+ * e qualquer pessoa que entrar com o Discord marca os pontos. Nada aqui é inventado pelo site.
  */
 export type MarkerKind = "npc" | "boss" | "recurso" | "missao" | "poi";
 
