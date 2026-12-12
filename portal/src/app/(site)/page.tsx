@@ -28,7 +28,7 @@ const portalIndex: { href: string; title: string; desc: string; status: Availabi
 const highlights = [
   { href: "/aion2/classes", label: "Classes", text: "Funções, builds e guias PvE/PvP por classe." },
   { href: "/aion2/database", label: "Database", text: "Equipamentos, materiais, NPCs, monstros, missões e crafting." },
-  { href: "/aion2/map", label: "Mapa interativo", text: "Marcadores, filtros, zoom e marcadores pessoais." },
+  { href: "/aion2/map", label: "Mapa", text: "O mapa do jogo marcado pela comunidade: bosses, NPCs, recursos e mais." },
   { href: "/aion2/guides", label: "Guias", text: "Conteúdo da comunidade e tutoriais do portal." },
 ];
 

@@ -35,6 +35,7 @@ Ele usa a mesma base de dados da MABEL no Discord. Assim, a agenda que aparece n
 ### SpacePonies
 
 - **Ranking da legião**: os personagens dos membros, lado a lado, conferidos no jogo (classe, nível, combat power e nível de item se atualizam sozinhos).
+- **Mapa**: o mapa do jogo marcado pela comunidade. A staff sobe os prints de cada região e os membros marcam bosses, NPCs, recursos, missões e pontos de interesse.
 - **Cadastro de personagens**: cada membro entra com o Discord e cadastra os próprios personagens.
 
 ### Dashboard
@@ -70,8 +71,6 @@ Toda mudança fica registrada, com quem fez e quando.
 | Área | Situação |
 | --- | --- |
 | Database de itens, NPCs e monstros | Aguardando autorização para usar dados do jogo |
-| Mapa interativo | Por enquanto é só uma demonstração, com regiões de exemplo |
-| Personagens de todo o jogo | Aguardando autorização para usar dados do jogo |
 | Guias de PvE, PvP e para iniciantes | Em breve |
 | Calculadoras e planejadores | Planejados |
 

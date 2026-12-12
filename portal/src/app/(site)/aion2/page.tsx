@@ -31,7 +31,7 @@ export default async function Aion2Page() {
             <SectionHeading kicker="Sobre o jogo" title="Informações gerais" />
             <div className="prose-mabel mt-6">
               <p>AION 2 é o MMORPG da NCSOFT que dá continuidade à franquia AION. Este hub organiza o que a comunidade precisa no dia a dia — e indica a fonte de cada informação.</p>
-              <p>Dados de jogo (classes, itens, mapas, horários) só são publicados aqui quando vierem de fontes oficiais ou autorizadas. Até lá, as áreas exibem estruturas e exemplos rotulados.</p>
+              <p>Dados de jogo (classes, itens, horários) só são publicados aqui quando vierem de fontes oficiais ou autorizadas; o mapa é marcado pela própria comunidade. Até lá, as áreas exibem estruturas e exemplos rotulados.</p>
             </div>
           </div>
           <div>

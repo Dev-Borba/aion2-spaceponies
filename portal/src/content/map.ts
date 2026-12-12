@@ -1,6 +1,7 @@
 /**
- * ⚠ MAPA DEMONSTRATIVO — regiões e coordenadas fictícias (sistema 0–1000).
- * Substitua por tiles/coordenadas oficiais quando disponíveis.
+ * Mapa da comunidade (seguro para o navegador).
+ * O jogo não publica mapa oficial: a staff sobe prints do mapa de cada região, tirados do jogo,
+ * e os membros da SpacePonies marcam os pontos. Nada aqui é inventado pelo site.
  */
 export type MarkerKind = "npc" | "boss" | "recurso" | "missao" | "poi";
 
@@ -11,21 +12,49 @@ export const markerKindLabel: Record<MarkerKind, string> = {
   missao: "Missões",
   poi: "Pontos de interesse",
 };
+export const markerKinds = Object.keys(markerKindLabel) as MarkerKind[];
 
-export const mapRegions = [
-  { id: "r1", name: "Região demo Norte", path: "M120 140 L420 90 L520 260 L360 380 L140 330 Z" },
-  { id: "r2", name: "Região demo Leste", path: "M520 260 L820 180 L900 420 L700 520 L560 420 Z" },
-  { id: "r3", name: "Região demo Sul", path: "M140 330 L360 380 L560 420 L700 520 L620 820 L260 860 L120 600 Z" },
-  { id: "r4", name: "Região demo Oeste", path: "M40 420 L140 330 L120 600 L60 640 Z" },
-];
+export const MAP_LIMITS = {
+  regionName: { min: 2, max: 40 },
+  markerName: { min: 2, max: 60 },
+  markerNote: 300,
+  /** Arquivo enviado pela staff (antes de converter). */
+  uploadBytes: 15 * 1024 * 1024,
+  /** Lado maior do print guardado. */
+  imageSide: 4096,
+  regions: 40,
+  markersPerMember: 300,
+  markersPerHour: 30,
+} as const;
 
-export const demoMarkers: { id: string; kind: MarkerKind; name: string; x: number; y: number; region: string }[] = [
-  { id: "m1", kind: "npc", name: "NPC de exemplo — Mercador", x: 260, y: 220, region: "r1" },
-  { id: "m2", kind: "boss", name: "World Boss A (demo)", x: 700, y: 330, region: "r2" },
-  { id: "m3", kind: "recurso", name: "Recurso de exemplo", x: 420, y: 600, region: "r3" },
-  { id: "m4", kind: "missao", name: "Missão de exemplo", x: 330, y: 300, region: "r1" },
-  { id: "m5", kind: "poi", name: "Ponto de interesse (demo)", x: 520, y: 700, region: "r3" },
-  { id: "m6", kind: "boss", name: "World Boss B (demo)", x: 300, y: 760, region: "r3" },
-  { id: "m7", kind: "recurso", name: "Veio de minério (demo)", x: 820, y: 260, region: "r2" },
-  { id: "m8", kind: "npc", name: "NPC de exemplo — Treinador", x: 90, y: 500, region: "r4" },
-];
+export interface MapRegion {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  /** Muda quando o print é trocado (para o navegador não usar o antigo). */
+  version: string;
+  markers: number;
+}
+
+export interface MapMarker {
+  id: string;
+  regionId: string;
+  kind: MarkerKind;
+  name: string;
+  note: string;
+  /** Posição no print, de 0 a 1. */
+  x: number;
+  y: number;
+  /** Quem está vendo foi quem marcou. */
+  mine: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** O que quem está vendo pode fazer no mapa. */
+export interface MapViewer {
+  loggedIn: boolean;
+  member: boolean;
+  staff: boolean;
+}
