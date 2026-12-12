@@ -35,6 +35,14 @@ export function lerServidor(v: string) {
   if (!/^\d{1,6}$/.test(v)) throw new HttpError(404, "Personagem não encontrado.");
   return v;
 }
+/** Filtros da busca: raça 1 (Elyos) ou 2 (Asmodianos) e um servidor; sem filtro, busca nos dois lados e em todos os servidores. */
+export type FiltroBusca = { raca?: 1 | 2; serverId?: string };
+export function lerFiltro(raca: string | null | undefined, servidor: string | null | undefined): FiltroBusca {
+  const f: FiltroBusca = {};
+  if (raca === "1" || raca === "2") f.raca = Number(raca) as 1 | 2;
+  if (servidor && /^\d{3,6}$/.test(servidor)) f.serverId = servidor;
+  return f;
+}
 /** O id vem codificado na busca ("%3D") e sem codificar na ficha ("="): guardamos sem codificar. */
 export function lerPersonagemId(v: string) {
   let id = v;
@@ -107,9 +115,25 @@ async function classesPorPc(regiao: Regiao) {
   return new Map(lista(d.pcDataList).map((p) => [numero(p.id), texto(p.classText, 40)]));
 }
 
-export async function buscarPersonagens(nome: string, regiao: Regiao, pagina = 1): Promise<Busca> {
+export type Servidor = { id: string; nome: string; raca: 1 | 2 };
+
+/** Servidores da região, dos dois lados (lista oficial do jogo). */
+export async function servidoresDaRegiao(regiao: Regiao): Promise<Servidor[]> {
+  const d = await oficial<{ serverList?: unknown }>(`${SITE}/pt-br/api/gameinfo/servers?lang=pt-BR&region=${regiao}`, 24 * 3600_000);
+  return lista(d.serverList)
+    .flatMap((s) => {
+      const id = numero(s.serverId);
+      const raca = numero(s.raceId);
+      const nome = texto(s.serverName, 40);
+      return id && nome && (raca === 1 || raca === 2) ? [{ id: String(id), nome, raca: raca as 1 | 2 }] : [];
+    })
+    .sort((a, b) => a.raca - b.raca || a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+export async function buscarPersonagens(nome: string, regiao: Regiao, pagina = 1, filtro: FiltroBusca = {}): Promise<Busca> {
   const p = Math.min(Math.max(1, Math.trunc(pagina) || 1), 50);
-  const q = new URLSearchParams({ keyword: nome, serverId: "", page: String(p), size: "30", region: regiao, localeInfo: "pt-BR" });
+  const q = new URLSearchParams({ keyword: nome, serverId: filtro.serverId ?? "", page: String(p), size: "30", region: regiao, localeInfo: "pt-BR" });
+  if (filtro.raca) q.set("race", String(filtro.raca));
   const [d, classes] = await Promise.all([oficial<Record<string, unknown>>(`${BUSCA}?${q}`, 10 * 60_000), classesPorPc(regiao).catch(() => new Map())]);
   const pag = obj(d.pagination);
   return {

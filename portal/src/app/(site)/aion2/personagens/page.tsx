@@ -4,25 +4,26 @@ import { Aion2Nav } from "@/components/aion2/Aion2Nav";
 import { CharacterSearch } from "@/components/aion2/personagens/CharacterSearch";
 import { Container, PageHeader } from "@/components/ui/Section";
 import { BUSCA_OFICIAL, NOME_MAX, REGIOES } from "@/lib/aion2/character-search";
-import { buscaLigada, lerRegiao } from "@/lib/aion2/official";
+import { buscaLigada, lerFiltro, lerRegiao } from "@/lib/aion2/official";
 
-export const metadata: Metadata = { title: "Personagens — AION 2", description: "Pesquise qualquer personagem de AION 2: classe, nível, servidor e equipamentos." };
+export const metadata: Metadata = { title: "Personagens — AION 2", description: "Pesquise qualquer personagem de AION 2, Elyos ou Asmodiano, de todos os servidores: classe, nível e equipamentos." };
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams: Promise<{ nome?: string; regiao?: string }> };
+type Props = { searchParams: Promise<{ nome?: string; regiao?: string; raca?: string; servidor?: string }> };
 
 export default async function PersonagensPage({ searchParams }: Props) {
   const sp = await searchParams;
   const nome = typeof sp.nome === "string" ? sp.nome.slice(0, NOME_MAX) : "";
   const regiao = lerRegiao(typeof sp.regiao === "string" ? sp.regiao : null);
+  const filtro = lerFiltro(typeof sp.raca === "string" ? sp.raca : null, typeof sp.servidor === "string" ? sp.servidor : null);
   return (
     <>
-      <PageHeader kicker="AION 2" title="Personagens" description="Pesquise qualquer personagem do jogo: classe, nível, servidor e equipamentos." />
+      <PageHeader kicker="AION 2" title="Personagens" description="Pesquise qualquer personagem do jogo, Elyos ou Asmodiano, de todos os servidores: classe, nível e equipamentos." />
       <Aion2Nav />
       <section className="py-12 md:py-16">
         <Container className="max-w-5xl space-y-6">
           {buscaLigada() ? (
-            <CharacterSearch nomeInicial={nome} regiaoInicial={regiao} />
+            <CharacterSearch nomeInicial={nome} regiaoInicial={regiao} racaInicial={filtro.raca ? String(filtro.raca) : ""} servidorInicial={filtro.serverId ?? ""} />
           ) : (
             // Busca no site desligada (AION2_BUSCA_OFICIAL=off): o formulário só abre a busca oficial.
             <form action={BUSCA_OFICIAL} method="get" target="_blank" rel="noopener noreferrer" className="space-y-4 border border-tide/60 bg-night/40 p-5 md:p-7">
