@@ -28,6 +28,9 @@ export const markerKindColor: Record<MarkerKind, string> = {
 };
 export const markerKinds = Object.keys(markerKindLabel) as MarkerKind[];
 
+/** Liga o aviso de manutenção na página do mapa. Volte para false para reabrir. */
+export const MAPA_EM_MANUTENCAO = true;
+
 export const MAP_LIMITS = {
   regionName: { min: 2, max: 40 },
   markerName: { min: 2, max: 60 },
