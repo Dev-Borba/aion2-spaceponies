@@ -1,9 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 
-import {
-  shugoConfig,
-  shugoEventNames,
-} from '../../../config/shugo.js';
+import { shugoEventNames } from '../../../config/shugo.js';
 
 export function createShugoAlertEmbed({
   eventId,
@@ -39,7 +36,6 @@ export function createShugoAlertEmbed({
       name: 'Mabel • AION 2 SA',
     })
     .setTitle(name)
-    .setURL(`${shugoConfig.siteUrl}timers`)
     .setDescription(
       leadMinutes === 0
         ? '🔔 Chegou o horário previsto do evento!'
@@ -54,11 +50,6 @@ export function createShugoAlertEmbed({
       {
         name: '🌎 Região',
         value: 'América do Sul (SA)',
-        inline: true,
-      },
-      {
-        name: '📡 Fonte',
-        value: '[Shugo.GG](https://shugo.gg/timers)',
         inline: true,
       },
     )

@@ -12,7 +12,7 @@ const eventChoices = Object.entries(shugoEventNames).map(
 
 export const shugoCommand = new SlashCommandBuilder()
   .setName('shugo')
-  .setDescription('Painel e alertas dos eventos do Shugo.GG.')
+  .setDescription('Painel e alertas dos eventos do jogo.')
   .setDefaultMemberPermissions(
     PermissionFlagsBits.ManageGuild,
   )

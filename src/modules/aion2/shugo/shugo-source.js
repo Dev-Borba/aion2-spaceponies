@@ -64,7 +64,7 @@ export async function syncShugoTimers(db) {
     await response.body?.cancel();
 
     throw new Error(
-      `Falha ao consultar Shugo.GG: HTTP ${response.status}.`,
+      `Falha ao consultar a fonte dos horários: HTTP ${response.status}.`,
     );
   }
 

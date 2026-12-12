@@ -17,11 +17,7 @@ export function createShugoPanel({
       name: 'Mabel • AION 2 SA',
     })
     .setTitle('📡 Painel de eventos')
-    .setURL('https://shugo.gg/timers')
-    .setDescription(
-      'Próximos eventos e resets • América do Sul\n' +
-      '[Consultar Shugo.GG](https://shugo.gg/timers)',
-    )
+    .setDescription('Próximos eventos e resets • América do Sul')
     .setFooter({
       text: 'Previsões do cronograma comunitário • Não confirma eventos no jogo',
     })
