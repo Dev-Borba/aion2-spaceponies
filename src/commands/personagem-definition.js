@@ -20,4 +20,10 @@ export const personagemCommand = new SlashCommandBuilder()
       .setName('regiao')
       .setDescription('Região do servidor. Padrão: América do Sul.')
       .addChoices(...Object.entries(REGIOES).map(([value, name]) => ({ name, value }))),
+  )
+  .addStringOption((o) =>
+    o
+      .setName('raca')
+      .setDescription('Elyos ou Asmodianos. Padrão: os dois lados, todos os servidores.')
+      .addChoices({ name: 'Elyos', value: '1' }, { name: 'Asmodianos', value: '2' }),
   );

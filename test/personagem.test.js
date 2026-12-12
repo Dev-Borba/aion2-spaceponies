@@ -15,14 +15,14 @@ const SITE = 'https://exemplo.com.br';
 const ID = 'dc-AEtCcC4IgZNK8D0j2EkkgoRGqYERIRwlF6w25_7o=';
 
 // Interação falsa do comando: guarda o que o bot mandou.
-const interacao = (nome, regiao = null) => {
+const interacao = (nome, regiao = null, raca = null) => {
   const r = {};
   return {
     r,
     i: {
       isChatInputCommand: () => true,
       commandName: 'personagem',
-      options: { getString: (k) => (k === 'nome' ? nome : regiao) },
+      options: { getString: (k) => ({ nome, regiao, raca })[k] ?? null },
       reply: (d) => Object.assign(r, d),
       deferReply: (d) => Object.assign(r, { deferido: d ?? true }),
       editReply: (d) => Object.assign(r, d),
@@ -226,4 +226,27 @@ test('escolha inválida ou ficha fora do ar avisa sem quebrar', async () => {
     assert.deepEqual(b.r.chamadas, ['deferUpdate', 'followUp']);
     assert.match(b.r.aviso.content, /Não consegui/);
   });
+});
+
+test('/personagem com raça busca só daquele lado e leva a raça para os links', async () => {
+  await comSite(SITE, async () => {
+    const chamadas = siteFalso({ lista: [resumo('Liionzao'), resumo('Liionzinho')] });
+    const { i, r } = interacao('Liion', null, '2');
+    await handlePersonagem(i);
+    assert.equal(new URL(chamadas[0], SITE).searchParams.get('raca'), '2');
+    assert.match(r.embeds[0].toJSON().description, /em \*\*América do Sul\*\* · só Asmodianos/);
+    const botoes = json(r).at(-1).components;
+    assert.equal(new URL(botoes[0].url).searchParams.get('raca'), '2');
+    assert.equal(new URL(botoes[1].url).searchParams.get('race'), '2');
+  });
+  await comSite(SITE, async () => {
+    const chamadas = siteFalso({ lista: [] });
+    const { i, r } = interacao('Ninguem', 'eu', 'x');
+    await handlePersonagem(i);
+    assert.equal(new URL(chamadas[0], SITE).searchParams.get('raca'), null);
+    assert.equal(new URL(json(r)[0].components[1].url).searchParams.get('race'), 'all');
+  });
+  const opcao = personagemCommand.toJSON().options.find((o) => o.name === 'raca');
+  assert.deepEqual(opcao.choices.map((c) => c.value), ['1', '2']);
+  assert.equal(opcao.required ?? false, false);
 });

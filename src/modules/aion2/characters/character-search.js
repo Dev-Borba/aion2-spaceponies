@@ -36,10 +36,17 @@ export function enderecoDoSite(valor = process.env.PORTAL_URL) {
   }
 }
 
-export function linkDoSite(nome, regiao = REGIAO_PADRAO, site = enderecoDoSite()) {
+/** Raça para filtrar: '1' Elyos, '2' Asmodianos; vazio = os dois lados. */
+export const RACAS = { 1: 'Elyos', 2: 'Asmodianos' };
+export const lerRaca = (v) => (v === '1' || v === '2' ? v : '');
+const onde = (regiao, raca) => `**${REGIOES[regiao]}**${raca ? ` · só ${RACAS[raca]}` : ''}`;
+
+export function linkDoSite(nome, regiao = REGIAO_PADRAO, site = enderecoDoSite(), raca = '') {
   if (!site) return null;
   const url = new URL('/aion2/personagens', site);
-  url.search = new URLSearchParams({ nome, regiao: Object.hasOwn(REGIOES, regiao) ? regiao : REGIAO_PADRAO }).toString();
+  const q = new URLSearchParams({ nome, regiao: Object.hasOwn(REGIOES, regiao) ? regiao : REGIAO_PADRAO });
+  if (lerRaca(raca)) q.set('raca', raca);
+  url.search = q.toString();
   return url.toString();
 }
 
@@ -50,10 +57,10 @@ export function lerNome(texto) {
   return nome;
 }
 
-export function linkBuscaOficial(nome, regiao = REGIAO_PADRAO) {
+export function linkBuscaOficial(nome, regiao = REGIAO_PADRAO, raca = '') {
   const url = new URL(BUSCA_OFICIAL);
   url.search = new URLSearchParams({
-    race: 'all',
+    race: lerRaca(raca) || 'all',
     serverId: '',
     keyword: nome,
     region: Object.hasOwn(REGIOES, regiao) ? regiao : REGIAO_PADRAO,
@@ -90,7 +97,8 @@ async function pedirAoSite(caminho, site) {
   return r.json();
 }
 
-const caminhoDaBusca = (nome, regiao) => `/api/aion2/personagens?${new URLSearchParams({ nome, regiao })}`;
+const caminhoDaBusca = (nome, regiao, raca = '') =>
+  `/api/aion2/personagens?${new URLSearchParams({ nome, regiao, ...(lerRaca(raca) ? { raca } : {}) })}`;
 const caminhoDaFicha = (regiao, serverId, id) => `/api/aion2/personagens/${regiao}/${serverId}/${encodeURIComponent(id)}`;
 const corta = (v, max) => {
   const t = String(v ?? '').trim();
@@ -99,8 +107,8 @@ const corta = (v, max) => {
 const md = (v, max = 100) => escapeMarkdown(corta(v, max));
 
 /** Botões de link para a busca do site e a busca oficial (o que o comando mandava antes). */
-export function botoesDeBusca(nome, regiao, site = enderecoDoSite()) {
-  const linkSite = linkDoSite(nome, regiao, site);
+export function botoesDeBusca(nome, regiao, site = enderecoDoSite(), raca = '') {
+  const linkSite = linkDoSite(nome, regiao, site, raca);
   const botoes = [];
   if (linkSite) botoes.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('Ver no site').setEmoji('🔎').setURL(linkSite));
   botoes.push(
@@ -108,7 +116,7 @@ export function botoesDeBusca(nome, regiao, site = enderecoDoSite()) {
       .setStyle(ButtonStyle.Link)
       .setLabel(linkSite ? 'Busca oficial' : 'Abrir na busca oficial')
       .setEmoji(linkSite ? '🌐' : '🔎')
-      .setURL(linkBuscaOficial(nome, regiao)),
+      .setURL(linkBuscaOficial(nome, regiao, raca)),
   );
   return new ActionRowBuilder().addComponents(...botoes);
 }
@@ -162,7 +170,7 @@ export function cartaoDaFicha(f, regiao, site) {
 }
 
 /** Lista para escolher quando vários personagens têm o nome pesquisado. */
-export function listaParaEscolher(busca, nome, regiao, site) {
+export function listaParaEscolher(busca, nome, regiao, site, raca = '') {
   const opcoes = busca.lista
     .filter((c) => SERVIDOR_OK.test(String(c.serverId)) && ID_OK.test(String(c.id)) && `${c.serverId}:${c.id}`.length <= 100)
     .slice(0, MAX_OPCOES);
@@ -172,7 +180,7 @@ export function listaParaEscolher(busca, nome, regiao, site) {
     .setColor(0x006400)
     .setTitle(corta(`Personagens com "${nome}"`, 100))
     .setDescription(
-      [`${nf.format(busca.total)} encontrado${busca.total === 1 ? '' : 's'} em **${REGIOES[regiao]}**. Escolha abaixo para ver o cartão.`, '', ...linhas, resto > 0 ? `-# e mais ${nf.format(resto)}: veja todos no site.` : '']
+      [`${nf.format(busca.total)} encontrado${busca.total === 1 ? '' : 's'} em ${onde(regiao, raca)}. Escolha abaixo para ver o cartão.`, '', ...linhas, resto > 0 ? `-# e mais ${nf.format(resto)}: veja todos no site.` : '']
         .filter((l, i, a) => l !== '' || (i > 0 && i < a.length - 1))
         .join('\n'),
     );
@@ -188,44 +196,44 @@ export function listaParaEscolher(busca, nome, regiao, site) {
     );
   return {
     embeds: [embed],
-    components: [...(opcoes.length ? [new ActionRowBuilder().addComponents(menu)] : []), botoesDeBusca(nome, regiao, site)],
+    components: [...(opcoes.length ? [new ActionRowBuilder().addComponents(menu)] : []), botoesDeBusca(nome, regiao, site, raca)],
   };
 }
 
-function semCartao(nome, regiao, site, motivo) {
+function semCartao(nome, regiao, site, motivo, raca = '') {
   return {
     content: motivo,
     embeds: [],
-    components: [botoesDeBusca(nome, regiao, site)],
+    components: [botoesDeBusca(nome, regiao, site, raca)],
     allowedMentions: { parse: [] },
   };
 }
 
-async function respostaDoComando(nome, regiao, site) {
+async function respostaDoComando(nome, regiao, site, raca = '') {
   if (!site)
     return {
-      content: `🔎 Personagens com **${md(nome, 40)}** no nome, em **${REGIOES[regiao]}**.\n-# Mostra classe, nível, servidor e, ao abrir o personagem, os equipamentos.`,
-      components: [botoesDeBusca(nome, regiao, site)],
+      content: `🔎 Personagens com **${md(nome, 40)}** no nome, em ${onde(regiao, raca)}.\n-# Mostra classe, nível, servidor e, ao abrir o personagem, os equipamentos.`,
+      components: [botoesDeBusca(nome, regiao, site, raca)],
       allowedMentions: { parse: [] },
     };
   let busca;
   try {
-    busca = await pedirAoSite(caminhoDaBusca(nome, regiao), site);
+    busca = await pedirAoSite(caminhoDaBusca(nome, regiao, raca), site);
   } catch (e) {
     console.warn('[personagem] busca no site falhou:', e?.message ?? e);
-    return semCartao(nome, regiao, site, 'Não consegui mostrar o personagem aqui agora. Veja pelos links abaixo.');
+    return semCartao(nome, regiao, site, 'Não consegui mostrar o personagem aqui agora. Veja pelos links abaixo.', raca);
   }
-  if (!busca?.lista?.length) return semCartao(nome, regiao, site, `Nenhum personagem com **${md(nome, 40)}** no nome em **${REGIOES[regiao]}**.`);
+  if (!busca?.lista?.length) return semCartao(nome, regiao, site, `Nenhum personagem com **${md(nome, 40)}** no nome em ${onde(regiao, raca)}.`, raca);
 
   const certo = escolherExato(busca.lista, nome);
-  if (!certo) return { content: '', allowedMentions: { parse: [] }, ...listaParaEscolher(busca, nome, regiao, site) };
+  if (!certo) return { content: '', allowedMentions: { parse: [] }, ...listaParaEscolher(busca, nome, regiao, site, raca) };
   try {
     const f = await pedirAoSite(caminhoDaFicha(regiao, certo.serverId, certo.id), site);
-    if (!f) return semCartao(nome, regiao, site, 'Não achei a ficha desse personagem. Veja pelos links abaixo.');
+    if (!f) return semCartao(nome, regiao, site, 'Não achei a ficha desse personagem. Veja pelos links abaixo.', raca);
     return { content: '', allowedMentions: { parse: [] }, ...cartaoDaFicha(f, regiao, site) };
   } catch (e) {
     console.warn('[personagem] ficha no site falhou:', e?.message ?? e);
-    return semCartao(nome, regiao, site, 'Não consegui mostrar o personagem aqui agora. Veja pelos links abaixo.');
+    return semCartao(nome, regiao, site, 'Não consegui mostrar o personagem aqui agora. Veja pelos links abaixo.', raca);
   }
 }
 
@@ -289,8 +297,9 @@ export async function handlePersonagem(interaction) {
   }
   const escolhida = interaction.options.getString('regiao');
   const regiao = Object.hasOwn(REGIOES, escolhida ?? '') ? escolhida : REGIAO_PADRAO;
+  const raca = lerRaca(interaction.options.getString('raca'));
 
   await interaction.deferReply();
-  await interaction.editReply(await respostaDoComando(nome, regiao, enderecoDoSite()));
+  await interaction.editReply(await respostaDoComando(nome, regiao, enderecoDoSite(), raca));
   return true;
 }
