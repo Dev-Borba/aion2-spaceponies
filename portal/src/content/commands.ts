@@ -9,7 +9,7 @@ const ADMIN = "Gerenciar Servidor";
 const MOD = "Moderar Membros";
 
 export const commands: BotCommand[] = [
-  { name: "/personagem", module: "AION 2", description: "Abre a busca oficial do AION 2 com o nome já preenchido: classe, nível, servidor e equipamentos de qualquer personagem.", usage: "/personagem nome:<texto> [regiao]", examples: ["/personagem nome:Mabel", "/personagem nome:Mabel regiao:Europa"], status: "available" },
+  { name: "/personagem", module: "AION 2", description: "Mostra um personagem do AION 2 num cartão: classe, nível, poder de combate, nível de item, legião, arma, asa e pet. Se vários tiverem o nome, você escolhe numa lista.", usage: "/personagem nome:<texto> [regiao]", examples: ["/personagem nome:Mabel", "/personagem nome:Mabel regiao:Europa"], status: "available" },
   { name: "/agenda", module: "AION 2", description: "Mostra os próximos eventos de SA que já foram conferidos.", usage: "/agenda", examples: ["/agenda"], permissions: "Todos (SpacePonies)", status: "available" },
   { name: "/status", module: "AION 2", description: "Mostra a situação dos alertas e até quando cada agenda está valendo.", usage: "/status", examples: ["/status"], permissions: "Todos (SpacePonies)", status: "available" },
   { name: "/alertas", module: "AION 2", description: "Define o canal, a antecedência, o cargo e se os alertas estão ligados.", usage: "/alertas canal:<#canal> antecedencia:<minutos> ativo:<sim|não> [cargo:<@cargo>]", examples: ["/alertas canal:#avisos antecedencia:15 ativo:True"], permissions: `${ADMIN} (SpacePonies)`, status: "available" },

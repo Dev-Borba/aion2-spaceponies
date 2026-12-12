@@ -142,7 +142,7 @@ async function processInteraction(interaction) {
     // Botões dos tickets (abrir, fechar, reabrir e apagar).
     if (await handleTicketButton(interaction, db)) return;
 
-    // /personagem: link para a busca oficial do AION 2.
+    // /personagem: cartão do personagem do AION 2 (e a escolha quando há vários).
     if (await handlePersonagem(interaction)) return;
 
     // Salas de voz: /configurar (administração), botões do painel e /sala.

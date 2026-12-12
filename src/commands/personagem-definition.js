@@ -9,7 +9,7 @@ import { NOME_MAX, REGIOES } from '../modules/aion2/characters/character-search.
 
 export const personagemCommand = new SlashCommandBuilder()
   .setName('personagem')
-  .setDescription('Pesquisar um personagem do AION 2 na busca oficial.')
+  .setDescription('Ver um personagem do AION 2: classe, nível, poder de combate e equipamentos.')
   .setContexts(InteractionContextType.Guild)
   .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
   .addStringOption((o) =>

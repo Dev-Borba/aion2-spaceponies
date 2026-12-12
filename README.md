@@ -67,7 +67,7 @@ Ela foi feita só para a SpacePonies e não é um bot público para outros servi
 | `/sorteio` | administração | Cria e edita sorteios |
 | `/advertir` | moderação | Registra uma advertência para um membro |
 | `/casos` | moderação | Lista, consulta e revoga casos de moderação |
-| `/personagem` | todos | Abre a busca oficial de personagens do AION 2 com o nome preenchido |
+| `/personagem` | todos | Mostra o personagem do AION 2 num cartão: classe, nível, poder de combate e equipamentos |
 | `/sala` | todos | Cria a sua sala de voz e controla quem entra, o nome e o limite |
 | `/configurar` | Gerenciar servidor | Monta as salas de voz: padrao, clonar, dinamico, predefinido, sequencia, config, listar e remover |
 
