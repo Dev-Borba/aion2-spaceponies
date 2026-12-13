@@ -161,6 +161,8 @@ const SLOTS: Record<string, string> = {
   Rune1: "Runa", Rune2: "Runa", Arcana1: "Arcana", Arcana2: "Arcana", Arcana3: "Arcana", Arcana4: "Arcana", Arcana5: "Arcana",
 };
 
+/** Categoria oficial: Active, Passive ou Dp (o site oficial mostra Dp como "Stigma"). */
+export type Habilidade = { id: number; nome: string; categoria: string; icone: string | null; nivelExigido: number | null; nivel: number; aprendida: boolean; equipada: boolean };
 export type Equipamento = { nome: string; grau: string; encantamento: number; exceed: number; icone: string | null; slot: string; ordem: number; chave: string; itemId: number | null };
 export type Ficha = {
   id: string; serverId: string; regiao: Regiao; linkOficial: string;
@@ -171,6 +173,8 @@ export type Ficha = {
   asa: { nome: string; grau: string; encantamento: number; icone: string | null } | null;
   pet: { nome: string; nivel: number | null; icone: string | null } | null;
   habilidades: { nome: string; nivel: number | null; categoria: string; icone: string | null; equipada: boolean }[];
+  /** Todas as habilidades da classe, como o jogo lista (inclusive as que o personagem ainda não aprendeu). */
+  catalogo: Habilidade[];
   daevanion: { nome: string; porcentagem: number; icone: string | null }[];
 };
 
@@ -215,6 +219,13 @@ export async function fichaDoPersonagem(regiao: Regiao, serverId: string, person
     habilidades: lista(obj(eq.skill).skillList)
       .filter((s) => s.acquired === 1)
       .map((s) => ({ nome: texto(s.name), nivel: numero(s.skillLevel), categoria: texto(s.category, 20), icone: icone(s.icon), equipada: s.equip === 1 })),
+    catalogo: lista(obj(eq.skill).skillList).flatMap((s) => {
+      const id = numero(s.id);
+      const nome = texto(s.name);
+      return id && nome
+        ? [{ id, nome, categoria: texto(s.category, 20), icone: icone(s.icon), nivelExigido: numero(s.needLevel), nivel: numero(s.skillLevel) ?? 0, aprendida: s.acquired === 1, equipada: s.equip === 1 }]
+        : [];
+    }),
     daevanion: lista(obj(info.daevanion).boardList).map((b) => ({ nome: texto(b.name, 40), porcentagem: numero(b.openPercent) ?? 0, icone: icone(b.icon) })),
   };
 }
