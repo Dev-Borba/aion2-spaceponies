@@ -159,6 +159,15 @@ create table if not exists portal.aion2_recipes (
 );
 create unique index if not exists aion2_recipes_product_idx on portal.aion2_recipes (lower(product));
 
+-- Ícones de itens das receitas (64×64 webp), enviados pela staff; a chave é o nome normalizado.
+create table if not exists portal.aion2_item_icons (
+  name_key   text        primary key,
+  name       text        not null,
+  image      bytea       not null,
+  updated_by text        not null,
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists portal.aion2_kv (
   key        text primary key,
   value      text        not null,

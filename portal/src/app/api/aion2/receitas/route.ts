@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { assertSameOrigin, errorResponse } from "@/lib/auth/guard";
+import { iconesDosItens } from "@/lib/data/icones";
 import { lerReceita, receitasRepo, receitasViewer, requireReceitasStaff } from "@/lib/data/receitas";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +9,11 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const [receitas, v] = await Promise.all([receitasRepo().listar(), receitasViewer()]);
-    return NextResponse.json({ receitas, staff: v.staff, loggedIn: v.loggedIn }, { headers: { "Cache-Control": "no-store" } });
+    const icones = await iconesDosItens(receitas.flatMap((r) => [r.produto, ...r.ingredientes.map((i) => i.nome)])).catch((e) => {
+      console.error("[icones]", e);
+      return {};
+    });
+    return NextResponse.json({ receitas, icones, staff: v.staff, loggedIn: v.loggedIn }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return errorResponse(e);
   }
