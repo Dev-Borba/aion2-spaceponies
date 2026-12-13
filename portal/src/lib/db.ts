@@ -102,6 +102,52 @@ do $$ begin
   alter table portal.map_markers add constraint map_markers_kind_v2_chk
     check (kind in ('boss', 'npc', 'vendedor', 'missao', 'recurso', 'cubo', 'portal', 'poi'));
 exception when duplicate_object then null; end $$;
+
+-- Catálogo de itens do Equipment Planner: só itens vistos em personagens reais (fichas abertas e coleta lenta).
+create table if not exists portal.aion2_items (
+  item_id        bigint primary key,
+  name           text        not null,
+  grade          text        not null default '',
+  grade_name     text        not null default '',
+  icon           text,
+  slot_group     text        not null,
+  slot_label     text        not null default '',
+  category       text        not null default '',
+  level          integer,
+  classes        text[]      not null default '{}',
+  seen_classes   text[]      not null default '{}',
+  race           text        not null default '',
+  max_enchant    integer,
+  stats          jsonb,
+  stats_at       timestamptz,
+  wearer_region  text,
+  wearer_server  text,
+  wearer_id      text,
+  wearer_slot    integer,
+  wearer_seen_at timestamptz,
+  first_seen     timestamptz not null default now()
+);
+create index if not exists aion2_items_slot_idx on portal.aion2_items (slot_group, level desc nulls last);
+create index if not exists aion2_items_pending_idx on portal.aion2_items (stats_at nulls first) where wearer_id is not null;
+
+-- Fila da coleta lenta: personagens achados na busca oficial, lidos um de cada vez.
+create table if not exists portal.aion2_crawl (
+  region       text        not null,
+  server_id    text        not null,
+  character_id text        not null,
+  level        integer,
+  class_name   text        not null default '',
+  found_at     timestamptz not null default now(),
+  read_at      timestamptz,
+  primary key (region, server_id, character_id)
+);
+create index if not exists aion2_crawl_next_idx on portal.aion2_crawl (read_at nulls first, level desc nulls last);
+
+create table if not exists portal.aion2_kv (
+  key        text primary key,
+  value      text        not null,
+  updated_at timestamptz not null default now()
+);
 `;
 
 export function ensurePortalSchema() {

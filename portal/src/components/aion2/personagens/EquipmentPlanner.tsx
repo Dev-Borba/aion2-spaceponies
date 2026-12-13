@@ -1,27 +1,28 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Loader2, Replace, RotateCcw, X } from "lucide-react";
+import { ArrowRight, Loader2, Replace, RotateCcw, Search, X } from "lucide-react";
 import type { Equipamento, Ficha, ItemDetalhe } from "@/lib/aion2/official";
+import type { ItemCatalogo } from "@/lib/aion2/itens";
 import { corDoGrau } from "@/components/aion2/personagens/grau";
 import { caminho, Diferenca, Escolher, Icone, num, pegar, refParaTexto, somar, textoParaRef, type Ref } from "@/components/aion2/personagens/comum";
 import { cn } from "@/lib/cn";
 
-/** Um item de outro personagem colocado num slot do conjunto. */
-type Troca = { fonte: Ref; ordem: number; detalhe: ItemDetalhe | null; erro: string | null };
+type Detalhe = ItemDetalhe & { aviso?: string };
+/** Um item do catálogo colocado num slot do conjunto, no encantamento escolhido. */
+type Troca = { itemId: number; enc: number; max: number | null; detalhe: Detalhe | null; erro: string | null };
 
-/** Brinco 1 e 2, Anel 1 e 2 etc. aceitam os mesmos itens. */
-const grupo = (chave: string) => chave.replace(/\d+$/, "");
 const chaveDo = (e: Equipamento) => e.chave || String(e.ordem);
 const itemUrl = (r: Ref, ordem: number) => `${caminho(r)}/item?slot=${ordem}`;
+const catalogoUrl = (id: number, enc: number) => `/api/aion2/itens/${id}?enc=${enc}`;
 
-/** Troca na URL: chave!regiao~servidor~id!ordem */
-const trocaParaTexto = (chave: string, t: Troca) => `${chave}!${refParaTexto(t.fonte)}!${t.ordem}`;
+/** Troca na URL: chave!item!encantamento */
+const trocaParaTexto = (chave: string, t: Troca) => `${chave}!${t.itemId}!${t.enc}`;
 function textoParaTroca(v: string): [string, Troca] | null {
-  const [chave, ref, ordem] = v.split("!");
-  const fonte = textoParaRef(ref);
-  const n = Number(ordem);
-  return chave && /^[A-Za-z0-9]{1,30}$/.test(chave) && fonte && Number.isInteger(n) && n > 0 && n <= 60 ? [chave, { fonte, ordem: n, detalhe: null, erro: null }] : null;
+  const [chave, id, enc] = v.split("!");
+  const n = Number(id);
+  const e = Number(enc ?? 0);
+  return chave && /^[A-Za-z0-9]{1,30}$/.test(chave) && Number.isInteger(n) && n > 0 && Number.isInteger(e) && e >= 0 && e <= 50 ? [chave, { itemId: n, enc: e, max: null, detalhe: null, erro: null }] : null;
 }
 
 /** Roda as tarefas de 2 em 2 para não pedir tudo de uma vez ao site oficial. */
@@ -50,6 +51,8 @@ function somarConjunto(itens: (ItemDetalhe | null | undefined)[]): Soma {
 }
 const fmt = (v: { n: number | null; pct: boolean } | undefined) => (!v ? "—" : v.n === null ? "?" : `${num(Math.round(v.n * 100) / 100)}${v.pct ? "%" : ""}`);
 
+const GRAUS = ["Mythic", "Epic", "Unique", "Legend", "Rare", "Special", "Common"];
+
 function NomeItem({ nome, grau, encantamento, className }: { nome: string; grau: string; encantamento: number; className?: string }) {
   return (
     <span className={cn("truncate", className)} style={{ color: corDoGrau(grau) }}>
@@ -61,75 +64,78 @@ function NomeItem({ nome, grau, encantamento, className }: { nome: string; grau:
 
 /* ───────── Escolher o item que entra no slot ───────── */
 
-function EscolherItem({ slot, chave, fontes, onFonte, onItem, onFechar }: { slot: string; chave: string; fontes: Ficha[]; onFonte: (r: Ref) => Promise<Ficha>; onItem: (fonte: Ref, ordem: number) => void; onFechar: () => void }) {
-  const [sel, setSel] = useState<Ficha | null>(null);
-  const [carregando, setCarregando] = useState(false);
+function EscolherItem({ slot, chave, classe, atualId, onItem, onFechar }: { slot: string; chave: string; classe: string; atualId: number | null; onItem: (it: ItemCatalogo) => void; onFechar: () => void }) {
+  const [busca, setBusca] = useState("");
+  const [grau, setGrau] = useState("");
+  const [itens, setItens] = useState<ItemCatalogo[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const compat = sel ? sel.equipamentos.filter((e) => grupo(chaveDo(e)) === grupo(chave)) : [];
-  const refDe = (f: Ficha): Ref => ({ regiao: f.regiao, servidor: f.serverId, id: f.id });
 
-  async function escolher(r: Ref) {
-    setCarregando(true);
-    setErro(null);
-    try {
-      setSel(await onFonte(r));
-    } catch (e) {
-      setErro((e as Error).message);
-    } finally {
-      setCarregando(false);
-    }
-  }
+  useEffect(() => {
+    let vivo = true;
+    const t = window.setTimeout(() => {
+      pegar<{ itens: ItemCatalogo[] }>(`/api/aion2/itens?${new URLSearchParams({ slot: chave, classe, q: busca.trim() })}`)
+        .then((d) => vivo && (setItens(d.itens), setErro(null)))
+        .catch((e) => vivo && setErro((e as Error).message));
+    }, 250);
+    return () => {
+      vivo = false;
+      window.clearTimeout(t);
+    };
+  }, [chave, classe, busca]);
+
+  const graus = itens ? GRAUS.filter((g) => itens.some((i) => i.grau === g)) : [];
+  const lista = (itens ?? []).filter((i) => !grau || i.grau === grau);
 
   return (
-    <div className="space-y-4 border-t border-tide/40 bg-night/50 px-4 py-4">
+    <div className="space-y-3 border-t border-tide/40 bg-night/50 px-4 py-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-mist">
-          Trocar <strong>{slot || "item"}</strong> por um item de outro personagem
+          {slot || "Item"} para <strong>{classe || "a classe"}</strong>
         </p>
         <button type="button" onClick={onFechar} className="btn btn-ghost min-h-9 px-2" aria-label="Fechar">
           <X className="h-4 w-4" aria-hidden />
         </button>
       </div>
-
-      {fontes.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {fontes.map((f) => (
-            <button key={refParaTexto(refDe(f))} type="button" onClick={() => setSel(f)} className={cn("border px-3 py-1.5 text-xs transition-colors", sel?.id === f.id ? "border-gold bg-gold/10 text-mist" : "border-tide/60 text-fog hover:text-mist")}>
-              {f.nome} <span className="text-dim">· {f.classe}</span>
-            </button>
+      <div className="grid gap-2 sm:grid-cols-[1fr_10rem]">
+        <label className="relative block">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-dim" aria-hidden />
+          <input value={busca} onChange={(e) => setBusca(e.target.value.slice(0, 40))} placeholder="Buscar pelo nome do item" aria-label="Buscar pelo nome do item" className="input pl-9" />
+        </label>
+        <select value={grau} onChange={(e) => setGrau(e.target.value)} aria-label="Raridade" className="input">
+          <option value="">Todas as raridades</option>
+          {graus.map((g) => (
+            <option key={g} value={g}>
+              {itens?.find((i) => i.grau === g && i.grauNome)?.grauNome || g}
+            </option>
           ))}
-        </div>
-      )}
+        </select>
+      </div>
 
-      {!sel && <Escolher rotulo="Pegar item de" ficha={null} carregando={carregando} erro={erro} onEscolher={escolher} onTrocar={() => undefined} />}
-
-      {sel && (
-        <div className="space-y-2">
-          <p className="text-xs text-dim">
-            Itens de <span className="text-mist">{sel.nome}</span> que servem nesse slot:
-            <button type="button" onClick={() => setSel(null)} className="ml-2 text-ember hover:underline">
-              buscar outro personagem
-            </button>
-          </p>
-          {compat.length === 0 ? (
-            <p className="text-sm text-fog">{sel.nome} não tem nada equipado nesse tipo de slot.</p>
-          ) : (
-            <ul className="grid gap-px bg-tide/40 sm:grid-cols-2">
-              {compat.map((e) => (
-                <li key={e.ordem}>
-                  <button type="button" onClick={() => onItem(refDe(sel), e.ordem)} className="flex w-full items-center gap-3 bg-abyss p-3 text-left transition-colors hover:bg-night">
-                    <Icone src={e.icone} grau={e.grau} size={36} />
-                    <span className="min-w-0">
-                      <NomeItem nome={e.nome} grau={e.grau} encantamento={e.encantamento} className="block text-sm" />
-                      <span className="block text-xs text-dim">{e.slot}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+      {erro && <p role="alert" className="text-sm text-danger">{erro}</p>}
+      {!itens && !erro && (
+        <p className="flex items-center gap-2 text-sm text-fog">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Carregando itens…
+        </p>
       )}
+      {itens && lista.length === 0 && (
+        <p className="text-sm text-fog">{busca || grau ? "Nenhum item com esse filtro." : "Ainda não conhecemos itens deste slot para essa classe. O catálogo cresce a cada personagem visto; volte mais tarde."}</p>
+      )}
+      {lista.length > 0 && (
+        <ul className="grid max-h-96 gap-px overflow-y-auto bg-tide/40 sm:grid-cols-2" data-lenis-prevent>
+          {lista.map((i) => (
+            <li key={i.id}>
+              <button type="button" onClick={() => onItem(i)} className={cn("flex w-full items-center gap-3 bg-abyss p-3 text-left transition-colors hover:bg-night", i.id === atualId && "bg-gold/5")}>
+                <Icone src={i.icone} grau={i.grau} size={36} />
+                <span className="min-w-0">
+                  <NomeItem nome={i.nome} grau={i.grau} encantamento={0} className="block text-sm" />
+                  <span className="block truncate text-xs text-dim">{[i.grauNome, i.categoria, i.nivel !== null ? `nível ${i.nivel}` : "", i.id === atualId ? "o que está usando" : ""].filter(Boolean).join(" · ")}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-dim">Só aparecem itens já vistos em personagens reais. As pedras mágicas são de cada item e não entram na troca.</p>
     </div>
   );
 }
@@ -143,33 +149,18 @@ export function EquipmentPlanner({ inicialBase, inicialTrocas = [] }: { inicialB
   const [erroBase, setErroBase] = useState<string | null>(null);
   const [detalhes, setDetalhes] = useState<Record<number, ItemDetalhe | "erro">>({});
   const [trocas, setTrocas] = useState<Record<string, Troca>>(() => Object.fromEntries(inicialTrocas.map(textoParaTroca).filter((x): x is [string, Troca] => !!x)));
-  const [fontes, setFontes] = useState<Ficha[]>([]);
   const [editando, setEditando] = useState<string | null>(null);
   const geracao = useRef(0);
 
-  // Fichas de outros personagens já abertas (para não pedir de novo).
-  const fichasCache = useRef(new Map<string, Promise<Ficha>>());
-  const pegarFicha = useCallback((r: Ref) => {
-    const k = refParaTexto(r);
-    let p = fichasCache.current.get(k);
-    if (!p) {
-      p = pegar<Ficha>(caminho(r));
-      p.catch(() => fichasCache.current.delete(k));
-      fichasCache.current.set(k, p);
-    }
-    return p;
+  const carregarTroca = useCallback((chave: string, t: Troca) => {
+    pegar<Detalhe>(catalogoUrl(t.itemId, t.enc))
+      .then((d) =>
+        setTrocas((x) =>
+          x[chave] && x[chave].itemId === t.itemId && x[chave].enc === t.enc ? { ...x, [chave]: { ...x[chave], detalhe: d, erro: null, max: d.maxEncantamento ?? x[chave].max } } : x,
+        ),
+      )
+      .catch((e) => setTrocas((x) => (x[chave] && x[chave].itemId === t.itemId ? { ...x, [chave]: { ...x[chave], erro: (e as Error).message } } : x)));
   }, []);
-  const lembrarFonte = useCallback((f: Ficha) => setFontes((xs) => (xs.some((x) => x.id === f.id) ? xs : [...xs, f].slice(-6))), []);
-
-  const carregarTroca = useCallback(
-    (chave: string, t: Troca) => {
-      pegarFicha(t.fonte).then(lembrarFonte, () => undefined);
-      pegar<ItemDetalhe>(itemUrl(t.fonte, t.ordem))
-        .then((d) => setTrocas((x) => (x[chave] && x[chave].fonte.id === t.fonte.id && x[chave].ordem === t.ordem ? { ...x, [chave]: { ...x[chave], detalhe: d, erro: null } } : x)))
-        .catch((e) => setTrocas((x) => (x[chave] ? { ...x, [chave]: { ...x[chave], erro: (e as Error).message } } : x)));
-    },
-    [pegarFicha, lembrarFonte],
-  );
 
   // Personagem base: ficha e depois os atributos de cada item.
   useEffect(() => {
@@ -178,7 +169,7 @@ export function EquipmentPlanner({ inicialBase, inicialTrocas = [] }: { inicialB
     setCarregandoBase(true);
     setErroBase(null);
     setDetalhes({});
-    pegarFicha(base)
+    pegar<Ficha>(caminho(base))
       .then((f) => {
         if (geracao.current !== minha) return;
         setFicha(f);
@@ -196,7 +187,7 @@ export function EquipmentPlanner({ inicialBase, inicialTrocas = [] }: { inicialB
         setCarregandoBase(false);
         setErroBase((e as Error).message);
       });
-  }, [base, pegarFicha]);
+  }, [base]);
 
   // Trocas que vieram no link.
   const iniciou = useRef(false);
@@ -230,10 +221,19 @@ export function EquipmentPlanner({ inicialBase, inicialTrocas = [] }: { inicialB
     setTrocas({});
     setEditando(null);
   };
-  const colocar = (chave: string) => (fonte: Ref, ordem: number) => {
-    const t: Troca = { fonte, ordem, detalhe: null, erro: null };
-    setTrocas((x) => ({ ...x, [chave]: t }));
+  const colocar = (e: Equipamento) => (it: ItemCatalogo) => {
+    const k = chaveDo(e);
+    const max = it.maxEncantamento;
+    const t: Troca = { itemId: it.id, enc: Math.min(e.encantamento, max ?? e.encantamento), max, detalhe: null, erro: null };
+    setTrocas((x) => ({ ...x, [k]: t }));
     setEditando(null);
+    carregarTroca(k, t);
+  };
+  const mudarEnc = (chave: string, enc: number) => {
+    const atual = trocas[chave];
+    if (!atual) return;
+    const t: Troca = { ...atual, enc, detalhe: null, erro: null };
+    setTrocas((x) => ({ ...x, [chave]: t }));
     carregarTroca(chave, t);
   };
   const desfazer = (chave: string) =>
@@ -244,10 +244,13 @@ export function EquipmentPlanner({ inicialBase, inicialTrocas = [] }: { inicialB
     });
 
   const equip = useMemo(() => (ficha ? [...ficha.equipamentos].sort((a, b) => a.ordem - b.ordem) : []), [ficha]);
-  const det = useCallback((e: Equipamento) => {
-    const d = detalhes[e.ordem];
-    return d && d !== "erro" ? d : null;
-  }, [detalhes]);
+  const det = useCallback(
+    (e: Equipamento) => {
+      const d = detalhes[e.ordem];
+      return d && d !== "erro" ? d : null;
+    },
+    [detalhes],
+  );
   const carregados = equip.filter((e) => detalhes[e.ordem] !== undefined).length;
   const falhas = equip.filter((e) => detalhes[e.ordem] === "erro").length;
   const pronto = equip.length > 0 && carregados === equip.length;
@@ -264,7 +267,7 @@ export function EquipmentPlanner({ inicialBase, inicialTrocas = [] }: { inicialB
         <Escolher rotulo="Personagem base" ficha={ficha} carregando={carregandoBase} erro={erroBase} onEscolher={escolherBase} onTrocar={trocarBase} />
       </div>
 
-      {!ficha && !carregandoBase && <p className="text-sm text-fog">Escolha um personagem para ver o conjunto que ele usa. Depois, troque itens por itens de outros personagens e veja como a soma dos atributos muda.</p>}
+      {!ficha && !carregandoBase && <p className="text-sm text-fog">Escolha um personagem para ver o conjunto que ele usa. Depois, troque os itens por outros da mesma classe e veja como a soma dos atributos muda.</p>}
 
       {ficha && (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 xl:grid-cols-[minmax(0,1fr)_26rem]">
@@ -272,7 +275,7 @@ export function EquipmentPlanner({ inicialBase, inicialTrocas = [] }: { inicialB
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 id="pl-equip" className="font-display text-2xl text-mist">Conjunto</h2>
-                <p className="text-sm text-fog">Use “Trocar” em um slot para testar o item de outro personagem.</p>
+                <p className="text-sm text-fog">Use “Trocar” em um slot para escolher outro item de {ficha.classe || "da classe"}.</p>
               </div>
               {temTroca && (
                 <button type="button" onClick={() => setTrocas({})} className="btn btn-ghost min-h-10 px-3 text-xs">
@@ -284,7 +287,7 @@ export function EquipmentPlanner({ inicialBase, inicialTrocas = [] }: { inicialB
               {equip.map((e) => {
                 const k = chaveDo(e);
                 const t = trocas[k];
-                const fonte = t ? fontes.find((f) => f.id === t.fonte.id) : null;
+                const max = t?.max ?? t?.detalhe?.maxEncantamento ?? null;
                 return (
                   <li key={k} className={cn(t && "bg-gold/5")}>
                     <div className="flex flex-wrap items-center gap-3 px-3 py-2.5">
@@ -302,7 +305,7 @@ export function EquipmentPlanner({ inicialBase, inicialTrocas = [] }: { inicialB
                               <Icone src={t.detalhe.icone} grau={t.detalhe.grau} size={32} />
                               <span className="min-w-0">
                                 <NomeItem nome={t.detalhe.nome} grau={t.detalhe.grau} encantamento={t.detalhe.encantamento} className="block text-sm" />
-                                {fonte && <span className="block truncate text-xs text-dim">de {fonte.nome}</span>}
+                                {t.detalhe.aviso && <span className="block text-xs text-gold">{t.detalhe.aviso}</span>}
                               </span>
                             </>
                           ) : t.erro ? (
@@ -312,7 +315,16 @@ export function EquipmentPlanner({ inicialBase, inicialTrocas = [] }: { inicialB
                           )}
                         </span>
                       )}
-                      <span className="flex shrink-0 gap-1">
+                      <span className="flex shrink-0 items-center gap-1">
+                        {t && max !== null && max > 0 && (
+                          <select value={t.enc} onChange={(ev) => mudarEnc(k, Number(ev.target.value))} aria-label={`Encantamento: ${e.slot}`} className="input h-9 min-h-0 w-20 py-0 text-xs">
+                            {Array.from({ length: max + 1 }, (_, n) => (
+                              <option key={n} value={n}>
+                                +{n}
+                              </option>
+                            ))}
+                          </select>
+                        )}
                         {t && (
                           <button type="button" onClick={() => desfazer(k)} className="btn btn-ghost min-h-9 px-2 text-xs" aria-label={`Desfazer troca: ${e.slot}`}>
                             <RotateCcw className="h-4 w-4" aria-hidden />
@@ -323,20 +335,7 @@ export function EquipmentPlanner({ inicialBase, inicialTrocas = [] }: { inicialB
                         </button>
                       </span>
                     </div>
-                    {editando === k && (
-                      <EscolherItem
-                        slot={e.slot}
-                        chave={k}
-                        fontes={fontes}
-                        onFonte={async (r) => {
-                          const f = await pegarFicha(r);
-                          lembrarFonte(f);
-                          return f;
-                        }}
-                        onItem={colocar(k)}
-                        onFechar={() => setEditando(null)}
-                      />
-                    )}
+                    {editando === k && <EscolherItem slot={e.slot} chave={k} classe={ficha.classe} atualId={t?.itemId ?? e.itemId} onItem={colocar(e)} onFechar={() => setEditando(null)} />}
                   </li>
                 );
               })}
@@ -384,7 +383,7 @@ export function EquipmentPlanner({ inicialBase, inicialTrocas = [] }: { inicialB
               </table>
             )}
             <p className="mt-4 text-xs leading-relaxed text-dim">
-              Não é o total do personagem: atributos próprios, Daevanion, títulos e outros bônus ficam de fora. Serve para comparar conjuntos entre si.
+              Não é o total do personagem: atributos próprios, Daevanion, títulos e outros bônus ficam de fora. Um item trocado entra sem pedras mágicas. Serve para comparar conjuntos entre si.
             </p>
           </section>
         </div>

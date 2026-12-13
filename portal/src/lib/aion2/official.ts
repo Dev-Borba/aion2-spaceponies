@@ -10,8 +10,8 @@ import { NOME_MAX, REGIOES } from "@/lib/aion2/character-search";
  * para desligar na hora (o site volta a só abrir a busca oficial).
  */
 
-const BUSCA = "https://api-search.plaync.com/aion2global/search/v2/character";
-const SITE = "https://aion2.plaync.com";
+export const BUSCA = "https://api-search.plaync.com/aion2global/search/v2/character";
+export const SITE = "https://aion2.plaync.com";
 const IMAGENS = "https://profileimg.plaync.com";
 const ICONES = "https://assets.playnccdn.com/";
 const UA = "Mozilla/5.0 (compatible; MabelPortal/1.0)";
@@ -74,9 +74,10 @@ function podeChamar() {
   return true;
 }
 
-async function oficial<T>(url: string, ttlMs: number): Promise<T> {
+/** Chamada ao site oficial, dentro do limite geral. ttlMs 0 = sem guardar no cache (usado pela coleta de itens). */
+export async function oficial<T>(url: string, ttlMs: number): Promise<T> {
   if (!buscaLigada()) throw new HttpError(503, "A busca de personagens no site está desligada.");
-  const item = cache.get(url);
+  const item = ttlMs > 0 ? cache.get(url) : undefined;
   if (item && Date.now() - item.at < item.ttl) return item.valor as Promise<T>;
   if (!podeChamar()) throw new HttpError(429, "Muita gente pesquisando agora. Tente de novo em alguns segundos.");
 
@@ -92,6 +93,7 @@ async function oficial<T>(url: string, ttlMs: number): Promise<T> {
       throw new HttpError(502, "A busca oficial não respondeu. Tente de novo em instantes.");
     });
 
+  if (ttlMs <= 0) return valor as Promise<T>;
   if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value as string);
   cache.set(url, { at: Date.now(), ttl: ttlMs, valor });
   return valor as Promise<T>;
@@ -99,18 +101,18 @@ async function oficial<T>(url: string, ttlMs: number): Promise<T> {
 
 /* ───────── Formas que o site usa ───────── */
 
-const texto = (v: unknown, max = 120) => (typeof v === "string" ? v.replace(/<[^>]*>/g, "").trim().slice(0, max) : "");
-const numero = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const icone = (v: unknown) => (typeof v === "string" && v.startsWith(ICONES) ? v : null);
-const lista = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
-const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+export const texto = (v: unknown, max = 120) => (typeof v === "string" ? v.replace(/<[^>]*>/g, "").trim().slice(0, max) : "");
+export const numero = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+export const icone = (v: unknown) => (typeof v === "string" && v.startsWith(ICONES) ? v : null);
+export const lista = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
+export const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
 const RACAS: Record<number, string> = { 1: "Elyos", 2: "Asmodiano" };
 
 export type PersonagemResumo = { id: string; nome: string; nivel: number | null; classe: string; raca: string; servidor: string; serverId: string; imagem: string | null };
 export type Busca = { total: number; paginas: number; pagina: number; lista: PersonagemResumo[] };
 
-async function classesPorPc(regiao: Regiao) {
+export async function classesPorPc(regiao: Regiao) {
   const d = await oficial<{ pcDataList?: unknown }>(`${SITE}/pt-br/api/gameinfo/pcdata?lang=pt-BR&region=${regiao}`, 24 * 3600_000);
   return new Map(lista(d.pcDataList).map((p) => [numero(p.id), texto(p.classText, 40)]));
 }
@@ -154,7 +156,7 @@ export async function buscarPersonagens(nome: string, regiao: Regiao, pagina = 1
   };
 }
 
-const SLOTS: Record<string, string> = {
+export const SLOTS: Record<string, string> = {
   MainHand: "Arma", SubHand: "Mão secundária", Helmet: "Elmo", Shoulder: "Ombreiras", Torso: "Peitoral", Pants: "Calças",
   Gloves: "Luvas", Boots: "Botas", Cape: "Capa", Belt: "Cinto", Necklace: "Colar", Amulet: "Amuleto",
   Earring1: "Brinco", Earring2: "Brinco", Ring1: "Anel", Ring2: "Anel", Bracelet1: "Bracelete", Bracelet2: "Bracelete",
@@ -178,7 +180,7 @@ export type Ficha = {
   daevanion: { nome: string; porcentagem: number; icone: string | null }[];
 };
 
-const equip = (e: Record<string, unknown>): Equipamento => {
+export const equip = (e: Record<string, unknown>): Equipamento => {
   const slot = texto(e.slotPosName, 30);
   return { nome: texto(e.name), grau: texto(e.grade, 20), encantamento: numero(e.enchantLevel) ?? 0, exceed: numero(e.exceedLevel) ?? 0, icone: icone(e.icon), slot: SLOTS[slot] ?? "", ordem: numero(e.slotPos) ?? 99, chave: slot, itemId: numero(e.id) };
 };
@@ -191,6 +193,25 @@ export async function fichaDoPersonagem(regiao: Regiao, serverId: string, person
   ]);
   const p = obj(info.profile);
   if (!texto(p.characterName)) throw new HttpError(404, "Personagem não encontrado.");
+  const ficha = montarFicha(regiao, serverId, personagemId, info, eq);
+  registrarNoCatalogo(ficha);
+  return ficha;
+}
+
+/** Os itens de toda ficha aberta entram no catálogo do Equipment Planner (no máximo uma vez a cada 30 min por personagem). */
+const registrados = ((globalThis as unknown as { __aion2Reg?: Map<string, number> }).__aion2Reg ??= new Map());
+function registrarNoCatalogo(f: Ficha) {
+  const k = `${f.regiao}/${f.serverId}/${f.id}`;
+  if (Date.now() - (registrados.get(k) ?? 0) < 30 * 60_000) return;
+  registrados.set(k, Date.now());
+  if (registrados.size > 5000) registrados.clear();
+  import("@/lib/aion2/itens")
+    .then((m) => m.registrarEquipamentos({ regiao: f.regiao, serverId: f.serverId, personagemId: f.id }, f.classe, f.equipamentos))
+    .catch((e) => console.error("[itens] registrar ficha", e));
+}
+
+function montarFicha(regiao: Regiao, serverId: string, personagemId: string, info: Record<string, unknown>, eq: Record<string, unknown>): Ficha {
+  const p = obj(info.profile);
   const stats = lista(obj(info.stat).statList);
   const tit = obj(info.title);
   const e = obj(eq.equipment);
@@ -238,6 +259,8 @@ export type ItemDetalhe = {
   nome: string; grau: string; grauNome: string; icone: string | null; nivel: number | null; categoria: string;
   encantamento: number; maxEncantamento: number | null;
   principais: AtributoItem[]; adicionais: AtributoItem[]; pedras: AtributoItem[];
+  /** Classes que podem usar, raça e se os atributos adicionais mudam de um item para outro. */
+  classes?: string[]; raca?: string; adicionaisVariam?: boolean;
 };
 
 const valorTxt = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? String(v) : texto(v, 24));
@@ -246,20 +269,27 @@ const atributos = (v: unknown): AtributoItem[] =>
     .map((a) => ({ nome: texto(a.name, 60), valor: valorTxt(a.value), extra: valorTxt(a.extra) }))
     .filter((a) => a.nome && a.valor);
 
+/** Detalhe oficial de um item, pelo personagem que o está usando naquele slot, no encantamento pedido. */
+export async function detalheOficial(o: { regiao: Regiao; serverId: string; personagemId: string; itemId: number; encantamento: number; slotPos: number; cacheMs: number }): Promise<ItemDetalhe> {
+  const q = new URLSearchParams({ id: String(o.itemId), enchantLevel: String(o.encantamento), characterId: o.personagemId, serverId: o.serverId, slotPos: String(o.slotPos), lang: "pt-BR", region: o.regiao });
+  const d = await oficial<Record<string, unknown>>(`${SITE}/api/character/equipment/item?${q}`, o.cacheMs);
+  if (!texto(d.name)) throw new HttpError(404, "Item não encontrado.");
+  return {
+    nome: texto(d.name), grau: texto(d.grade, 20), grauNome: texto(d.gradeName, 30), icone: icone(d.icon),
+    nivel: numero(d.level), categoria: texto(d.categoryName, 40),
+    encantamento: numero(d.enchantLevel) ?? o.encantamento, maxEncantamento: numero(d.maxEnchantLevel),
+    principais: atributos(d.mainStats), adicionais: atributos(d.subStats), pedras: atributos(d.magicStoneStat),
+    classes: (Array.isArray(d.classNames) ? d.classNames : []).map((c) => texto(c, 40)).filter(Boolean),
+    raca: texto(d.raceName, 30), adicionaisVariam: d.subStatRandom === true,
+  };
+}
+
 /** Atributos de um item que o personagem está usando, no slot dado (o mesmo detalhe da ficha oficial). */
 export async function itemDoPersonagem(regiao: Regiao, serverId: string, personagemId: string, slotPos: number): Promise<ItemDetalhe> {
   const ficha = await fichaDoPersonagem(regiao, serverId, personagemId);
   const eq = ficha.equipamentos.find((e) => e.ordem === slotPos);
   if (!eq || eq.itemId === null) throw new HttpError(404, "Nada equipado nesse lugar.");
-  const q = new URLSearchParams({ id: String(eq.itemId), enchantLevel: String(eq.encantamento), characterId: personagemId, serverId, slotPos: String(slotPos), lang: "pt-BR", region: regiao });
-  const d = await oficial<Record<string, unknown>>(`${SITE}/api/character/equipment/item?${q}`, 15 * 60_000);
-  if (!texto(d.name)) throw new HttpError(404, "Item não encontrado.");
-  return {
-    nome: texto(d.name), grau: texto(d.grade, 20), grauNome: texto(d.gradeName, 30), icone: icone(d.icon),
-    nivel: numero(d.level), categoria: texto(d.categoryName, 40),
-    encantamento: numero(d.enchantLevel) ?? eq.encantamento, maxEncantamento: numero(d.maxEnchantLevel),
-    principais: atributos(d.mainStats), adicionais: atributos(d.subStats), pedras: atributos(d.magicStoneStat),
-  };
+  return detalheOficial({ regiao, serverId, personagemId, itemId: eq.itemId, encantamento: eq.encantamento, slotPos, cacheMs: 15 * 60_000 });
 }
 
 /* ───────── Limite por pessoa ───────── */

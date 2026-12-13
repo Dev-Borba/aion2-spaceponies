@@ -14,6 +14,8 @@ const schema = z.object({
   SPACEPONIES_GUILD_ID: z.string().regex(/^(\d{5,25})?$/).optional().default(""),
   /** "off" desliga a busca de personagens dentro do site (volta a só abrir a busca oficial). */
   AION2_BUSCA_OFICIAL: z.enum(["on", "off"]).optional().default("on"),
+  /** Coleta lenta de personagens para o catálogo de itens: "auto" liga só com o PostgreSQL; "off" desliga; "on" força. */
+  AION2_COLETA: z.enum(["auto", "on", "off"]).optional().default("auto"),
 });
 
 export const env = schema.parse(process.env);
