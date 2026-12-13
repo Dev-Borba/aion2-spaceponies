@@ -161,7 +161,7 @@ const SLOTS: Record<string, string> = {
   Rune1: "Runa", Rune2: "Runa", Arcana1: "Arcana", Arcana2: "Arcana", Arcana3: "Arcana", Arcana4: "Arcana", Arcana5: "Arcana",
 };
 
-export type Equipamento = { nome: string; grau: string; encantamento: number; exceed: number; icone: string | null; slot: string; ordem: number };
+export type Equipamento = { nome: string; grau: string; encantamento: number; exceed: number; icone: string | null; slot: string; ordem: number; chave: string; itemId: number | null };
 export type Ficha = {
   id: string; serverId: string; regiao: Regiao; linkOficial: string;
   nome: string; nivel: number | null; classe: string; raca: string; genero: string; servidor: string; legiao: string;
@@ -176,7 +176,7 @@ export type Ficha = {
 
 const equip = (e: Record<string, unknown>): Equipamento => {
   const slot = texto(e.slotPosName, 30);
-  return { nome: texto(e.name), grau: texto(e.grade, 20), encantamento: numero(e.enchantLevel) ?? 0, exceed: numero(e.exceedLevel) ?? 0, icone: icone(e.icon), slot: SLOTS[slot] ?? "", ordem: numero(e.slotPos) ?? 99 };
+  return { nome: texto(e.name), grau: texto(e.grade, 20), encantamento: numero(e.enchantLevel) ?? 0, exceed: numero(e.exceedLevel) ?? 0, icone: icone(e.icon), slot: SLOTS[slot] ?? "", ordem: numero(e.slotPos) ?? 99, chave: slot, itemId: numero(e.id) };
 };
 
 export async function fichaDoPersonagem(regiao: Regiao, serverId: string, personagemId: string): Promise<Ficha> {
@@ -219,16 +219,49 @@ export async function fichaDoPersonagem(regiao: Regiao, serverId: string, person
   };
 }
 
+/* ───────── Detalhe de um item equipado ───────── */
+
+/** Um atributo do item como o jogo mostra: "valor" é a base e "extra" o que o encantamento soma (0 no +0). */
+export type AtributoItem = { nome: string; valor: string; extra: string };
+export type ItemDetalhe = {
+  nome: string; grau: string; grauNome: string; icone: string | null; nivel: number | null; categoria: string;
+  encantamento: number; maxEncantamento: number | null;
+  principais: AtributoItem[]; adicionais: AtributoItem[]; pedras: AtributoItem[];
+};
+
+const valorTxt = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? String(v) : texto(v, 24));
+const atributos = (v: unknown): AtributoItem[] =>
+  lista(v)
+    .map((a) => ({ nome: texto(a.name, 60), valor: valorTxt(a.value), extra: valorTxt(a.extra) }))
+    .filter((a) => a.nome && a.valor);
+
+/** Atributos de um item que o personagem está usando, no slot dado (o mesmo detalhe da ficha oficial). */
+export async function itemDoPersonagem(regiao: Regiao, serverId: string, personagemId: string, slotPos: number): Promise<ItemDetalhe> {
+  const ficha = await fichaDoPersonagem(regiao, serverId, personagemId);
+  const eq = ficha.equipamentos.find((e) => e.ordem === slotPos);
+  if (!eq || eq.itemId === null) throw new HttpError(404, "Nada equipado nesse lugar.");
+  const q = new URLSearchParams({ id: String(eq.itemId), enchantLevel: String(eq.encantamento), characterId: personagemId, serverId, slotPos: String(slotPos), lang: "pt-BR", region: regiao });
+  const d = await oficial<Record<string, unknown>>(`${SITE}/api/character/equipment/item?${q}`, 15 * 60_000);
+  if (!texto(d.name)) throw new HttpError(404, "Item não encontrado.");
+  return {
+    nome: texto(d.name), grau: texto(d.grade, 20), grauNome: texto(d.gradeName, 30), icone: icone(d.icon),
+    nivel: numero(d.level), categoria: texto(d.categoryName, 40),
+    encantamento: numero(d.enchantLevel) ?? eq.encantamento, maxEncantamento: numero(d.maxEnchantLevel),
+    principais: atributos(d.mainStats), adicionais: atributos(d.subStats), pedras: atributos(d.magicStoneStat),
+  };
+}
+
 /* ───────── Limite por pessoa ───────── */
 
 const porIp = ((globalThis as unknown as { __aion2Ip?: Map<string, number[]> }).__aion2Ip ??= new Map());
-/** 30 pesquisas por minuto por endereço. */
-export function limitarPorIp(req: Request) {
+/** Por endereço, a cada minuto: 30 pesquisas e fichas; os itens do comparador têm a sua própria conta. */
+export function limitarPorIp(req: Request, balde: "busca" | "item" = "busca", max = 30) {
   const ip = (req.headers.get("x-forwarded-for")?.split(",")[0] ?? req.headers.get("x-real-ip") ?? "local").trim().slice(0, 64);
+  const chave = `${balde}:${ip}`;
   const agora = Date.now();
-  const lista = (porIp.get(ip) ?? []).filter((t: number) => t > agora - 60_000);
-  if (lista.length >= 30) throw new HttpError(429, "Você pesquisou muito rápido. Espere um minuto.");
+  const lista = (porIp.get(chave) ?? []).filter((t: number) => t > agora - 60_000);
+  if (lista.length >= max) throw new HttpError(429, "Você pesquisou muito rápido. Espere um minuto.");
   lista.push(agora);
-  porIp.set(ip, lista);
+  porIp.set(chave, lista);
   if (porIp.size > 5000) porIp.clear();
 }
