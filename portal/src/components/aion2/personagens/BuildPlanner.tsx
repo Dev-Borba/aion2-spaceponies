@@ -5,10 +5,11 @@ import { Check, Copy, Lock, Minus, Plus, RotateCcw, Save, Trash2 } from "lucide-
 import type { Ficha, Habilidade } from "@/lib/aion2/official";
 import { caminho, Escolher, pegar, refParaTexto, textoParaRef, type Ref } from "@/components/aion2/personagens/comum";
 import { cn } from "@/lib/cn";
+import { RotacaoBuild, rotacaoParaTexto, rotacaoVazia, textoParaRotacao, type Rotacao } from "@/components/aion2/personagens/RotacaoBuild";
 
 /** Plano de cada habilidade: nível e se fica equipada. */
 type Plano = Record<number, { n: number; e: boolean }>;
-type Salvo = { id: string; nome: string; p: string; personagem: string; classe: string; b: string; em: string };
+type Salvo = { id: string; nome: string; p: string; personagem: string; classe: string; b: string; r?: string; em: string };
 
 const CATEGORIAS: [string, string][] = [
   ["Active", "Ativas"],
@@ -72,7 +73,7 @@ function Contador({ valor, onMudar, rotulo }: { valor: number; onMudar: (n: numb
   );
 }
 
-export function BuildPlanner({ inicial }: { inicial: { p?: string; b?: string; n?: string; c?: string } }) {
+export function BuildPlanner({ inicial }: { inicial: { p?: string; b?: string; n?: string; c?: string; r?: string } }) {
   const [ref, setRef] = useState<Ref | null>(textoParaRef(inicial.p));
   const [ficha, setFicha] = useState<Ficha | null>(null);
   const [carregando, setCarregando] = useState(!!textoParaRef(inicial.p));
@@ -86,6 +87,10 @@ export function BuildPlanner({ inicial }: { inicial: { p?: string; b?: string; n
   const [salvos, setSalvos] = useState<Salvo[]>([]);
   const [aviso, setAviso] = useState<string | null>(null);
   const [planoInicial, setPlanoInicial] = useState<string | undefined>(inicial.b);
+  const [rotacao, setRotacao] = useState<Rotacao>(rotacaoVazia);
+  const [rotacaoInicial, setRotacaoInicial] = useState<string | undefined>(inicial.r);
+  /** Muda a cada build aberto, para a seção de rotação começar do zero (modo editar ou ver). */
+  const [versao, setVersao] = useState(0);
 
   useEffect(() => setSalvos(lerSalvos()), []);
 
@@ -101,6 +106,9 @@ export function BuildPlanner({ inicial }: { inicial: { p?: string; b?: string; n
         setFicha(f);
         setPlano(textoParaPlano(f.catalogo, planoInicial) ?? doPersonagem(f.catalogo));
         setPlanoInicial(undefined);
+        setRotacao(textoParaRotacao(rotacaoInicial, f.catalogo) ?? rotacaoVazia());
+        setRotacaoInicial(undefined);
+        setVersao((v) => v + 1);
       })
       .catch((e) => {
         if (!vivo) return;
@@ -134,18 +142,20 @@ export function BuildPlanner({ inicial }: { inicial: { p?: string; b?: string; n
   }, [compRef]);
 
   const texto = useMemo(() => (ficha ? planoParaTexto(ficha.catalogo, plano) : ""), [ficha, plano]);
+  const textoRotacao = useMemo(() => (ficha ? rotacaoParaTexto(rotacao) : ""), [ficha, rotacao]);
 
   // O link guarda o build.
   useEffect(() => {
     if (!ficha && ref) return;
     const u = new URL(window.location.href);
-    for (const k of ["p", "b", "n", "c"]) u.searchParams.delete(k);
+    for (const k of ["p", "b", "n", "c", "r"]) u.searchParams.delete(k);
     if (ref) u.searchParams.set("p", refParaTexto(ref));
     if (ficha && texto) u.searchParams.set("b", texto);
     if (nome.trim()) u.searchParams.set("n", nome.trim());
     if (compRef) u.searchParams.set("c", refParaTexto(compRef));
+    if (ficha && textoRotacao) u.searchParams.set("r", textoRotacao);
     window.history.replaceState(null, "", u.pathname + u.search);
-  }, [ref, ficha, texto, nome, compRef]);
+  }, [ref, ficha, texto, nome, compRef, textoRotacao]);
 
   const avisar = useCallback((m: string) => {
     setAviso(m);
@@ -157,18 +167,21 @@ export function BuildPlanner({ inicial }: { inicial: { p?: string; b?: string; n
     setFicha(null);
     setPlano({});
     setPlanoInicial(undefined);
+    setRotacaoInicial(undefined);
+    setRotacao(rotacaoVazia());
     setRef(r);
   };
   const trocar = () => {
     setRef(null);
     setFicha(null);
     setPlano({});
+    setRotacao(rotacaoVazia());
   };
 
   const salvar = () => {
     if (!ficha || !ref) return;
     const titulo = nome.trim() || `Build de ${ficha.classe || ficha.nome}`;
-    const novo: Salvo = { id: Math.random().toString(36).slice(2, 10), nome: titulo, p: refParaTexto(ref), personagem: ficha.nome, classe: ficha.classe, b: texto, em: new Date().toISOString() };
+    const novo: Salvo = { id: Math.random().toString(36).slice(2, 10), nome: titulo, p: refParaTexto(ref), personagem: ficha.nome, classe: ficha.classe, b: texto, r: textoRotacao || undefined, em: new Date().toISOString() };
     const xs = [novo, ...lerSalvos().filter((x) => !(x.nome === titulo && x.p === novo.p))];
     gravarSalvos(xs);
     setSalvos(xs.slice(0, 30));
@@ -186,9 +199,12 @@ export function BuildPlanner({ inicial }: { inicial: { p?: string; b?: string; n
     setNome(s.nome);
     if (ficha && ref && refParaTexto(ref) === s.p) {
       setPlano(textoParaPlano(ficha.catalogo, s.b) ?? doPersonagem(ficha.catalogo));
+      setRotacao(textoParaRotacao(s.r, ficha.catalogo) ?? rotacaoVazia());
+      setVersao((v) => v + 1);
     } else {
       setFicha(null);
       setPlanoInicial(s.b);
+      setRotacaoInicial(s.r);
       setRef(r);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -210,7 +226,7 @@ export function BuildPlanner({ inicial }: { inicial: { p?: string; b?: string; n
 
   return (
     <div className="space-y-10">
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
         <Escolher rotulo="Personagem de partida" ficha={ficha} carregando={carregando} erro={erro} onEscolher={escolher} onTrocar={trocar} />
         {ficha && (
           <Escolher
@@ -330,8 +346,10 @@ export function BuildPlanner({ inicial }: { inicial: { p?: string; b?: string; n
             );
           })}
 
+          <RotacaoBuild key={versao} catalogo={cat} valor={rotacao} onMudar={setRotacao} />
+
           <p className="max-w-3xl text-xs leading-relaxed text-dim">
-            O site oficial não informa o nível máximo de cada habilidade, quantas podem ficar equipadas nem o custo para subir. Por isso o planejador não limita nada: confira no jogo antes de gastar.
+            A rotação é montada por quem faz o build: o jogo não publica rotações nem macros. O site oficial não informa o nível máximo de cada habilidade, quantas podem ficar equipadas nem o custo para subir. Por isso o planejador não limita nada: confira no jogo antes de gastar.
           </p>
         </>
       )}
