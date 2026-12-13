@@ -21,6 +21,34 @@ export const RECEITA_LIMITES = { nome: 80, categoria: 40, nota: 300, ingrediente
 
 export const chave = (nome: string) => nome.trim().toLocaleLowerCase("pt-BR").replace(/\s+/g, " ");
 
+/** Abas da janela Criação do jogo: profissão e as subcategorias dela, na ordem do jogo. */
+export const PROFISSOES: { nome: string; subs: string[] }[] = [
+  { nome: "Armaria", subs: ["Montante", "Espada Longa", "Adaga", "Maça", "Guarda-braço", "Material"] },
+  { nome: "Armoraria", subs: ["Elmo", "Espaldeiras", "Torso", "Pernas", "Luvas", "Botas", "Capa", "Material"] },
+  { nome: "Artesanato", subs: ["Arco", "Cajado", "Colar", "Brinco", "Anel", "Bracelete", "Material"] },
+  { nome: "Alquimia", subs: ["Grimório", "Orbe", "Poção", "Pergaminho", "Pedra de Mana", "Material"] },
+  { nome: "Culinária", subs: ["Comida"] },
+];
+
+/** "Armaria / Montante" → { profissao: "Armaria", sub: "Montante" }. Fora da lista do jogo: profissao "". */
+export function partesCategoria(categoria: string): { profissao: string; sub: string } {
+  const [p = "", ...resto] = categoria.split("/").map((x) => x.trim());
+  const prof = PROFISSOES.find((x) => chave(x.nome) === chave(p));
+  if (!prof) return { profissao: "", sub: "" };
+  const s = resto.join(" / ");
+  return { profissao: prof.nome, sub: prof.subs.find((x) => chave(x) === chave(s)) ?? s };
+}
+export const juntarCategoria = (profissao: string, sub: string) => (profissao ? (sub ? `${profissao} / ${sub}` : profissao) : "");
+
+/** Posição da categoria na ordem do jogo (as fora da lista vão para o fim). */
+export function ordemCategoria(categoria: string): [number, number] {
+  const { profissao, sub } = partesCategoria(categoria);
+  const i = PROFISSOES.findIndex((x) => x.nome === profissao);
+  if (i < 0) return [PROFISSOES.length, 0];
+  const j = PROFISSOES[i].subs.indexOf(sub);
+  return [i, j < 0 ? (sub ? 98 : 99) : j];
+}
+
 export type Etapa = {
   receita: Receita;
   /** Quantos itens precisam sair desta etapa (já descontado o que você tem). */
