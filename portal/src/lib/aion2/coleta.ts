@@ -80,9 +80,11 @@ async function buscarMais() {
 
 async function lerUmPersonagem() {
   const { rows } = await db().query<Alvo>(
-    `select region, server_id, character_id, class_name, level from portal.aion2_crawl
-      where read_at is null or read_at < now() - interval '${RELER_DIAS} days'
-      order by read_at nulls first, level desc nulls last limit 1`,
+    // Entre os que faltam ler, primeiro as classes com menos personagens já lidos (para todas terem amostra).
+    `select c.region, c.server_id, c.character_id, c.class_name, c.level from portal.aion2_crawl c
+       left join (select class_name, count(*) as n from portal.aion2_char_skills group by class_name) s on s.class_name = c.class_name
+      where c.read_at is null or c.read_at < now() - interval '${RELER_DIAS} days'
+      order by c.read_at nulls first, coalesce(s.n, 0), c.level desc nulls last limit 1`,
   );
   const a = rows[0];
   if (!a) return false;
@@ -112,7 +114,7 @@ async function passo() {
     await ensurePortalSchema();
     await detalharUmPendente();
     if (c.passo % PASSOS_POR_PERSONAGEM === 0) {
-      if ((await naFila()) < 30) await buscarMais();
+      if ((await naFila()) < 60) await buscarMais();
       await lerUmPersonagem();
     }
   } catch (e) {

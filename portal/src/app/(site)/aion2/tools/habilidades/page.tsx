@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { Aion2Nav } from "@/components/aion2/Aion2Nav";
 import { Container, PageHeader } from "@/components/ui/Section";
 import { classesComDados, estatisticasDaClasse, type EstatHabilidade } from "@/lib/aion2/habilidades";
+import { classesPorPc } from "@/lib/aion2/official";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { title: "Habilidades dos jogadores — AION 2", description: "O que os jogadores de cada classe de AION 2 equipam e em que nível, a partir dos personagens lidos pelo site." };
@@ -56,10 +57,14 @@ function Linha({ h, total }: { h: EstatHabilidade; total: number }) {
 
 export default async function HabilidadesPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const classes = await classesComDados().catch(() => []);
-  const classe = classes.find((c) => c.classe === sp.classe)?.classe ?? classes.sort((a, b) => b.personagens - a.personagens)[0]?.classe ?? "";
+  // Todas as classes do jogo (lista oficial), com ou sem personagens lidos.
+  const [comDados, oficiais] = await Promise.all([classesComDados().catch(() => []), classesPorPc("la").catch(() => new Map<number | null, string>())]);
+  const contagem = new Map(comDados.map((c) => [c.classe, c.personagens]));
+  const nomes = [...new Set([...oficiais.values(), ...contagem.keys()].filter(Boolean))];
+  const classes = nomes.map((c) => ({ classe: c, personagens: contagem.get(c) ?? 0 }));
+  const classe = classes.find((c) => c.classe === sp.classe)?.classe ?? [...classes].sort((a, b) => b.personagens - a.personagens)[0]?.classe ?? "";
   const nivel = NIVEIS.includes(Number(sp.nivel)) ? Number(sp.nivel) : 40;
-  const est = classe ? await estatisticasDaClasse(classe, nivel).catch(() => null) : null;
+  const est = classe && contagem.get(classe) ? await estatisticasDaClasse(classe, nivel).catch(() => null) : null;
   const url = (c: string, n: number) => `/aion2/tools/habilidades?${new URLSearchParams({ classe: c, nivel: String(n) })}`;
   const ordenadas = [...classes].sort((a, b) => a.classe.localeCompare(b.classe, "pt-BR"));
 
@@ -73,7 +78,7 @@ export default async function HabilidadesPage({ searchParams }: Props) {
             <ArrowLeft className="h-4 w-4" aria-hidden /> Ferramentas
           </Link>
 
-          {!classes.length ? (
+          {!classes.length || !comDados.length ? (
             <p className="border border-tide/60 bg-night/40 px-4 py-3 text-sm text-fog">Ainda não lemos personagens suficientes. Os números aparecem aqui conforme a coleta avança e as fichas são abertas no site.</p>
           ) : (
             <>
@@ -81,6 +86,7 @@ export default async function HabilidadesPage({ searchParams }: Props) {
                 {ordenadas.map((c) => (
                   <Link key={c.classe} href={url(c.classe, nivel)} aria-current={c.classe === classe ? "page" : undefined} className={cn("border px-3 py-2 text-sm transition-colors", c.classe === classe ? "border-gold bg-gold/10 text-mist" : "border-tide/60 text-fog hover:border-gold/60 hover:text-mist")}>
                     {c.classe}
+                    <span className={cn("ml-1.5 font-mono text-[11px] tabular-nums", c.personagens ? "text-dim" : "text-dim/60")}>{c.personagens}</span>
                   </Link>
                 ))}
               </nav>
@@ -93,6 +99,9 @@ export default async function HabilidadesPage({ searchParams }: Props) {
                 ))}
               </div>
 
+              {!est && classe && (
+                <p className="border border-tide/60 bg-night/40 px-4 py-3 text-sm text-fog">Ainda não lemos nenhum personagem de {classe}. A coleta lê um personagem a cada 2 minutos e dá prioridade às classes com menos dados; os números aparecem aqui assim que chegarem.</p>
+              )}
               {est && (
                 <p className="text-sm text-fog">
                   <strong className="text-mist">{est.personagens}</strong> {est.personagens === 1 ? "personagem" : "personagens"} de {est.classe} a partir do nível {nivel}.
