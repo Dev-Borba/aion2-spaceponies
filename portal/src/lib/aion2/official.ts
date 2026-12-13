@@ -208,9 +208,6 @@ function registrarNoCatalogo(f: Ficha) {
   import("@/lib/aion2/itens")
     .then((m) => m.registrarEquipamentos({ regiao: f.regiao, serverId: f.serverId, personagemId: f.id }, f.classe, f.equipamentos))
     .catch((e) => console.error("[itens] registrar ficha", e));
-  import("@/lib/aion2/habilidades")
-    .then((m) => m.registrarHabilidades({ regiao: f.regiao, serverId: f.serverId, personagemId: f.id }, f.classe, f.nivel, f.catalogo))
-    .catch((e) => console.error("[habilidades] registrar ficha", e));
 }
 
 function montarFicha(regiao: Regiao, serverId: string, personagemId: string, info: Record<string, unknown>, eq: Record<string, unknown>): Ficha {
