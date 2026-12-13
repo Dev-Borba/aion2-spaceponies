@@ -143,6 +143,45 @@ create table if not exists portal.aion2_crawl (
 );
 create index if not exists aion2_crawl_next_idx on portal.aion2_crawl (read_at nulls first, level desc nulls last);
 
+-- Habilidades de cada classe (nome e ícone oficiais) e o que cada personagem lido usa.
+create table if not exists portal.aion2_skills (
+  class_name text        not null,
+  skill_id   bigint      not null,
+  name       text        not null,
+  category   text        not null default '',
+  icon       text,
+  need_level integer,
+  updated_at timestamptz not null default now(),
+  primary key (class_name, skill_id)
+);
+create table if not exists portal.aion2_char_skills (
+  region       text        not null,
+  server_id    text        not null,
+  character_id text        not null,
+  class_name   text        not null,
+  level        integer,
+  skills       jsonb       not null,
+  read_at      timestamptz not null default now(),
+  primary key (region, server_id, character_id)
+);
+create index if not exists aion2_char_skills_class_idx on portal.aion2_char_skills (class_name, read_at desc);
+
+-- Receitas de fabricação cadastradas pela staff do site (o jogo não publica receitas).
+create table if not exists portal.aion2_recipes (
+  id          uuid        primary key,
+  product     text        not null,
+  yield       integer     not null default 1,
+  fee         bigint      not null default 0,
+  category    text        not null default '',
+  note        text        not null default '',
+  ingredients jsonb       not null,
+  created_by  text        not null,
+  updated_by  text        not null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create unique index if not exists aion2_recipes_product_idx on portal.aion2_recipes (lower(product));
+
 create table if not exists portal.aion2_kv (
   key        text primary key,
   value      text        not null,

@@ -208,6 +208,9 @@ function registrarNoCatalogo(f: Ficha) {
   import("@/lib/aion2/itens")
     .then((m) => m.registrarEquipamentos({ regiao: f.regiao, serverId: f.serverId, personagemId: f.id }, f.classe, f.equipamentos))
     .catch((e) => console.error("[itens] registrar ficha", e));
+  import("@/lib/aion2/habilidades")
+    .then((m) => m.registrarHabilidades({ regiao: f.regiao, serverId: f.serverId, personagemId: f.id }, f.classe, f.nivel, f.catalogo))
+    .catch((e) => console.error("[habilidades] registrar ficha", e));
 }
 
 function montarFicha(regiao: Regiao, serverId: string, personagemId: string, info: Record<string, unknown>, eq: Record<string, unknown>): Ficha {
@@ -240,15 +243,20 @@ function montarFicha(regiao: Regiao, serverId: string, personagemId: string, inf
     habilidades: lista(obj(eq.skill).skillList)
       .filter((s) => s.acquired === 1)
       .map((s) => ({ nome: texto(s.name), nivel: numero(s.skillLevel), categoria: texto(s.category, 20), icone: icone(s.icon), equipada: s.equip === 1 })),
-    catalogo: lista(obj(eq.skill).skillList).flatMap((s) => {
-      const id = numero(s.id);
-      const nome = texto(s.name);
-      return id && nome
-        ? [{ id, nome, categoria: texto(s.category, 20), icone: icone(s.icon), nivelExigido: numero(s.needLevel), nivel: numero(s.skillLevel) ?? 0, aprendida: s.acquired === 1, equipada: s.equip === 1 }]
-        : [];
-    }),
+    catalogo: catalogoDeHabilidades(eq),
     daevanion: lista(obj(info.daevanion).boardList).map((b) => ({ nome: texto(b.name, 40), porcentagem: numero(b.openPercent) ?? 0, icone: icone(b.icon) })),
   };
+}
+
+/** Todas as habilidades da classe que vêm na resposta de equipamentos (inclusive as não aprendidas). */
+export function catalogoDeHabilidades(eq: Record<string, unknown>): Habilidade[] {
+  return lista(obj(eq.skill).skillList).flatMap((s) => {
+    const id = numero(s.id);
+    const nome = texto(s.name);
+    return id && nome
+      ? [{ id, nome, categoria: texto(s.category, 20), icone: icone(s.icon), nivelExigido: numero(s.needLevel), nivel: numero(s.skillLevel) ?? 0, aprendida: s.acquired === 1, equipada: s.equip === 1 }]
+      : [];
+  });
 }
 
 /* ───────── Detalhe de um item equipado ───────── */

@@ -2,19 +2,20 @@ import "server-only";
 import { HttpError } from "@/lib/auth/guard";
 import { db, dbConfigured, ensurePortalSchema } from "@/lib/db";
 import { env } from "@/lib/env";
-import { BUSCA, buscaLigada, classesPorPc, equip, lerPersonagemId, lista, numero, obj, oficial, SITE } from "@/lib/aion2/official";
+import { BUSCA, buscaLigada, catalogoDeHabilidades, classesPorPc, equip, lerPersonagemId, lista, numero, obj, oficial, SITE } from "@/lib/aion2/official";
 import { detalharUmPendente, registrarEquipamentos } from "@/lib/aion2/itens";
+import { registrarHabilidades } from "@/lib/aion2/habilidades";
 
 /**
  * Coleta lenta para o catálogo de itens do Equipment Planner.
- * A cada 20 s: no máximo um item ganha os atributos. A cada 5 min: no máximo um personagem é lido
- * (só os equipamentos) e, se a fila estiver curta, uma página da busca oficial entra na fila.
- * Isso dá uns 290 personagens por dia, bem abaixo do limite geral de chamadas do site.
+ * A cada 20 s: no máximo um item ganha os atributos. A cada 2 min: no máximo um personagem é lido
+ * (equipamentos e habilidades, numa chamada só) e, se a fila estiver curta, uma página da busca oficial entra na fila.
+ * Isso dá uns 720 personagens por dia, bem abaixo do limite geral de chamadas do site.
  * Liga sozinha com o PostgreSQL; AION2_COLETA=off desliga, e AION2_BUSCA_OFICIAL=off também para tudo.
  */
 
 const PASSO_MS = 20_000;
-const PASSOS_POR_PERSONAGEM = 15; // 15 × 20 s = 5 min
+const PASSOS_POR_PERSONAGEM = 6; // 6 × 20 s = 2 min
 const REGIAO = "la";
 const NIVEL_MIN = 30;
 const RELER_DIAS = 7;
@@ -22,7 +23,7 @@ const RELER_DIAS = 7;
 const PALAVRAS = ["a", "e", "i", "o", "u", "r", "n", "l", "s", "m"];
 const MAX_PAGINAS = 334;
 
-type Alvo = { region: string; server_id: string; character_id: string; class_name: string };
+type Alvo = { region: string; server_id: string; character_id: string; class_name: string; level: number | null };
 const g = globalThis as unknown as { __coleta?: { timer: ReturnType<typeof setInterval>; passo: number; rodando: boolean } };
 
 export const coletaLigada = () => buscaLigada() && (env.AION2_COLETA === "on" || (env.AION2_COLETA === "auto" && dbConfigured()));
@@ -79,7 +80,7 @@ async function buscarMais() {
 
 async function lerUmPersonagem() {
   const { rows } = await db().query<Alvo>(
-    `select region, server_id, character_id, class_name from portal.aion2_crawl
+    `select region, server_id, character_id, class_name, level from portal.aion2_crawl
       where read_at is null or read_at < now() - interval '${RELER_DIAS} days'
       order by read_at nulls first, level desc nulls last limit 1`,
   );
@@ -91,7 +92,9 @@ async function lerUmPersonagem() {
   try {
     const eq = await oficial<Record<string, unknown>>(`${SITE}/api/character/equipment?${q}`, 0);
     const itens = lista(obj(eq.equipment).equipmentList).map(equip);
-    await registrarEquipamentos({ regiao: a.region, serverId: a.server_id, personagemId: a.character_id }, a.class_name, itens);
+    const p = { regiao: a.region, serverId: a.server_id, personagemId: a.character_id };
+    await registrarEquipamentos(p, a.class_name, itens);
+    await registrarHabilidades(p, a.class_name, a.level, catalogoDeHabilidades(eq));
   } catch (e) {
     if (!(e instanceof HttpError) || e.status !== 404) throw e;
   }
