@@ -114,3 +114,92 @@ export function planejar(receitas: Receita[], alvos: { produto: string; quantida
 }
 
 export const numeroBR = (n: number) => n.toLocaleString("pt-BR");
+
+/* ───────── Várias receitas coladas como texto ───────── */
+
+export type ReceitaTexto = Omit<Receita, "id" | "atualizadoEm">;
+export type LeituraLote = { receitas: (ReceitaTexto & { linha: number })[]; erros: { linha: number; erro: string }[] };
+export const LOTE_MAX = 200;
+
+/** "1.500" / "1 500" / "1500" → 1500. */
+const inteiro = (s: string) => {
+  const t = s.replace(/[.\s_]/g, "");
+  return /^\d{1,10}$/.test(t) ? Number(t) : NaN;
+};
+
+/** "Couro x2", "Couro ×2", "2x Couro", "2 Couro", "Couro 2" → { nome, quantidade }. */
+function lerMaterial(s: string): Ingrediente | string {
+  const t = s.trim().replace(/\s+/g, " ");
+  let nome: string | undefined, qtd: string | undefined;
+  let m: RegExpMatchArray | null;
+  if ((m = t.match(/^(.+?)\s*[x×*]\s*(\d[\d.]*)$/i))) [, nome, qtd] = m; // Couro x2
+  else if ((m = t.match(/^(\d[\d.]*)\s*[x×*]?\s+(.+)$/i))) [, qtd, nome] = m; // 2x Couro / 2 Couro
+  else if ((m = t.match(/^(.+?)\s+(\d[\d.]*)$/))) [, nome, qtd] = m; // Couro 2
+  if (!nome || !qtd) return `“${t}” sem quantidade (use Material x2)`;
+  const quantidade = inteiro(qtd);
+  if (!(quantidade >= 1)) return `quantidade inválida em “${t}”`;
+  if (nome.trim().length < 2) return `nome de material curto demais em “${t}”`;
+  return { nome: nome.trim().slice(0, RECEITA_LIMITES.nome), quantidade: Math.min(quantidade, RECEITA_LIMITES.quantidade) };
+}
+
+/**
+ * Uma receita por linha, partes separadas por "|":
+ *   Espada de Ferro | Lingote de ferro x3, Couro x2 | rende 1 | taxa 500 | categoria Armas | nota texto livre
+ * A primeira parte é o item; a parte sem palavra-chave são os materiais (separados por vírgula ou ";").
+ * Linhas vazias e começadas por # são ignoradas.
+ */
+export function lerReceitasTexto(texto: string): LeituraLote {
+  const receitas: LeituraLote["receitas"] = [];
+  const erros: LeituraLote["erros"] = [];
+  const vistas = new Map<string, number>();
+  texto.split(/\r?\n/).forEach((bruta, i) => {
+    const linha = i + 1;
+    const l = bruta.trim();
+    if (!l || l.startsWith("#")) return;
+    const partes = l.split("|").map((p) => p.trim());
+    const produto = partes.shift()!.replace(/\s+/g, " ");
+    const r: ReceitaTexto = { produto, rende: 1, taxa: 0, categoria: "", nota: "", ingredientes: [] };
+    const falhas: string[] = [];
+    if (produto.length < 2) falhas.push("falta o nome do item");
+    else if (produto.length > RECEITA_LIMITES.nome) falhas.push("nome do item muito longo");
+    for (const p of partes) {
+      if (!p) continue;
+      const kw = p.match(/^(rende|taxa|categoria|nota)\s*:?\s*(.*)$/i);
+      if (kw) {
+        const [, k, v] = kw;
+        const chaveKw = k.toLowerCase();
+        if (chaveKw === "rende" || chaveKw === "taxa") {
+          const n = inteiro(v.replace(/kinah/i, ""));
+          if (Number.isNaN(n) || (chaveKw === "rende" && n < 1)) falhas.push(`${chaveKw} inválida: “${v}”`);
+          else if (chaveKw === "rende") r.rende = Math.min(n, RECEITA_LIMITES.quantidade);
+          else r.taxa = Math.min(n, RECEITA_LIMITES.taxa);
+        } else if (chaveKw === "categoria") r.categoria = v.trim().slice(0, RECEITA_LIMITES.categoria);
+        else r.nota = v.trim().slice(0, RECEITA_LIMITES.nota);
+        continue;
+      }
+      if (r.ingredientes.length) {
+        falhas.push(`parte sem palavra-chave repetida: “${p}”`);
+        continue;
+      }
+      for (const pedaco of p.split(/[,;]/)) {
+        if (!pedaco.trim()) continue;
+        const m = lerMaterial(pedaco);
+        if (typeof m === "string") falhas.push(m);
+        else if (r.ingredientes.some((x) => chave(x.nome) === chave(m.nome))) falhas.push(`“${m.nome}” aparece duas vezes`);
+        else if (chave(m.nome) === chave(produto)) falhas.push("o item não pode ser material dele mesmo");
+        else r.ingredientes.push(m);
+      }
+    }
+    if (!r.ingredientes.length && !falhas.length) falhas.push("faltam os materiais");
+    if (r.ingredientes.length > RECEITA_LIMITES.ingredientes) falhas.push(`mais de ${RECEITA_LIMITES.ingredientes} materiais`);
+    const antes = vistas.get(chave(produto));
+    if (antes) falhas.push(`item repetido (já está na linha ${antes})`);
+    if (falhas.length) erros.push({ linha, erro: falhas.join("; ") });
+    else {
+      vistas.set(chave(produto), linha);
+      receitas.push({ ...r, linha });
+    }
+  });
+  if (receitas.length > LOTE_MAX) erros.push({ linha: receitas[LOTE_MAX].linha, erro: `no máximo ${LOTE_MAX} receitas por vez; o resto fica de fora` });
+  return { receitas: receitas.slice(0, LOTE_MAX), erros };
+}

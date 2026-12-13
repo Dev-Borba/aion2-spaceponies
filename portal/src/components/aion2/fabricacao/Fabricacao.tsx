@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Hammer, Loader2, Pencil, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
-import { chave, numeroBR, planejar, RECEITA_LIMITES as L, type Plano, type Receita } from "@/lib/aion2/fabricacao";
+import { ClipboardPaste, Hammer, Loader2, Pencil, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
+import { chave, lerReceitasTexto, LOTE_MAX, numeroBR, planejar, RECEITA_LIMITES as L, type Plano, type Receita } from "@/lib/aion2/fabricacao";
 import { cn } from "@/lib/cn";
 
 /* ───────── Dados ───────── */
@@ -446,12 +446,142 @@ function Editor({ inicial, id, nomes, categorias, onSalvo, onCancelar }: { inici
   );
 }
 
+/* ───────── Várias receitas de uma vez (staff) ───────── */
+
+const EXEMPLO = `Espada de Ferro | Lingote de ferro x3, Couro x2 | rende 1 | taxa 1.500 | categoria Armas
+Lingote de ferro | Minério de ferro x5, Carvão x2 | rende 2`;
+
+type ResultadoLote = { criadas: number; substituidas: number; puladas: string[]; erros: { produto: string; erro: string }[] };
+
+function ColarReceitas({ existentes, onCancelar, onFeito }: { existentes: Set<string>; onCancelar: () => void; onFeito: (msg: string) => void }) {
+  const [texto, setTexto] = useState("");
+  const [substituir, setSubstituir] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [resultado, setResultado] = useState<ResultadoLote | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const lido = useMemo(() => lerReceitasTexto(texto), [texto]);
+  const jaExistem = lido.receitas.filter((r) => existentes.has(chave(r.produto))).length;
+  const vaoEntrar = substituir ? lido.receitas.length : lido.receitas.length - jaExistem;
+
+  const enviar = async () => {
+    setErro(null);
+    setResultado(null);
+    setEnviando(true);
+    try {
+      const res = await fetch("/api/aion2/receitas/lote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ substituir, receitas: lido.receitas.map(({ linha: _l, ...r }) => r) }),
+      });
+      const d = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(d?.error ?? "Não consegui cadastrar.");
+      const out = d as ResultadoLote;
+      const partes = [out.criadas && `${out.criadas} nova${out.criadas > 1 ? "s" : ""}`, out.substituidas && `${out.substituidas} substituída${out.substituidas > 1 ? "s" : ""}`, out.puladas.length && `${out.puladas.length} pulada${out.puladas.length > 1 ? "s" : ""} (já existia${out.puladas.length > 1 ? "m" : ""})`].filter(Boolean);
+      if (out.erros.length) setResultado(out);
+      else {
+        onFeito(`Receitas cadastradas: ${partes.join(", ") || "nenhuma mudança"}.`);
+        return;
+      }
+    } catch (e) {
+      setErro((e as Error).message);
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <section className="space-y-4 border border-gold/40 bg-night/60 p-4 sm:p-5" aria-labelledby="colar-titulo">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="colar-titulo" className="font-display text-xl text-mist">Colar várias receitas</h2>
+        <button type="button" onClick={onCancelar} className="btn btn-ghost min-h-9 px-2" aria-label="Fechar">
+          <X className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
+      <div className="space-y-1 text-xs text-fog">
+        <p>Uma receita por linha, com as partes separadas por <code className="text-mist">|</code>. Primeiro o item, depois os materiais (separados por vírgula, com a quantidade como <code className="text-mist">x3</code>). Rende, taxa, categoria e nota são opcionais. Linhas começadas por <code className="text-mist">#</code> são ignoradas.</p>
+        <pre className="overflow-x-auto border border-tide/60 bg-abyss px-3 py-2 font-mono text-[11px] leading-relaxed text-mist">{EXEMPLO}</pre>
+      </div>
+      <label className="block space-y-1">
+        <span className="text-sm text-mist">Texto</span>
+        <textarea value={texto} onChange={(e) => { setTexto(e.target.value.slice(0, 60_000)); setResultado(null); }} rows={8} spellCheck={false} placeholder={EXEMPLO} className="input min-h-40 font-mono text-xs leading-relaxed" />
+      </label>
+
+      {texto.trim() && (
+        <div className="space-y-2 text-sm" aria-live="polite">
+          <p className="text-fog">
+            <span className="text-mist">{lido.receitas.length}</span> receita{lido.receitas.length === 1 ? "" : "s"} lida{lido.receitas.length === 1 ? "" : "s"}
+            {jaExistem > 0 && <> · {jaExistem} já {jaExistem === 1 ? "tem" : "têm"} receita cadastrada</>}
+            {lido.erros.length > 0 && <> · <span className="text-danger">{lido.erros.length} linha{lido.erros.length === 1 ? "" : "s"} com problema</span></>}
+          </p>
+          {lido.erros.length > 0 && (
+            <ul className="max-h-40 space-y-0.5 overflow-y-auto border border-danger/40 bg-danger/5 px-3 py-2 text-xs text-mist">
+              {lido.erros.map((e) => (
+                <li key={e.linha}>
+                  <span className="font-mono text-danger">Linha {e.linha}:</span> {e.erro}
+                </li>
+              ))}
+            </ul>
+          )}
+          {lido.receitas.length > 0 && (
+            <details className="text-xs text-fog">
+              <summary className="cursor-pointer text-mist">Ver como ficou</summary>
+              <ul className="mt-2 max-h-56 space-y-1 overflow-y-auto">
+                {lido.receitas.map((r) => (
+                  <li key={r.linha}>
+                    <span className={cn(existentes.has(chave(r.produto)) ? "text-gold" : "text-mist")}>{r.produto}</span>
+                    {" ← "}
+                    {r.ingredientes.map((i) => `${i.nome} ×${numeroBR(i.quantidade)}`).join(", ")}
+                    {[r.rende !== 1 && `rende ${numeroBR(r.rende)}`, r.taxa > 0 && `${numeroBR(r.taxa)} Kinah`, r.categoria].filter(Boolean).map((x) => ` · ${x}`).join("")}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {jaExistem > 0 && (
+            <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fog">
+              <legend className="sr-only">Quando o item já tiver receita</legend>
+              <span>Quando o item já tiver receita:</span>
+              <label className="flex items-center gap-1.5"><input type="radio" checked={!substituir} onChange={() => setSubstituir(false)} /> manter a que existe</label>
+              <label className="flex items-center gap-1.5"><input type="radio" checked={substituir} onChange={() => setSubstituir(true)} /> substituir</label>
+            </fieldset>
+          )}
+          {lido.receitas.length >= LOTE_MAX && <p className="text-xs text-fog">No máximo {LOTE_MAX} receitas por vez.</p>}
+        </div>
+      )}
+
+      {erro && <p role="alert" className="text-sm text-danger">{erro}</p>}
+      {resultado && (
+        <div role="alert" className="space-y-1 border border-danger/40 bg-danger/5 px-3 py-2 text-xs text-mist">
+          <p>
+            {resultado.criadas} nova{resultado.criadas === 1 ? "" : "s"}, {resultado.substituidas} substituída{resultado.substituidas === 1 ? "" : "s"}, {resultado.puladas.length} pulada{resultado.puladas.length === 1 ? "" : "s"}. Estas não entraram:
+          </p>
+          <ul className="space-y-0.5">
+            {resultado.erros.map((e, i) => (
+              <li key={i}><span className="text-danger">{e.produto}:</span> {e.erro}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={enviar} disabled={enviando || vaoEntrar < 1} className="btn btn-primary min-h-11 px-4 disabled:opacity-50">
+          {enviando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ClipboardPaste className="h-4 w-4" aria-hidden />}
+          {vaoEntrar < 1 ? "Cadastrar" : `Cadastrar ${vaoEntrar} receita${vaoEntrar === 1 ? "" : "s"}`}
+        </button>
+        <button type="button" onClick={onCancelar} className="btn btn-ghost min-h-11 px-4">Cancelar</button>
+        {lido.erros.length > 0 && vaoEntrar > 0 && <span className="text-xs text-fog">As linhas com problema ficam de fora.</span>}
+      </div>
+    </section>
+  );
+}
+
 export function ListaReceitas() {
   const { dados, erro, carregar } = useReceitas();
   const [busca, setBusca] = useState("");
   const [editando, setEditando] = useState<{ id: string | null; form: Form } | null>(null);
   const [apagando, setApagando] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [colando, setColando] = useState(false);
 
   const receitas = useMemo(() => ordenar(dados?.receitas ?? []), [dados]);
   const comReceita = useMemo(() => new Set(receitas.map((r) => chave(r.produto))), [receitas]);
@@ -483,10 +613,15 @@ export function ListaReceitas() {
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-dim" aria-hidden />
               <input value={busca} onChange={(e) => setBusca(e.target.value.slice(0, 40))} placeholder="Buscar item, material ou categoria" aria-label="Buscar receitas" className="input pl-9" />
             </label>
-            {dados.staff && !editando && (
-              <button type="button" onClick={() => setEditando({ id: null, form: formVazio() })} className="btn btn-primary min-h-11 px-4">
-                <Plus className="h-4 w-4" aria-hidden /> Nova receita
-              </button>
+            {dados.staff && !editando && !colando && (
+              <>
+                <button type="button" onClick={() => setEditando({ id: null, form: formVazio() })} className="btn btn-primary min-h-11 px-4">
+                  <Plus className="h-4 w-4" aria-hidden /> Nova receita
+                </button>
+                <button type="button" onClick={() => { setAviso(null); setColando(true); }} className="btn btn-ghost min-h-11 border border-tide/60 px-4">
+                  <ClipboardPaste className="h-4 w-4" aria-hidden /> Colar várias
+                </button>
+              </>
             )}
           </div>
           {!dados.staff && (
@@ -500,6 +635,17 @@ export function ListaReceitas() {
             </p>
           )}
           {aviso && <p className="text-sm text-fog" aria-live="polite">{aviso}</p>}
+          {colando && (
+            <ColarReceitas
+              existentes={comReceita}
+              onCancelar={() => setColando(false)}
+              onFeito={(msg) => {
+                setAviso(msg);
+                setColando(false);
+                carregar();
+              }}
+            />
+          )}
           {editando && (
             <Editor
               key={editando.id ?? "novo"}
