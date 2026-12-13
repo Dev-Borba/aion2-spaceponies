@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowLeftRight, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ExternalLink, Replace } from "lucide-react";
 import { Aion2Nav } from "@/components/aion2/Aion2Nav";
 import { corDoGrau } from "@/components/aion2/personagens/grau";
 import { Container, PageHeader } from "@/components/ui/Section";
@@ -92,6 +92,9 @@ export default async function FichaPage(props: Props) {
             <span className="flex flex-wrap items-center gap-4">
               <Link href={`/aion2/tools/comparador?a=${encodeURIComponent(`${f.regiao}~${f.serverId}~${f.id}`)}`} className="inline-flex items-center gap-1 text-ember hover:underline">
                 <ArrowLeftRight className="h-4 w-4" aria-hidden /> Comparar equipamentos
+              </Link>
+              <Link href={`/aion2/tools/planejador?base=${encodeURIComponent(`${f.regiao}~${f.serverId}~${f.id}`)}`} className="inline-flex items-center gap-1 text-ember hover:underline">
+                <Replace className="h-4 w-4" aria-hidden /> Planejar equipamento
               </Link>
               <a href={f.linkOficial} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-fog hover:text-mist">
                 Ver na busca oficial <ExternalLink className="h-3.5 w-3.5" aria-hidden />

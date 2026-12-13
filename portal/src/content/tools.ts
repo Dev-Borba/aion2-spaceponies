@@ -7,7 +7,7 @@ export const tools: { id: string; name: string; description: string; status: Ava
   { id: "build-planner", name: "Build Planner", description: "Planejamento de builds por classe.", status: "planned", needs: "Dados oficiais de classes e habilidades" },
   { id: "skill-calc", name: "Skill Calculator", description: "Distribuição de pontos de habilidade.", status: "planned", needs: "Árvore de habilidades oficial" },
   { id: "crafting-calc", name: "Crafting Calculator", description: "Custos e etapas de fabricação.", status: "planned", needs: "Receitas e materiais" },
-  { id: "equipment-planner", name: "Equipment Planner", description: "Monte e compare conjuntos de equipamento.", status: "planned", needs: "Base de equipamentos" },
+  { id: "equipment-planner", name: "Equipment Planner", description: "Veja o conjunto de um personagem e teste trocar itens pelos de outros personagens.", status: "beta", href: "/aion2/tools/planejador", needs: "Equipamentos dos personagens (dados oficiais)" },
   { id: "equipment-compare", name: "Comparador de equipamentos", description: "Escolha dois personagens e veja a diferença de atributos, slot por slot.", status: "beta", href: "/aion2/tools/comparador", needs: "Equipamentos dos personagens (dados oficiais)" },
   { id: "materials-calc", name: "Calculadora de materiais", description: "Quantidade total de materiais para um objetivo.", status: "planned", needs: "Receitas e taxas" },
 ];
