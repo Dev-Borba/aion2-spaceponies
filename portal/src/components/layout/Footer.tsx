@@ -66,9 +66,19 @@ export function Footer() {
         ))}
       </div>
       <div className="border-t border-tide/40">
-        <p className="mx-auto max-w-[1440px] px-5 py-6 text-xs leading-relaxed text-dim md:px-8">
-          © {new Date().getFullYear()} {site.community}. {t("footer.rights")}
-        </p>
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-6 text-xs leading-relaxed text-dim sm:flex-row sm:items-center sm:justify-between md:px-8">
+          <p>
+            © {new Date().getFullYear()} {site.community}. {t("footer.rights")}
+          </p>
+          <nav aria-label="Documentos legais" className="flex shrink-0 gap-5 whitespace-nowrap">
+            <Link href="/termos" className="transition-colors hover:text-ember">
+              Termos de serviço
+            </Link>
+            <Link href="/privacidade" className="transition-colors hover:text-ember">
+              Política de privacidade
+            </Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );
