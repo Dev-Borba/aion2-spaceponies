@@ -79,4 +79,4 @@ Para rodar algo no banco de produção, use `docker compose exec -T web node scr
 - **Sala:** botão "Fechar sala" e o comando `/sala fechar`.
 - **Ranking:** ranking semanal no Discord.
 - **Caverna do Leão:** desligar a configuração antiga de log.
-- **Mapa:** está em manutenção. Para reabrir, `MAPA_EM_MANUTENCAO` = false e publicar.
+- **Mapa:** está em manutenção. Para reabrir, mude a constante `MAPA_EM_MANUTENCAO` para `false` em `portal/src/content/map.ts` e publique.
