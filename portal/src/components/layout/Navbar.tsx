@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Globe, LayoutDashboard, LogIn, Menu, Plus, X } from "lucide-react";
-import { mainNav, site } from "@/lib/site";
+import { mainNav, site, type NavItem } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { locales, type Locale } from "@/i18n/dictionaries";
@@ -110,6 +110,7 @@ export function Navbar() {
   }, [mobile]);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href.split("#")[0]));
+  const isActiveItem = (item: NavItem) => isActive(item.href) || Boolean(item.children?.some((c) => isActive(c.href)));
 
   return (
     <header
@@ -137,7 +138,7 @@ export function Navbar() {
                     aria-expanded={open === item.labelKey}
                     aria-haspopup="true"
                     onClick={() => setOpen(open === item.labelKey ? null : item.labelKey)}
-                    className={cn("flex items-center gap-1 px-3 py-2 text-sm transition-colors", isActive(item.href) ? "text-ember" : "text-mist/80 hover:text-mist")}
+                    className={cn("flex items-center gap-1 px-3 py-2 text-sm transition-colors", isActiveItem(item) ? "text-ember" : "text-mist/80 hover:text-mist")}
                   >
                     {t(item.labelKey)}
                     <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open === item.labelKey && "rotate-180")} aria-hidden />

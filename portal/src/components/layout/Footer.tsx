@@ -7,32 +7,34 @@ import { site } from "@/lib/site";
 
 const cols = [
   {
-    title: "MABEL",
-    links: [
-      ["/mabel", "Conheça a MABEL"],
-      ["/commands", "Comandos"],
-      ["/mabel#status", "Status"],
-      ["/mabel#changelog", "Changelog"],
-      ["/mabel#faq", "Perguntas frequentes"],
-    ],
-  },
-  {
     title: "AION 2",
     links: [
       ["/aion2", "Visão geral"],
       ["/aion2/events", "Event Tracker"],
       ["/aion2/world-bosses", "World Bosses"],
+      ["/aion2/personagens", "Personagens"],
       ["/aion2/database", "Database"],
       ["/aion2/tools", "Ferramentas"],
+      ["/news", "Notícias"],
+    ],
+  },
+  {
+    title: "Discord",
+    links: [
+      ["/mabel", "Conheça a MABEL"],
+      ["/discord", "Módulos"],
+      ["/commands", "Comandos"],
+      ["/dashboard", "Dashboard"],
+      ["/mabel#status", "Status do bot"],
+      ["/mabel#changelog", "Changelog"],
     ],
   },
   {
     title: "Comunidade",
     links: [
-      ["/discord", "Módulos Discord"],
-      ["/dashboard", "Dashboard"],
       ["/spaceponies", "SpacePonies"],
-      ["/news", "Notícias"],
+      ["/spaceponies/legiao", "Legião"],
+      ["/mabel#faq", "Perguntas frequentes"],
     ],
   },
 ] as const;

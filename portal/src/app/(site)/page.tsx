@@ -10,20 +10,59 @@ import { getEvents } from "@/lib/data/events";
 import { newsKindLabel } from "@/content/news";
 import { getAllNews } from "@/lib/data/official-news";
 import { NewsAnchor, newsDate } from "@/components/ui/NewsAnchor";
-import type { Availability } from "@/lib/types";
 import { site } from "@/lib/site";
 
 export const revalidate = 60;
 
-const portalIndex: { href: string; title: string; desc: string; status: Availability }[] = [
-  { href: "/mabel", title: "MABEL", desc: "História, funcionalidades, status e changelog", status: "available" },
-  { href: "/aion2/events", title: "Event Tracker", desc: "Eventos ativos, próximos e contagens regressivas", status: "beta" },
-  { href: "/aion2/world-bosses", title: "World Bosses", desc: "Surgimentos, locais, recompensas e avisos", status: "awaiting-data" },
-  { href: "/aion2", title: "Hub AION 2", desc: "Classes, database, mapa e guias", status: "awaiting-data" },
-  { href: "/aion2/tools", title: "Ferramentas", desc: "Planejadores e calculadoras para jogadores", status: "planned" },
-  { href: "/discord", title: "Discord", desc: "Módulos de comunidade e documentação de comandos", status: "available" },
-  { href: "/dashboard", title: "Dashboard", desc: "Configure a MABEL no seu servidor", status: "beta" },
-];
+const portas = {
+  aion2: [
+    ["/aion2/events", "Event Tracker"],
+    ["/aion2/world-bosses", "World Bosses"],
+    ["/aion2/personagens", "Personagens"],
+    ["/aion2/classes", "Classes"],
+    ["/aion2/database", "Database"],
+    ["/aion2/tools", "Ferramentas"],
+    ["/aion2/guides", "Guias"],
+    ["/news", "Notícias"],
+  ],
+  discord: [
+    ["/mabel", "Conheça a MABEL"],
+    ["/discord", "Módulos"],
+    ["/commands", "Comandos"],
+    ["/dashboard", "Dashboard"],
+    ["/mabel#status", "Status do bot"],
+    ["/mabel#changelog", "Changelog"],
+  ],
+} as const;
+
+function LinksDaPorta({ links }: { links: readonly (readonly [string, string])[] }) {
+  return (
+    <ul className="mt-8 grid grid-cols-2 gap-x-6 border-t border-tide/60">
+      {links.map(([href, label]) => (
+        <li key={href} className="border-b border-tide/60">
+          <Link href={href} className="group flex min-h-11 items-center justify-between gap-2 py-2 text-sm text-fog transition-colors hover:text-ember">
+            {label}
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-dim transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-antenna" aria-hidden />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Faixa que marca onde começa cada parte do portal na página inicial. */
+function Faixa({ id, rotulo }: { id: string; rotulo: string }) {
+  return (
+    <div id={id} className="scroll-mt-[var(--nav-h)] bg-abyss">
+      <Container>
+        <p className="hud-label flex items-center gap-4 border-t border-tide/60 pt-10">
+          <span>{rotulo}</span>
+          <span className="h-px flex-1 bg-gradient-to-r from-tide/60 to-transparent" aria-hidden />
+        </p>
+      </Container>
+    </div>
+  );
+}
 
 const highlights = [
   { href: "/aion2/classes", label: "Classes", text: "Funções, builds e guias PvE/PvP por classe." },
@@ -40,27 +79,55 @@ export default async function HomePage() {
     <>
       <CinematicIntro />
 
-      {/* ───────── Etapa 06 — Portal ───────── */}
+      {/* ───────── Etapa 06 — Portal: as duas partes ───────── */}
       <section id="portal" className="relative scroll-mt-[var(--nav-h)] bg-abyss pt-24 pb-20 md:pt-32">
         <Container>
-          <SectionHeading index="06" kicker="Portal" title="Tudo o que a comunidade precisa, em um só lugar." description="A partir daqui, o portal prioriza velocidade e clareza: ferramentas, dados e configurações a um clique." />
-          <ul className="mt-14 border-t border-tide/60">
-            {portalIndex.map((item, i) => (
-              <li key={item.href} className="border-b border-tide/60">
-                <Link href={item.href} className="group grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 py-5 transition-colors hover:bg-night/50 md:grid-cols-[4rem_1fr_1.2fr_auto] md:py-7">
-                  <span className="font-mono text-xs text-dim">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="font-display text-2xl tracking-wide text-mist transition-colors group-hover:text-ember md:text-4xl">{item.title}</span>
-                  <span className="hidden text-sm text-fog md:block">{item.desc}</span>
-                  <span className="flex items-center gap-3">
-                    <span className="hidden sm:block"><StatusBadge status={item.status} /></span>
-                    <ArrowUpRight className="h-5 w-5 text-dim transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-antenna" aria-hidden />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <SectionHeading index="06" kicker="Portal" title="Escolha o seu caminho." description="O portal tem duas partes: tudo sobre o jogo AION 2 e tudo sobre a MABEL no seu servidor do Discord." />
+          <div className="mt-14 grid gap-6 lg:grid-cols-2">
+            <article className="frame relative flex flex-col overflow-hidden bg-night p-7 md:p-10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/media/images/aion-bg-960.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+              <div className="absolute inset-0 bg-gradient-to-b from-abyss/40 via-night/85 to-night" />
+              <div className="relative flex flex-1 flex-col">
+                <p className="hud-label">O jogo</p>
+                <h2 className="mt-3 font-display text-4xl tracking-wide text-mist md:text-5xl">AION 2</h2>
+                <p className="mt-4 max-w-md text-fog">Eventos, World Bosses, personagens, database e ferramentas para jogar melhor.</p>
+                <LinksDaPorta links={portas.aion2} />
+                <div className="mt-auto pt-8">
+                  <Link href="/aion2" className="btn btn-primary">
+                    Entrar no AION 2
+                  </Link>
+                </div>
+              </div>
+            </article>
+
+            <article className="frame relative flex flex-col overflow-hidden bg-night p-7 md:p-10">
+              <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(168,221,92,0.16),transparent_65%)]" aria-hidden />
+              <picture className="pointer-events-none absolute -bottom-6 right-2 hidden w-36 opacity-90 sm:block md:w-44" aria-hidden>
+                <source srcSet="/media/images/mabel-600.webp" type="image/webp" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/media/images/mabel.png" alt="" width={904} height={1215} loading="lazy" className="h-auto w-full" />
+              </picture>
+              <div className="relative flex flex-1 flex-col">
+                <p className="hud-label">O bot</p>
+                <h2 className="mt-3 font-display text-4xl tracking-wide text-mist md:text-5xl">Discord</h2>
+                <p className="mt-4 max-w-md text-fog">A MABEL no seu servidor: alertas do jogo, moderação, tickets, salas de voz, sorteios e mais.</p>
+                <div className="sm:pr-40 md:pr-48">
+                  <LinksDaPorta links={portas.discord} />
+                </div>
+                <div className="mt-auto flex flex-wrap gap-3 pt-8">
+                  <AddMabelButton />
+                  <Link href="/dashboard" className="btn btn-ghost">
+                    Dashboard
+                  </Link>
+                </div>
+              </div>
+            </article>
+          </div>
         </Container>
       </section>
+
+      <Faixa id="jogo" rotulo="AION 2 · O jogo" />
 
       {/* ───────── Próximos eventos + destaques ───────── */}
       <section className="relative overflow-hidden bg-abyss py-20 md:py-28">
@@ -119,6 +186,25 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      <Faixa id="bot" rotulo="Discord · O bot" />
+
+      {/* ───────── Convite ───────── */}
+      <section className="relative overflow-hidden bg-abyss py-24 text-center md:py-36">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(168,221,92,0.12),transparent_65%)]" />
+        <Container className="relative">
+          <p className="hud-label">Convite</p>
+          <h2 className="mx-auto mt-5 max-w-3xl font-display text-[clamp(2.25rem,5.5vw,4.75rem)] leading-[1.04] text-mist">
+            Leve a MABEL para o <span className="text-gilded">seu servidor</span>.
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl text-fog">Alertas de AION 2 no canal certo, para o cargo certo, na hora certa.</p>
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <AddMabelButton />
+            <Link href="/dashboard" className="btn btn-ghost">
+              Acessar Dashboard
+            </Link>
+          </div>
+        </Container>
+      </section>
       {/* ───────── SpacePonies ───────── */}
       <section className="relative overflow-hidden bg-night py-24 md:py-32">
         <Parallax className="pointer-events-none absolute inset-0" speed={8}>
@@ -156,23 +242,6 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* ───────── Convite ───────── */}
-      <section className="relative overflow-hidden bg-abyss py-24 text-center md:py-36">
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(168,221,92,0.12),transparent_65%)]" />
-        <Container className="relative">
-          <p className="hud-label">Convite</p>
-          <h2 className="mx-auto mt-5 max-w-3xl font-display text-[clamp(2.25rem,5.5vw,4.75rem)] leading-[1.04] text-mist">
-            Leve a MABEL para o <span className="text-gilded">seu servidor</span>.
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-fog">Alertas de AION 2 no canal certo, para o cargo certo, na hora certa.</p>
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <AddMabelButton />
-            <Link href="/dashboard" className="btn btn-ghost">
-              Acessar Dashboard
-            </Link>
-          </div>
-        </Container>
-      </section>
     </>
   );
 }

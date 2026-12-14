@@ -17,16 +17,6 @@ export type NavItem = NavLink & { children?: NavLink[] };
 export const mainNav: NavItem[] = [
   { href: "/", labelKey: "nav.home" },
   {
-    href: "/mabel",
-    labelKey: "nav.mabel",
-    children: [
-      { href: "/mabel", labelKey: "nav.mabel.about", descKey: "nav.mabel.about.d" },
-      { href: "/commands", labelKey: "nav.commands", descKey: "nav.commands.d" },
-      { href: "/mabel#status", labelKey: "nav.mabel.status", descKey: "nav.mabel.status.d" },
-      { href: "/mabel#changelog", labelKey: "nav.mabel.changelog", descKey: "nav.mabel.changelog.d" },
-    ],
-  },
-  {
     href: "/aion2",
     labelKey: "nav.aion2",
     children: [
@@ -38,17 +28,20 @@ export const mainNav: NavItem[] = [
       { href: "/aion2/database", labelKey: "nav.aion2.database", descKey: "nav.aion2.database.d" },
       { href: "/aion2/map", labelKey: "nav.aion2.map", descKey: "nav.aion2.map.d" },
       { href: "/aion2/guides", labelKey: "nav.aion2.guides", descKey: "nav.aion2.guides.d" },
+      { href: "/aion2/tools", labelKey: "nav.tools", descKey: "nav.tools.d" },
+      { href: "/news", labelKey: "nav.news", descKey: "nav.news.d" },
     ],
   },
-  { href: "/aion2/tools", labelKey: "nav.tools" },
-  { href: "/news", labelKey: "nav.news" },
   {
     href: "/discord",
     labelKey: "nav.discord",
     children: [
+      { href: "/mabel", labelKey: "nav.mabel.about", descKey: "nav.mabel.about.d" },
       { href: "/discord", labelKey: "nav.discord.modules", descKey: "nav.discord.modules.d" },
       { href: "/commands", labelKey: "nav.commands", descKey: "nav.commands.d" },
       { href: "/dashboard", labelKey: "nav.dashboard", descKey: "nav.dashboard.d" },
+      { href: "/mabel#status", labelKey: "nav.mabel.status", descKey: "nav.mabel.status.d" },
+      { href: "/mabel#changelog", labelKey: "nav.mabel.changelog", descKey: "nav.mabel.changelog.d" },
     ],
   },
   { href: "/spaceponies", labelKey: "nav.spaceponies" },
