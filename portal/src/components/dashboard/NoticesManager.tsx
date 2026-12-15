@@ -20,6 +20,7 @@ const areas: Record<string, string> = {
   alerts: "Alertas de eventos",
   shugo: "Shugo",
   channels: "Canais",
+  ranking: "Ranking semanal",
   test: "Teste",
 };
 

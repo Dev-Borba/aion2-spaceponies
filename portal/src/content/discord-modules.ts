@@ -16,6 +16,7 @@ export const discordModules: { id: string; name: string; description: string; st
   { id: "moderation", name: "Moderação", description: "Regras automáticas contra convites, links, menções em massa e excesso de mensagens, /advertir e histórico de casos.", status: "available", href: "/dashboard/moderacao" },
   { id: "logs", name: "Logs do servidor", description: "Entradas, saídas, banimentos, castigos, mensagens editadas e apagadas, cargos, canais e voz, cada tipo no canal escolhido.", status: "available", href: "/dashboard/logs" },
   { id: "temp-voice", name: "Salas de voz temporárias", description: "Canal de criar sala, botão Criar sala e /sala; o dono tranca, esconde, renomeia e escolhe quem entra.", status: "available", href: "/dashboard/canais" },
+  { id: "legion-weekly", name: "Ranking semanal da legião", description: "Todo domingo às 20h (Brasília), a MABEL posta quem da SpacePonies mais ganhou combat power na semana.", status: "available", href: "/dashboard/ranking" },
   { id: "notices", name: "Avisos para a administração", description: "Quando a MABEL não consegue fazer algo, ela avisa no canal escolhido e guarda o histórico.", status: "available", href: "/dashboard/avisos" },
   { id: "permissions", name: "Permissões do painel", description: "Quais cargos podem entrar no painel e configurar a MABEL.", status: "available", href: "/dashboard/permissoes" },
   { id: "roles", name: "Gerenciamento de cargos", description: "Atribuição em massa e cargos temporários.", status: "planned" },

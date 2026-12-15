@@ -74,8 +74,14 @@ Para rodar algo no banco de produção, use `docker compose exec -T web node scr
 - **Arquivos:** grave com fim de linha LF.
 - **Commits:** a mensagem termina com `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
+## Ranking semanal no Discord
+
+- **O que é:** todo domingo às 20h (Brasília), o site posta com o token da MABEL os 5 personagens que mais ganharam combat power em 7 dias. Só entram personagens públicos e conferidos no jogo; o usuário do Discord nunca aparece.
+- **Onde:** `portal/src/lib/data/legion-weekly.ts` (cálculo, mensagem e agendador, ligado em `portal/src/instrumentation.ts`); tela em Dashboard → Ranking semanal (`/dashboard/ranking`).
+- **Banco:** tabela `portal.legion_weekly`. `last_week` guarda o domingo já postado, para não postar duas vezes.
+- **Falhas:** se o site estiver fora do ar, posta quando voltar, até 6 h depois. Erro de permissão ou canal apagado vira aviso em Avisos.
+
 ## Ideias oferecidas e ainda não feitas
 
-- **Ranking:** ranking semanal no Discord.
 - **Caverna do Leão:** desligar a configuração antiga de log.
 - **Mapa:** está em manutenção. Para reabrir, mude a constante `MAPA_EM_MANUTENCAO` para `false` em `portal/src/content/map.ts` e publique.

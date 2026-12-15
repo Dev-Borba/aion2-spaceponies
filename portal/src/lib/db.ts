@@ -173,6 +173,20 @@ create table if not exists portal.aion2_kv (
   value      text        not null,
   updated_at timestamptz not null default now()
 );
+
+-- Ranking semanal no Discord (quem mais subiu de CP): o site posta domingo às 20h de Brasília.
+-- last_week = data do domingo já postado (trava para não postar duas vezes).
+create table if not exists portal.legion_weekly (
+  guild_id       text        primary key check (guild_id ~ '^[0-9]{17,20}$'),
+  enabled        boolean     not null default false,
+  channel_id     text        check (channel_id is null or channel_id ~ '^[0-9]{17,20}$'),
+  revision       integer     not null default 1,
+  updated_by     text        not null,
+  updated_at     timestamptz not null default now(),
+  last_week      text,
+  last_posted_at timestamptz,
+  last_error     text
+);
 `;
 
 export function ensurePortalSchema() {
