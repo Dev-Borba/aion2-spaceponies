@@ -23,9 +23,13 @@ O site é https://mabelspace.com.br e roda em Docker numa VPS da Hostinger (VM `
 - **Repositório na VPS:** clone em `/opt/aion2-spaceponies`.
 - **Pasta de build:** `/opt/mabel-portal`. O `.env` de produção fica lá e não é versionado.
 
+**Computador principal:** o de casa (`DESKTOP-0H61H5G`). Ele entra na VPS com `ssh mabel-vps`: a chave permanente `gabriel-casa` (`~/.ssh/mabel_casa`) fica carregada no `ssh-agent` do Windows e o atalho está em `~/.ssh/config`. Daí, pule os passos 2 e 4 e rode os comandos do passo 3 com `ssh mabel-vps "..."`. O computador do trabalho é secundário, acessado por Remote Control.
+
+Chaves aceitas pela VPS: `gabriel-casa` (casa), `gabriel-trabalho` (trabalho), `gabriel-windows` (antiga, senha esquecida) e `hostinger-vps-linux`. Se o dono sair do trabalho, tire a `gabriel-trabalho`.
+
 Passo a passo:
 1. **Commit e push** no GitHub (branch `main`).
-2. **Chave SSH temporária:** crie com `ssh-keygen -t ed25519 -N "" -C mabel-deploy-temp`. Adicione a pública pelo conector da Hostinger, operação `vps_ssh-keys_add-virtual-machine`, com `{virtualMachineId: 2131432, keys: [chave]}`. Espere uns 8 segundos.
+2. **Chave SSH temporária** (só de outra máquina ou de uma sessão na nuvem, que não alcança a porta 22): crie com `ssh-keygen -t ed25519 -N "" -C mabel-deploy-temp`. Adicione a pública pelo conector da Hostinger, operação `vps_ssh-keys_add-virtual-machine`, com `{virtualMachineId: 2131432, keys: [chave]}`. Espere uns 8 segundos.
 3. **Na VPS:**
    ```
    cd /opt/aion2-spaceponies && git pull --ff-only
